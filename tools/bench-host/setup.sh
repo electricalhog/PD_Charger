@@ -32,7 +32,7 @@ sudo apt-get install -y --no-install-recommends \
   git curl ca-certificates usbutils python3 \
   openocd gdb-multiarch cmake ninja-build \
   gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib \
-  sigrok-cli udisks2 zram-tools
+  sigrok-cli udisks2
 
 say "udev rules + groups (ST-LINK, VCPs, Rigol USB, RP2040 BOOTSEL)"
 sudo install -m 644 "$REPO/tools/bringup/udev/99-bringup.rules" /etc/udev/rules.d/99-bringup.rules
@@ -53,11 +53,17 @@ polkit.addRule(function (action, subject) {
 EOF
 
 say "swap: zram instead of a swapfile on the SD card"
-if systemctl list-unit-files dphys-swapfile.service >/dev/null 2>&1; then
-  sudo systemctl disable --now dphys-swapfile.service 2>/dev/null || true
+if /usr/sbin/swapon --show=NAME --noheadings | grep -q '^/dev/zram'; then
+  # Raspberry Pi OS 2026-10 (trixie) already sets up zram swap (905M on a Pi 3B, seen 2026-11-29).
+  echo "zram swap already active: $(/usr/sbin/swapon --show=NAME,SIZE --noheadings | grep zram)"
+else
+  sudo apt-get install -y --no-install-recommends zram-tools
+  if systemctl list-unit-files dphys-swapfile.service >/dev/null 2>&1; then
+    sudo systemctl disable --now dphys-swapfile.service 2>/dev/null || true
+  fi
+  sudo sed -i -e 's/^#\?ALGO=.*/ALGO=zstd/' -e 's/^#\?PERCENT=.*/PERCENT=75/' /etc/default/zramswap
+  sudo systemctl restart zramswap.service
 fi
-sudo sed -i -e 's/^#\?ALGO=.*/ALGO=zstd/' -e 's/^#\?PERCENT=.*/PERCENT=75/' /etc/default/zramswap
-sudo systemctl restart zramswap.service
 
 say "Wi-Fi power save off (stops ssh/MCP stalls)"
 if command -v nmcli >/dev/null; then

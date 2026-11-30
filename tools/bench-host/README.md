@@ -36,7 +36,12 @@ under-voltage.
 
 ## Setup
 
-On the Pi, after first boot (enable SSH and Wi-Fi in Raspberry Pi Imager):
+On the Pi, after first boot (enable SSH and Wi-Fi in Raspberry Pi Imager, or cloud-init
+`user-data` / `network-config` on the boot partition). Raspberry Pi OS Lite has no git:
+
+```bash
+sudo apt-get update && sudo apt-get install -y git
+```
 
 ```bash
 git clone https://github.com/electricalhog/PD_Charger ~/GitHub/PD_Charger
