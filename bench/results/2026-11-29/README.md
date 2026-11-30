@@ -65,9 +65,27 @@ not run data (capture not kept). The first run's CH4 2.71 V is most likely the s
 the stop (inferred from the timing, not checked). Next time: ask for only the items needed, or use `scope capture`
 with the scope triggered during the run.
 
+## Flash and reset from the Pi
+
+Same `build/Battery/final.elf` (sha1 16faa358…, already verified on the board), so no HRTIM / gate-drive change.
+The Battery build does not start the regulator at boot (`main.c`: the `DEFAULT_TASK_TEST_VOLTAGE_MV` start is skipped
+when `BATTERY_LOAD`), so a reset leaves the switches off.
+
+| Step | Result |
+|---|---|
+| `bu flash` (OpenOCD `program … verify reset`) | ok, `verified: true`, 3.6 s wall. Uptime 613 s → 2.2 s; IDLE, no fault, VS_GOOD/IS_GOOD 1 |
+| `bu probe reset` | ok, 1.0 s wall. Uptime 11.1 s → 2.2 s; IDLE, no fault |
+| after reset | `uwTick` 3285 → 4299 across two reads; flash read back over SWD = ELF byte for byte |
+
+## Claude Code on the Pi
+
+Installed by `setup.sh --with-claude` (2.1.332), not signed in yet. 670 MB available at idle. OpenSSH on the Pi is
+key-only (`sshd -T`: password and keyboard-interactive off; the account password is locked). Over the tailnet name,
+port 22 is Tailscale SSH (`RunSSH` true), which the tailnet policy holds in "check" mode: a new connection waits for a
+browser approval, so unattended ssh over the tailnet hangs. `benchpi.local` (LAN, OpenSSH) works without it.
+
 ## What this shows
 
 The Pi controls the bench end to end: probe listing, flash read-back, live memory reads, regulator status, a powered
 run with keepalive and stop, and scope control over USB. The loaded 5 V run matches 11-22 within a few mA.
-Still to check: `bu flash`,
-`bu probe reset`, `bu profile`, the MCP `probe_pc_sample`, the scope over Ethernet, and the build time on the Pi.
+Flash and reset from the Pi work too. Still to check: `bu profile`, the MCP `probe_pc_sample`, the scope over Ethernet, and the build time on the Pi.
