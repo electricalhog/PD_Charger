@@ -1,0 +1,26 @@
+{
+ "ok": true,
+ "note": "null = measurement not possible on current screen (e.g. <1 period visible); PDUTy/NDUTy in percent; times in seconds, voltages in volts",
+ "measurements": {
+  "CH1": {
+   "VMAX": null,
+   "VAVG": 1.651438,
+   "FREQuency": 101522.8
+  },
+  "CH2": {
+   "VMAX": 35.6,
+   "VAVG": 1.531103,
+   "FREQuency": 200000.0
+  },
+  "CH3": {
+   "VMAX": 8.0,
+   "VAVG": 1.772241,
+   "FREQuency": null
+  },
+  "CH4": {
+   "VMAX": 3.6,
+   "VAVG": 2.712708,
+   "FREQuency": null
+  }
+ }
+}
