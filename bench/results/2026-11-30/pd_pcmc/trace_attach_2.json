@@ -1,0 +1,13 @@
+{
+ "ok": true,
+ "state": "ARMED",
+ "trigger": "error",
+ "post": 1500,
+ "threshold_mv": 600,
+ "samples": 0,
+ "count": 0,
+ "remaining": 1500,
+ "trigger_sample": null,
+ "file": "bringup_out/20261130-045643_regulator_trace.csv",
+ "note": "trace not DONE yet: still waiting for the trigger or the post-trigger samples"
+}

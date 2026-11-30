@@ -1,0 +1,177 @@
+{
+ "ok": true,
+ "library_has_epr": true,
+ "epr_mode_capable_offered": true,
+ "spr_pdos": [
+  {
+   "position": 1,
+   "raw": "0x0081912c",
+   "type": "FIXED",
+   "mv": 5000,
+   "ma": 3000,
+   "flags": [
+    "EPR_MODE_CAPABLE"
+   ]
+  },
+  {
+   "position": 2,
+   "raw": "0x0002d12c",
+   "type": "FIXED",
+   "mv": 9000,
+   "ma": 3000
+  },
+  {
+   "position": 3,
+   "raw": "0x0004b12c",
+   "type": "FIXED",
+   "mv": 15000,
+   "ma": 3000
+  },
+  {
+   "position": 4,
+   "raw": "0x0006412c",
+   "type": "FIXED",
+   "mv": 20000,
+   "ma": 3000
+  }
+ ],
+ "epr_pdos": [],
+ "counters": {
+  "attach_count": 1,
+  "detach_count": 0,
+  "hard_reset_count": 0,
+  "contract_count": 3,
+  "transition_timeouts": 0,
+  "vbus_on_failures": 0,
+  "fault_hard_resets": 0
+ },
+ "contract": {
+  "mv": 15000,
+  "ma": 500,
+  "position": 3,
+  "last_transition_ms": 84
+ },
+ "pps": null,
+ "last_rdo": {
+  "raw": "0x3140c832",
+  "position": 3,
+  "capability_mismatch": false,
+  "epr_mode_capable": true,
+  "operating_ma": 500,
+  "max_ma": 500,
+  "result": "ACCEPT"
+ },
+ "epr": {
+  "in_epr_mode": false,
+  "enter_acknowledged": 0,
+  "enter_succeeded": 0,
+  "enter_failed": 0,
+  "exits": 0,
+  "dpm_enter_replies": 0
+ },
+ "events": [
+  {
+   "seq": 0,
+   "age_ms": 126124,
+   "event": "USBSTACK_START"
+  },
+  {
+   "seq": 1,
+   "age_ms": 126124,
+   "event": "CAD_ATTEMC"
+  },
+  {
+   "seq": 2,
+   "age_ms": 126119,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 3,
+   "age_ms": 126116,
+   "event": "SRCCAP_SENT"
+  },
+  {
+   "seq": 4,
+   "age_ms": 126078,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 5,
+   "age_ms": 126078,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 6,
+   "age_ms": 126067,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 7,
+   "age_ms": 126067,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 8,
+   "age_ms": 126065,
+   "event": "STATE_SRC_READY"
+  },
+  {
+   "seq": 9,
+   "age_ms": 56510,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 10,
+   "age_ms": 56510,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 11,
+   "age_ms": 56447,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 12,
+   "age_ms": 56447,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 13,
+   "age_ms": 56445,
+   "event": "STATE_SRC_READY"
+  },
+  {
+   "seq": 14,
+   "age_ms": 12010,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 15,
+   "age_ms": 12010,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 16,
+   "age_ms": 11923,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 17,
+   "age_ms": 11923,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 18,
+   "age_ms": 11921,
+   "event": "STATE_SRC_READY"
+  }
+ ],
+ "diagnosis": [],
+ "regulator_state": "RUNNING",
+ "v_out_mv": 14987,
+ "dry_run": false,
+ "vconn_switch": {
+  "cc1_pa7": 0,
+  "cc2_pb5": 0
+ }
+}

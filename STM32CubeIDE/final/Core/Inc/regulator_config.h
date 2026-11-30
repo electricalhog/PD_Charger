@@ -395,6 +395,56 @@ _Static_assert(HRTIM_PERIOD_COUNTS >= 5440u && HRTIM_PERIOD_COUNTS <= 54400u,
  *  (bench 2026-11-22), so with 500 mA a no-load output could not be held. */
 #define PCMC_CCM_I_MIN_MA  1500u
 #define PCMC_CCM_ONLY      2u
+/** PCMC_CCM_SWITCH_FIRST — mode 2 runs DCM at light load and peak current mode
+ *  above it, across auto CCM's Schmitt band (CCM_ENTER_PCT / CCM_EXIT_PCT of the
+ *  DCM ceiling, CCM_MIN_DWELL, CCM_REENTRY_HOLD), and only with the output
+ *  switch closed CCM_SWITCH_SETTLE cycles (regulator_pcmc_ccm_switch_first;
+ *  0 = peak mode from the first PID cycle, as built 2026-11-22).  With the
+ *  switch open, or at light load, the on-time is under ~0.5 us and COMP1 has no
+ *  authority: V_out ran ahead of the soft-start into SW_OVP on every USB-PD
+ *  attach, and an entry at 0.2 A (valley -1.9 A) ran 4.9 -> 5.9 V in 0.3 ms
+ *  (bench 2026-11-30). */
+/** PCMC_ENTRY_OFFSET_MA_PER_V — mode 2's entry from DCM seeds the voltage loop's
+ *  integrator at the measured current less this many mA per volt of V_out
+ *  (regulator_pcmc_entry_offset_ma_per_v).  Mode 2 settles with its command
+ *  under I_out: -0.15..-0.2 A at 5 V, -0.3..-0.67 A at 12 V, -0.6..-0.7 A at
+ *  20 V (bench 2026-11-22).  Seeded at I_out, 5 V went to 5.86 V in 0.3 ms
+ *  into SW_OVP (bench 2026-11-30). */
+#ifndef PCMC_ENTRY_OFFSET_MA_PER_V
+#define PCMC_ENTRY_OFFSET_MA_PER_V 35u
+#endif
+#ifndef PCMC_CCM_SWITCH_FIRST
+#define PCMC_CCM_SWITCH_FIRST 1u
+#endif
+/**
+ * PCMC_CCM_DE — regulator_pcmc_ccm 3: peak current mode across DCM and CCM in
+ * buck (bench 2026-11-30: DCM's on-time is blind to IL_MON because SW2, the
+ * AD8410A's common mode, steps at Q1's turn-on).  Mode 2's CCM legs, so Q3 is
+ * held on and SW2 sits at V_out except for Q4's refresh every N periods, plus:
+ * - Q2 emulates a diode: off at SR_END_FRACTION_PCT of the predicted discharge
+ *   (i_thr L / V_out) less SR_END_MARGIN_NS; past the period's end the CCM edges
+ *   stand.  In a DCM period Q2's period-start refresh is BOOTSTRAP_REFRESH_NS,
+ *   as in the duty law's DCM.
+ * - A peak floor: COMP1's threshold at least (V_in - V_out) / L x
+ *   regulator_pcmc_de_min_on_ns (IL_MON overshoots under ~0.5 us, 2026-11-22).
+ * - Below the load the floor carries at the full rate (I_fl), the duty law's DCM
+ *   (with its pulse skipping) runs: in when DCM's command reaches
+ *   regulator_pcmc_de_enter_pct of I_fl (and mode 2's switch conditions), out
+ *   when the measured current falls under regulator_pcmc_de_exit_pct of it after
+ *   CCM_MIN_DWELL, or once the command has sat on the floor
+ *   PCMC_DE_FLOOR_EXIT_CYCLES, or at once on the floor over the band.
+ */
+#define PCMC_CCM_DE 3u
+#ifndef PCMC_DE_MIN_ON_NS
+#define PCMC_DE_MIN_ON_NS 500u
+#endif
+#ifndef PCMC_DE_ENTER_PCT
+#define PCMC_DE_ENTER_PCT 150u
+#endif
+#ifndef PCMC_DE_EXIT_PCT
+#define PCMC_DE_EXIT_PCT 110u
+#endif
+#define PCMC_DE_FLOOR_EXIT_CYCLES 20u
 /** PCMC_CCM_LEB_MAX_NS — up to this tracked on-time, EEV4 keeps Q1's leading-edge
  *  blanking (TA CMP1) instead of the refresh-pulse mask (TB CMP1).  Bench test value. */
 #define PCMC_CCM_LEB_MAX_NS 0u

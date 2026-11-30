@@ -374,6 +374,16 @@ extern volatile uint8_t  regulator_pcmc_ccm;
 extern volatile uint16_t regulator_pcmc_ccm_margin_ns;
 extern volatile uint16_t regulator_pcmc_ccm_delay_ns;   /* CCM peak mode's threshold lead (PCMC_CCM_DELAY_NS) */
 extern volatile uint16_t regulator_pcmc_ccm_leb_max_ns; /* EEV4 keeps the LEB up to this tracked on-time */
+extern volatile uint16_t regulator_pcmc_entry_offset_ma_per_v; /* mode 2 entry seed: I_out less this x V_out */
+extern volatile uint8_t  regulator_pcmc_ccm_switch_first; /* mode 2 enters after the output switch closes */
+extern volatile uint16_t regulator_pcmc_de_min_on_ns;     /* mode 3: peak floor as an on-time */
+extern volatile uint16_t regulator_pcmc_de_enter_pct;     /* mode 3: in at DCM command >= this % of I_fl */
+extern volatile uint16_t regulator_pcmc_de_exit_pct;      /* mode 3: out at measured < this % of I_fl */
+extern volatile uint16_t regulator_pcmc_de_ifl_ma;        /* mode 3: I_fl, the floor's full-rate load */
+extern volatile float    regulator_pcmc_de_floor_ma;      /* mode 3: the command's floor this cycle */
+extern volatile uint8_t  regulator_pcmc_de_dcm;           /* mode 3: Q2 ended before the period (DCM) */
+extern volatile uint16_t regulator_pcmc_de_q2_off_ns;     /* mode 3: Q2's predicted-zero turn-off; 0 = none */
+extern volatile uint32_t regulator_pcmc_de_floor_exits;   /* mode 3: exits from the floor */
 extern volatile uint16_t regulator_pcmc_ccm_slope_pm;   /* slope compensation floor, permille of m2 */
 extern volatile uint8_t  regulator_pcmc_ccm_ramp_track;  /* ramp aligned to the tracked on-time (1) or T V_out/V_in */
 extern volatile float    regulator_pcmc_loop_fc_hz;     /* voltage-loop crossover in PCMC_CCM_ONLY */

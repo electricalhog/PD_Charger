@@ -407,6 +407,51 @@ static uint32_t sweep_uv = 0u;
 volatile uint16_t    regulator_pcmc_ccm_margin_ns  = PCMC_CCM_MARGIN_NS;
 volatile uint16_t    regulator_pcmc_ccm_delay_ns   = PCMC_CCM_DELAY_NS;
 volatile uint16_t    regulator_pcmc_ccm_leb_max_ns = PCMC_CCM_LEB_MAX_NS;
+/** Mode 2 waits for the output switch (PCMC_CCM_SWITCH_FIRST). */
+volatile uint8_t     regulator_pcmc_ccm_switch_first = PCMC_CCM_SWITCH_FIRST;
+/** Mode 2's entry seed below the measured current (PCMC_ENTRY_OFFSET_MA_PER_V). */
+volatile uint16_t    regulator_pcmc_entry_offset_ma_per_v = PCMC_ENTRY_OFFSET_MA_PER_V;
+volatile uint16_t    regulator_pcmc_de_min_on_ns  = PCMC_DE_MIN_ON_NS;
+volatile uint16_t    regulator_pcmc_de_enter_pct  = PCMC_DE_ENTER_PCT;
+volatile uint16_t    regulator_pcmc_de_exit_pct   = PCMC_DE_EXIT_PCT;
+volatile uint16_t    regulator_pcmc_de_ifl_ma     = 0u;
+volatile float       regulator_pcmc_de_floor_ma   = 0.0f;
+volatile uint8_t     regulator_pcmc_de_dcm        = 0u;
+volatile uint16_t    regulator_pcmc_de_q2_off_ns  = 0u;
+volatile uint32_t    regulator_pcmc_de_floor_exits = 0u;
+static uint16_t      pcmc_de_floor_cycles = 0u;
+static uint32_t      pcmc_de_dcm_ton_ns   = 0u;   /* the duty law's last DCM on-time (mode 3's tracker seed) */
+
+/** Mode 3 (PCMC_CCM_DE): the peak floor, m1 x regulator_pcmc_de_min_on_ns [A]. */
+static float pcmc_de_floor_pk_a(uint32_t v_in_mv, uint32_t v_out_mv)
+{
+    const float m1 = (v_in_mv > v_out_mv) ? (float)(v_in_mv - v_out_mv) * 1e-3f / ((float)INDUCTOR_VALUE_NH * 1e-9f)
+                                          : 0.0f;
+    return m1 * (float)regulator_pcmc_de_min_on_ns * 1e-9f;
+}
+
+/** I_fl: the average current of a floor-peak triangle in every period [mA]
+ *  (DCM: I_pk (t_on + t_dis) / 2T; a triangle longer than T is clamped to T). */
+static float pcmc_de_ifl_ma(uint32_t v_in_mv, uint32_t v_out_mv, uint32_t period_ns)
+{
+    if (v_out_mv < 500u || period_ns == 0u) { return 0.0f; }
+    const float i_pk = pcmc_de_floor_pk_a(v_in_mv, v_out_mv);
+    const float t_dis_ns = i_pk * (float)INDUCTOR_VALUE_NH / ((float)v_out_mv * 1e-3f);
+    float t_ns = (float)regulator_pcmc_de_min_on_ns + t_dis_ns;
+    if (t_ns > (float)period_ns) { t_ns = (float)period_ns; }
+    return 1e3f * i_pk * t_ns / (2.0f * (float)period_ns);
+}
+
+/** The voltage loop's command that puts COMP1's threshold at the floor
+ *  (inverse of pcmc_ccm_command's i_thr = i_cmd + m1 t_ff / 2 - m1 tau) [mA]. */
+static float pcmc_de_floor_cmd_ma(uint32_t v_in_mv, uint32_t v_out_mv, uint32_t t_ff_ns)
+{
+    const float m1_a_ns = (v_in_mv > v_out_mv) ? (float)(v_in_mv - v_out_mv) * 1e-3f / (float)INDUCTOR_VALUE_NH : 0.0f;
+    float f = 1e3f * (pcmc_de_floor_pk_a(v_in_mv, v_out_mv) - 0.5f * m1_a_ns * (float)t_ff_ns +
+                      m1_a_ns * (float)regulator_pcmc_ccm_delay_ns);
+    if (f < -(float)PCMC_CCM_I_MIN_MA) { f = -(float)PCMC_CCM_I_MIN_MA; }
+    return f;
+}
 /** Slope compensation at least this many permille of m2 (pcmc_ccm_command's ma_min_frac). */
 volatile uint16_t    regulator_pcmc_ccm_slope_pm   = PCMC_CCM_SLOPE_PM;
 /** 1: the ramp is at the threshold at the tracked on-time; 0: at T V_out / V_in (as the ripple term). */
@@ -1028,8 +1073,10 @@ static void pcmc_ccm_step(const BuckCcmTimingCfg *cfg, float i_cmd_ma, uint32_t 
     const uint32_t n_per  = cfg->refresh_interval_ns / cfg->period_ns;   /* Timer B's period in periods (cfg_valid) */
     if (!pcmc_ccm_was)
     {
-        /* from the duty law: its on-time and the edges it wrote last cycle */
-        pcmc_ccm_track_ticks = ccm_state.t_on_ticks;
+        /* from the duty law: its on-time and the edges it wrote last cycle
+         * (mode 3 enters from DCM: DCM's last on-time, same peak) */
+        pcmc_ccm_track_ticks = (regulator_pcmc_ccm == PCMC_CCM_DE && pcmc_de_dcm_ton_ns != 0u)
+                             ? buck_ccm_ticks(pcmc_de_dcm_ton_ns) : ccm_state.t_on_ticks;
         pcmc_ccm_a4_ticks    = buck_ccm_ticks(cfg->pulse_start_ns);
         pcmc_ccm_bs_ticks    = pcmc_ccm_a4_ticks + ccm_state.t_on_ticks;
     }
@@ -1085,7 +1132,13 @@ static void pcmc_ccm_step(const BuckCcmTimingCfg *cfg, float i_cmd_ma, uint32_t 
      * Mode 1 keeps the constants its takeover was tuned with (the integrator preset at the measured current):
      * with the new ones the average ran ~0.5 A over the command there and V_out went 6.4 -> 7.5 V into
      * SW_OVP in 0.7 ms after the takeover (bench 2026-11-22). */
-    const bool only = (regulator_pcmc_ccm == PCMC_CCM_ONLY);
+    const bool only = (regulator_pcmc_ccm >= PCMC_CCM_ONLY);
+    const bool de   = (regulator_pcmc_ccm == PCMC_CCM_DE);
+    if (de)
+    {
+        const float fl = pcmc_de_floor_cmd_ma(v_in_mv, v_out_mv, t_ff_ns);
+        if (i_cmd_ma < fl) { i_cmd_ma = fl; }
+    }
     pcmc_ccm_command(i_cmd_ma * 1e-3f, (float)v_in_mv * 1e-3f, (float)v_out_mv * 1e-3f,
                      (float)INDUCTOR_VALUE_NH * 1e-9f, (t.a_cmp4 * 1000u) / BUCK_CCM_TICKS_PER_US, t_ff_ns,
                      regulator_pcmc_ccm_delay_ns, thr_max_a,
@@ -1093,6 +1146,44 @@ static void pcmc_ccm_step(const BuckCcmTimingCfg *cfg, float i_cmd_ma, uint32_t 
                      (PCMC_RAMP_STEP_TICKS * 1000u) / BUCK_CCM_TICKS_PER_US,
                      only ? (float)regulator_pcmc_ccm_slope_pm * 1e-3f : 0.0f,
                      (only && regulator_pcmc_ccm_ramp_track) ? ton_ns : t_ff_ns, cmd);
+    /* Mode 3: Q2 as a diode (PCMC_CCM_DE).  The discharge from the threshold
+     * ends i_thr L / V_out after Q1's tracked turn-off; Q2 goes off at
+     * SR_END_FRACTION_PCT of it less SR_END_MARGIN_NS (the body diode takes the
+     * rest).  Past the period (CCM) the edges above stand.  Otherwise Q2's
+     * period-start refresh shrinks to the duty law's BOOTSTRAP_REFRESH_NS
+     * (Q3 is on, so a longer one drives L1 negative), and with no room for a
+     * window after Q2's turn-on Q2 stays off. */
+    regulator_pcmc_de_dcm       = 0u;
+    regulator_pcmc_de_q2_off_ns = 0u;
+    if (de && v_out_mv >= 500u)
+    {
+        HRTIM_Timerx_TypeDef *tc = &HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_C];
+        const float i_pk_a  = (cmd->i_thr_a > 0.0f) ? cmd->i_thr_a : 0.0f;
+        const uint32_t dis_ns = (uint32_t)(i_pk_a * (float)INDUCTOR_VALUE_NH / ((float)v_out_mv * 1e-3f));
+        const uint32_t q1_off_ns = (t.a_cmp4 * 1000u) / BUCK_CCM_TICKS_PER_US + ton_ns;
+        const uint32_t zero_ns   = q1_off_ns + dis_ns;
+        if (zero_ns + cfg->dt_ns + SR_END_MARGIN_NS < cfg->period_ns)
+        {
+            regulator_pcmc_de_dcm = 1u;
+            uint32_t off_ns = q1_off_ns + (dis_ns * SR_END_FRACTION_PCT) / 100u;
+            off_ns = (off_ns > q1_off_ns + SR_END_MARGIN_NS) ? off_ns - SR_END_MARGIN_NS : q1_off_ns;
+            const uint32_t off_ticks = buck_ccm_ticks(off_ns);
+            if (off_ticks >= t.c_cmp2 + buck_ccm_ticks(SR_MIN_WINDOW_NS))
+            {
+                tc->CMP3xR = off_ticks;
+                regulator_pcmc_de_q2_off_ns = (uint16_t)off_ns;
+            }
+            else
+            {
+                tc->CMP2xR = HRTIM_CMP_PARKED;
+                tc->CMP3xR = HRTIM_CMP_PARKED;
+            }
+            if (BOOTSTRAP_REFRESH_TICKS + buck_ccm_ticks(cfg->dt_ns) <= t.a_cmp4)
+            {
+                ta->CMP3xR = BOOTSTRAP_REFRESH_TICKS;
+            }
+        }
+    }
     regulator_on_time_ns       = (uint16_t)ton_ns;
     regulator_pcmc_ccm_ton_ns  = (uint16_t)ton_ns;
     regulator_pcmc_ccm_ithr_ma = cmd->i_thr_a * 1e3f;
@@ -2427,7 +2518,7 @@ void regulator_pid_tim7_isr(void)
         const float c_uf = regulator_c_int_uf + (output_switch_on ? regulator_c_ext_uf : 0.0f);
         /* Peak current mode from the start (PCMC_CCM_ONLY): the soft-start's crossover until the switch closes
          * (C_int only; with C_ext's 250 uF counted, 300 Hz limit-cycled into the resistor, bench 2026-11-22) */
-        const float fc   = (regulator_pcmc_ccm == PCMC_CCM_ONLY && regulator_ccm_active && !output_switch_on &&
+        const float fc   = (regulator_pcmc_ccm >= PCMC_CCM_ONLY && regulator_ccm_active && !output_switch_on &&
                             regulator_pcmc_loop_fc_hz > 0.0f) ? regulator_pcmc_loop_fc_hz : regulator_loop_fc_hz;
         const float w_c  = 6.2831853f * fc;
         pid_kp = w_c * c_uf * 1e-6f;
@@ -2958,9 +3049,31 @@ void regulator_pid_tim7_isr(void)
                                  (regulator_mode == REGULATOR_MODE_BUCK_BOOST);
     bool ccm_enter_now = false, ccm_exit_now = false;
     ccm_exit_handover = false;
-    /* Peak current mode as the buck's only mode (PCMC_CCM_ONLY): in from the
-     * first cycle of a start, and no exit to DCM but the safety ones. */
-    const bool pcmc_only = (regulator_pcmc_ccm == PCMC_CCM_ONLY) && regulator_ccm_enable != 0u;
+    /* Peak current mode as the buck's CCM (PCMC_CCM_ONLY), no duty law.
+     * regulator_pcmc_ccm_switch_first 1: DCM below the load band, the same
+     * Schmitt band as auto CCM: in when DCM's command reaches CCM_ENTER_PCT of
+     * the DCM ceiling (output switch settled, not ramping down), out on
+     * LIGHT_LOAD under CCM_EXIT_PCT after CCM_MIN_DWELL, back no sooner than
+     * CCM_REENTRY_HOLD.  0: from the first cycle of a start (bench 2026-11-22),
+     * no exit to DCM but the safety ones. */
+    const bool pcmc_only = (regulator_pcmc_ccm >= PCMC_CCM_ONLY) && regulator_ccm_enable != 0u;
+    /* Mode 3 (PCMC_CCM_DE): peak current mode in DCM too, down to the floor's
+     * full-rate load I_fl; the duty law's DCM below it (switch-first always). */
+    const bool pcmc_de = pcmc_only && regulator_pcmc_ccm == PCMC_CCM_DE;
+    const bool pcmc_switch_first = regulator_pcmc_ccm_switch_first || pcmc_de;
+    uint32_t pcmc_de_t_ff_ns = (v_in_mv > 0u) ? (uint32_t)(((uint64_t)sw_period_ns * v_out_mv) / v_in_mv) : 0u;
+    if (pcmc_de_t_ff_ns < ccm_cfg.min_on_ns)          { pcmc_de_t_ff_ns = ccm_cfg.min_on_ns; }
+    if (pcmc_de_t_ff_ns > buck_ccm_max_on_ns(&ccm_cfg)) { pcmc_de_t_ff_ns = buck_ccm_max_on_ns(&ccm_cfg); }
+    const float pcmc_de_ifl  = pcmc_de ? pcmc_de_ifl_ma(v_in_mv, v_out_mv, sw_period_ns) : 0.0f;
+    const float pcmc_de_floor_ma = pcmc_de ? pcmc_de_floor_cmd_ma(v_in_mv, v_out_mv, pcmc_de_t_ff_ns) : 0.0f;
+    regulator_pcmc_de_ifl_ma   = (uint16_t)pcmc_de_ifl;
+    regulator_pcmc_de_floor_ma = pcmc_de_floor_ma;
+    /* On the floor this cycle (last cycle's command, the PID's clamp). */
+    if (pcmc_de && regulator_ccm_active && ccm_dwell > 0u && ilim_state.clamp < 0)
+    {
+        if (pcmc_de_floor_cycles < 0xFFFFu) { pcmc_de_floor_cycles++; }
+    }
+    else { pcmc_de_floor_cycles = 0u; }
     if (!output_switch_on)                       { ccm_switch_cycles = 0u; }
     else if (ccm_switch_cycles < CCM_SWITCH_SETTLE) { ccm_switch_cycles++; }
     /* V_in x the longest CCM duty: the most the buck can make in CCM. */
@@ -2987,11 +3100,23 @@ void regulator_pid_tim7_isr(void)
                                                            { why = REGULATOR_CCM_EXIT_SWITCH; }
         else if (!ccm_cfg_valid(&ccm_cfg, ccm_k))         { why = REGULATOR_CCM_EXIT_BAD_CONFIG; }
         else if (v_in_mv > ccm_vin0_mv + CCM_VIN_RISE_MV)  { why = REGULATOR_CCM_EXIT_VIN_RISE; }
-        else if (!pcmc_only && ccm_over_count >= CCM_OVER_BAND_CYCLES) { why = REGULATOR_CCM_EXIT_OVER_BAND; }
+        else if ((!pcmc_only || pcmc_switch_first) && ccm_over_count >= CCM_OVER_BAND_CYCLES)
+                                                           { why = REGULATOR_CCM_EXIT_OVER_BAND; }
+        /* Mode 3 on its floor: over the band at once (the floor cannot come
+         * down), or after PCMC_DE_FLOOR_EXIT_CYCLES (the load is under I_fl). */
+        else if (pcmc_de && pcmc_de_floor_cycles > 0u &&
+                 (ccm_over_count > 0u || pcmc_de_floor_cycles >= PCMC_DE_FLOOR_EXIT_CYCLES))
+        {
+            why = (ccm_over_count > 0u) ? REGULATOR_CCM_EXIT_OVER_BAND : REGULATOR_CCM_EXIT_LIGHT_LOAD;
+            regulator_pcmc_de_floor_exits++;
+        }
         else if (ccm_clamp_cycles >= CCM_DUTY_CLAMP_CYCLES) { why = REGULATOR_CCM_EXIT_DUTY; }
-        else if (!pcmc_only && regulator_ccm_enable != CCM_ENABLE_FORCED && ccm_dwell >= CCM_MIN_DWELL &&
+        else if ((!pcmc_only || pcmc_switch_first) &&
+                 regulator_ccm_enable != CCM_ENABLE_FORCED && ccm_dwell >= CCM_MIN_DWELL &&
                  ((ccm_bb_fallback && (float)regulator_ccm_i_avg_ma < (float)CCM_BOOST_EXIT_MA) ||
-                  (!ccm_bb_fallback && (float)regulator_ccm_i_avg_ma * 100.0f < (float)CCM_EXIT_PCT * i_max_ma)))
+                  (pcmc_de && (float)regulator_ccm_i_avg_ma * 100.0f < (float)regulator_pcmc_de_exit_pct * pcmc_de_ifl) ||
+                  (!ccm_bb_fallback && !pcmc_de &&
+                   (float)regulator_ccm_i_avg_ma * 100.0f < (float)CCM_EXIT_PCT * i_max_ma)))
         {
             why = REGULATOR_CCM_EXIT_LIGHT_LOAD;
         }
@@ -3025,6 +3150,12 @@ void regulator_pid_tim7_isr(void)
     else if ((pcmc_only && ccm_want == CCM_KIND_BUCK && regulator_mode == REGULATOR_MODE_BUCK &&
               ccm_hold == 0u && ccm_cfg_valid(&ccm_cfg, ccm_want) &&
               ccm_exit_request == REGULATOR_CCM_EXIT_NONE &&
+              (!pcmc_switch_first ||
+               (output_switch_on && !softstart_active && ccm_switch_cycles >= CCM_SWITCH_SETTLE &&
+                target_voltage_mv >= regulator_commanded_mv &&
+                (pcmc_de ? (pcmc_de_ifl > 0.0f &&
+                            regulator_i_cmd_ma * 100.0f >= (float)regulator_pcmc_de_enter_pct * pcmc_de_ifl)
+                         : (regulator_i_cmd_ma * 100.0f >= (float)CCM_ENTER_PCT * i_max_ma)))) &&
               effective_setpoint_mv * 100u <= ccm_v_cap_mv * CCM_DUTY_ENTER_PCT) ||
              (!pcmc_only &&
              regulator_ccm_enable && ccm_want != CCM_KIND_NONE && !softstart_active &&
@@ -3135,9 +3266,27 @@ void regulator_pid_tim7_isr(void)
         /* DCM, or CCM in peak current mode: the same average-current loop.
          * Taking over from the duty law, its integrator starts at the
          * current CCM measures, so the command is continuous. */
-        if (pcmc_ccm_run && !pcmc_ccm_was) { pid_state.integrator = (float)i_lim_meas_ma; }
+        if (pcmc_ccm_run && !pcmc_ccm_was)
+        {
+            /* mode 2 settles with its command under I_out: seed it there (PCMC_ENTRY_OFFSET_MA_PER_V) */
+            const float off_ma = pcmc_only ? (float)regulator_pcmc_entry_offset_ma_per_v * (float)v_out_mv * 1e-3f : 0.0f;
+            pid_state.integrator = (float)i_lim_meas_ma - off_ma;
+            if (pcmc_de)
+            {
+                /* Mode 3: the command whose threshold carries the measured
+                 * current, DCM (I_pk from the duty law's own charge model) or
+                 * CCM (the average), never under the floor. */
+                const float i_avg_a = ((i_lim_meas_ma > 0) ? (float)i_lim_meas_ma : 0.0f) * 1e-3f;
+                const float i_pk_dcm = sqrtf(2.0f * i_avg_a * t_sw_s / (l_h * k_per_v));
+                const float dI_ccm = 1e-9f * (float)pcmc_de_t_ff_ns * chg_v / l_h;
+                const float seed_a = (i_pk_dcm < dI_ccm) ? i_pk_dcm - 0.5f * dI_ccm : i_avg_a;
+                pid_state.integrator = 1e3f * seed_a;
+                if (pid_state.integrator < pcmc_de_floor_ma) { pid_state.integrator = pcmc_de_floor_ma; }
+            }
+        }
         const float out_max = pcmc_ccm_run ? (float)PCMC_CCM_I_MAX_MA : i_max_ma;
-        const float out_min = (pcmc_ccm_run && pcmc_only) ? -(float)PCMC_CCM_I_MIN_MA : 0.0f;
+        const float out_min = (pcmc_ccm_run && pcmc_de) ? pcmc_de_floor_ma
+                            : (pcmc_ccm_run && pcmc_only) ? -(float)PCMC_CCM_I_MIN_MA : 0.0f;
         pid_config.output_min = out_min;
         pid_config.output_max = out_max;
         i_cmd_ma = pid_update(&pid_state, &pid_config, v_cmd_mv, (float)v_out_mv);
@@ -3158,7 +3307,7 @@ void regulator_pid_tim7_isr(void)
     trace_at_limit = (t_on_ns >= t_lim_ns);
     if (t_on_ns > t_lim_ns)           { t_on_ns = t_lim_ns; }
     if (t_on_ns < DCM_MIN_ON_TIME_NS) { t_on_ns = DCM_MIN_ON_TIME_NS; }
-    if (!regulator_ccm_active) { regulator_on_time_ns = (uint16_t)t_on_ns; }   /* 6c writes CCM's */
+    if (!regulator_ccm_active) { regulator_on_time_ns = (uint16_t)t_on_ns; pcmc_de_dcm_ton_ns = t_on_ns; }   /* 6c writes CCM's */
     regulator_i_cmd_ma   = i_cmd_ma;
     regulator_i_pk_ma    = 1e3f * i_pk_a;
     regulator_i_max_ma   = i_max_ma;

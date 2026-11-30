@@ -1,0 +1,127 @@
+{
+ "ok": true,
+ "library_has_epr": true,
+ "epr_mode_capable_offered": true,
+ "spr_pdos": [
+  {
+   "position": 1,
+   "raw": "0x0081912c",
+   "type": "FIXED",
+   "mv": 5000,
+   "ma": 3000,
+   "flags": [
+    "EPR_MODE_CAPABLE"
+   ]
+  },
+  {
+   "position": 2,
+   "raw": "0x0002d12c",
+   "type": "FIXED",
+   "mv": 9000,
+   "ma": 3000
+  },
+  {
+   "position": 3,
+   "raw": "0x0004b12c",
+   "type": "FIXED",
+   "mv": 15000,
+   "ma": 3000
+  },
+  {
+   "position": 4,
+   "raw": "0x0006412c",
+   "type": "FIXED",
+   "mv": 20000,
+   "ma": 3000
+  }
+ ],
+ "epr_pdos": [],
+ "counters": {
+  "attach_count": 1,
+  "detach_count": 0,
+  "hard_reset_count": 0,
+  "contract_count": 1,
+  "transition_timeouts": 0,
+  "vbus_on_failures": 0,
+  "fault_hard_resets": 0
+ },
+ "contract": {
+  "mv": 5000,
+  "ma": 500,
+  "position": 1,
+  "last_transition_ms": 8
+ },
+ "pps": null,
+ "last_rdo": {
+  "raw": "0x1140c832",
+  "position": 1,
+  "capability_mismatch": false,
+  "epr_mode_capable": true,
+  "operating_ma": 500,
+  "max_ma": 500,
+  "result": "ACCEPT"
+ },
+ "epr": {
+  "in_epr_mode": false,
+  "enter_acknowledged": 0,
+  "enter_succeeded": 0,
+  "enter_failed": 0,
+  "exits": 0,
+  "dpm_enter_replies": 0
+ },
+ "events": [
+  {
+   "seq": 0,
+   "age_ms": 4318,
+   "event": "USBSTACK_START"
+  },
+  {
+   "seq": 1,
+   "age_ms": 4318,
+   "event": "CAD_ATTEMC"
+  },
+  {
+   "seq": 2,
+   "age_ms": 4313,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 3,
+   "age_ms": 4310,
+   "event": "SRCCAP_SENT"
+  },
+  {
+   "seq": 4,
+   "age_ms": 4272,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 5,
+   "age_ms": 4272,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 6,
+   "age_ms": 4261,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 7,
+   "age_ms": 4261,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 8,
+   "age_ms": 4259,
+   "event": "STATE_SRC_READY"
+  }
+ ],
+ "diagnosis": [],
+ "regulator_state": "RUNNING",
+ "v_out_mv": 4967,
+ "dry_run": false,
+ "vconn_switch": {
+  "cc1_pa7": 0,
+  "cc2_pb5": 0
+ }
+}
