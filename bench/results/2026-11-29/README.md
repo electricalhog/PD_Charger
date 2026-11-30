@@ -79,10 +79,12 @@ when `BATTERY_LOAD`), so a reset leaves the switches off.
 
 ## Claude Code on the Pi
 
-Installed by `setup.sh --with-claude` (2.1.332), not signed in yet. 670 MB available at idle. OpenSSH on the Pi is
+Installed by `setup.sh --with-claude` (2.1.332); Dan signed in afterwards. A headless `claude -p` one-word reply
+took 10.7 s with a peak RSS of 234 MB (905 MB total, 670 MB available at idle). OpenSSH on the Pi is
 key-only (`sshd -T`: password and keyboard-interactive off; the account password is locked). Over the tailnet name,
 port 22 is Tailscale SSH (`RunSSH` true), which the tailnet policy holds in "check" mode: a new connection waits for a
 browser approval, so unattended ssh over the tailnet hangs. `benchpi.local` (LAN, OpenSSH) works without it.
+Kept on (Dan): Claude runs on the Pi itself, so only interactive ssh crosses the tailnet.
 
 ## What this shows
 
