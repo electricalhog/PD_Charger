@@ -38,12 +38,36 @@ V_out 5122–5225 mV, V_in 24.65–24.69 V, **I_out 7–8 mA, I_in 6 mA**, IS ra
 a no-load run. 6 mA at 24.6 V is ~0.15 W of switching loss.
 
 Scope `measure` 2.5 s after launch (`scope_measure_5V_2p5s.json`): CH2 (SW1) VMAX 35.6 V at 200 kHz, so it was switching.
-CH4 (TP2) VAVG 2.71 V / VMAX 3.6 V against the firmware's ~5.2 V: **not explained** (10 V/div, AUTO trigger; open).
+CH4 (TP2) VAVG 2.71 V / VMAX 3.6 V against the firmware's ~5.2 V: see the loaded run below (measure timing).
 The `measure` call took ~3 s, so the screenshot (`scope_after_5V_run.png`) landed after the run ended and shows
 nothing. Next time: a longer run, or screenshot before measure.
+
+## 5 V run, meter re-seated (`run_5V_loaded.json`, `run_5V_loaded_log.json`)
+
+Same command with `--seconds 10`. Ran to the end, stopped, IDLE, no fault. 14 samples: all RUNNING, BUCK, ccm 0,
+lim 0. V_out 4812–5139 mV, I_out 196–202 mA, I_in 62 mA.
+
+| 5 V into 25.3 Ω | V_out | I_out (ID_MON) | I_in (IS_MON) | IS raw |
+|---|---|---|---|---|
+| 11-22, 3V3 fixed (`run3v3_5V.json`) | 5018 | 195 mA | 55 mA | 75 |
+| 11-22, regression (`pcmc/regress_dcm_5V.json`) | 4980 | 196 | 59 | 76 |
+| today, from the Pi (tail mean) | 4974 | 198 | 62 | 78 |
+
+V_out/25.3 Ω = 197 mA. P_out/P_in = 0.985/1.53 W = 0.64 (0.74 on 11-22; I_in 62 vs 55 mA, not looked into).
+
+Scope (`scope_5V_loaded_running.png`, taken 2–5.5 s after launch, i.e. during the run): SW1 200 kHz DCM pulses to
+about V_in with ringing after turn-off, SW2 steps to the output level and rings, CH4 (TP2) about half a division above
+its 0 V marker at 10 V/div, i.e. ~5 V, as the firmware says.
+
+**Scope timing over USB from the Pi:** `measure` of 4 channels × 4 items took 9.4 s; screenshot 3.5 s. So the CH4
+`measure` values (VAVG 0.28 V) and a CH4 screen capture (done 17.6 s after launch) came after the run ended and are
+not run data (capture not kept). The first run's CH4 2.71 V is most likely the same: read as the output decayed after
+the stop (inferred from the timing, not checked). Next time: ask for only the items needed, or use `scope capture`
+with the scope triggered during the run.
 
 ## What this shows
 
 The Pi controls the bench end to end: probe listing, flash read-back, live memory reads, regulator status, a powered
-run with keepalive and stop, and scope control over USB. Still to check: a loaded run (meter re-seated), `bu flash`,
+run with keepalive and stop, and scope control over USB. The loaded 5 V run matches 11-22 within a few mA.
+Still to check: `bu flash`,
 `bu probe reset`, `bu profile`, the MCP `probe_pc_sample`, the scope over Ethernet, and the build time on the Pi.
