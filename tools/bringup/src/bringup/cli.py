@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
+import re
 import shutil
 import sys
 import traceback
@@ -146,13 +148,50 @@ def cmd_doctor(cfg, a):
     check("project", lambda: {"dir": rel(P.project_dir), "ioc": rel(P.ioc), "build_system": P.build_system,
                               "elf": rel(P.elf), "elf_exists": P.elf.exists(),
                               "keep_user_code": Ioc(P.ioc).get("ProjectManager.KeepUserCode")})
-    check("cubemx", lambda: exe(cubemx_exe(cfg)))
+    host = host_info()
+    backend = cfg.get("probe", {}).get("backend", "cubeprog")
+    check("host", lambda: {**host, "probe_backend": backend})
+
+    def x86_tool(path, name, used=True):
+        # STM32CubeMX and STM32_Programmer_CLI ship for x86-64 only. On an ARM bench host
+        # (Raspberry Pi) their absence is expected: say so instead of failing the doctor.
+        if path:
+            return exe(path)
+        if not used:
+            return {"skipped": f"{name} not used: [probe] backend = \"{backend}\""}
+        if not host["x86_64"]:
+            return {"skipped": f"{name} is x86-64 only; not available on {host['machine']}"}
+        raise ToolError("not found")
+
+    def _cubemx():
+        r = x86_tool(cubemx_exe(cfg), "STM32CubeMX")
+        if "skipped" in r:
+            r["hint"] = "regenerate from the .ioc on an x86 machine and commit; this host builds and flashes"
+        return r
+    check("cubemx", _cubemx)
     check("arm_gcc", lambda: exe(shutil.which("arm-none-eabi-gcc"), ["--version"]))
     check("cmake", lambda: exe(shutil.which("cmake"), ["--version"]))
     check("ninja", lambda: exe(shutil.which("ninja"), ["--version"]))
     check("gdb", lambda: exe(gdb_exe()))
-    check("stm32_programmer", lambda: exe(programmer_exe(cfg)))
-    check("openocd", lambda: exe(shutil.which("openocd")))
+
+    def _programmer():
+        r = x86_tool(programmer_exe(cfg), "STM32_Programmer_CLI", used=backend == "cubeprog")
+        if backend == "cubeprog" and "skipped" in r:
+            raise ToolError(r["skipped"], hint='set [probe] backend = "openocd" in bringup.local.toml')
+        return r
+    check("stm32_programmer", _programmer)
+
+    def _openocd():
+        path = shutil.which(cfg.get("probe", {}).get("openocd") or "openocd")
+        if not path and backend != "openocd":
+            return {"skipped": "openocd not used: [probe] backend = \"cubeprog\""}
+        r = exe(path, ["--version"])
+        if (m := re.search(r"(\d+)\.(\d+)", r.get("version") or "")) and (int(m[1]), int(m[2])) < (0, 12):
+            raise ToolError(f"openocd {m[0]} is too old: 'adapter serial' (two ST-LINKs) needs 0.12", **r)
+        return r
+    check("openocd", _openocd)
+    if host.get("raspberry_pi"):
+        check("pi_power", pi_power)
 
     def _rust():
         # bench/ firmware: the G431 sink (thumbv7em) and the QT Py load (thumbv6m).
@@ -185,6 +224,51 @@ def cmd_doctor(cfg, a):
                 return s.idn()
         check("scope", _scope)
     return {"ok": all(c["ok"] for c in checks.values()), "checks": checks}
+
+
+def host_info() -> dict:
+    """What this machine is: architecture, RAM and swap, and whether it is a Raspberry Pi."""
+    machine = platform.machine()
+    info = {"machine": machine, "system": platform.system(), "python": platform.python_version(),
+            "x86_64": machine.lower() in ("x86_64", "amd64")}
+    try:
+        model = Path("/proc/device-tree/model").read_text(errors="replace").strip("\0 \n")
+        info["model"] = model
+        info["raspberry_pi"] = model.startswith("Raspberry Pi")
+    except OSError:
+        info["raspberry_pi"] = False
+    try:
+        mem = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines() if ":" in line)
+        info["mem_total_mb"] = int(mem["MemTotal"].split()[0]) // 1024
+        info["swap_total_mb"] = int(mem["SwapTotal"].split()[0]) // 1024
+    except (OSError, KeyError, ValueError):
+        pass
+    return info
+
+
+# vcgencmd get_throttled bits (Raspberry Pi firmware): low half = now, high half = since boot.
+_THROTTLE_BITS = {0: "under_voltage", 1: "arm_freq_capped", 2: "throttled", 3: "soft_temp_limit"}
+
+
+def pi_power() -> dict:
+    """Raspberry Pi supply health. Under-voltage on a bench Pi usually means the USB loads
+    (two Nucleos, QT Py, Twonkie) are on the Pi's own ports instead of a powered hub."""
+    vc = shutil.which("vcgencmd")
+    if not vc:
+        return {"skipped": "vcgencmd not found"}
+    cp = run([vc, "get_throttled"], timeout=10)
+    m = re.search(r"throttled=(0x[0-9a-fA-F]+)", cp.stdout)
+    if not m:
+        raise ToolError("could not read vcgencmd get_throttled", output=cp.stdout + cp.stderr)
+    v = int(m[1], 16)
+    now = [n for b, n in _THROTTLE_BITS.items() if v >> b & 1]
+    since_boot = [n for b, n in _THROTTLE_BITS.items() if v >> (b + 16) & 1]
+    r = {"throttled": m[1], "now": now, "since_boot": since_boot}
+    if "under_voltage" in now:
+        raise ToolError("Pi is under-voltage now: move the boards to a powered USB hub / use a 2.5 A supply", **r)
+    if "under_voltage" in since_boot:
+        r["warning"] = "under-voltage occurred since boot"
+    return r
 
 
 # ------------------------------------------------------------------ scope

@@ -61,6 +61,9 @@ word of the `bu` command; default `scope`, `la`, `serial`).
 
 ## Install on the bench host
 
+On a Raspberry Pi bench host, [`tools/bench-host/setup.sh`](../bench-host/setup.sh) does all of
+this (systemd user unit instead of pm2). The steps below are for any other machine.
+
 Requires `uv` and Python 3.11+. Unzip or copy this directory to `tools/bringup-mcp/` in the
 PD_Charger checkout (or anywhere; the config names the repo).
 

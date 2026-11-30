@@ -65,21 +65,16 @@ def _irq_names(cfg: dict) -> dict[int, str]:
 def _sample(cfg: dict, tcb_addr: int, n: int, batch: int = 200) -> list[tuple[int, int, int]]:
     """n samples of (pc, icsr, tcb), reads kept in order (read_regions collapses repeats)."""
     out: list[tuple[int, int, int]] = []
-    rx = re.compile(r"^\s*0x([0-9A-Fa-f]{8})\s*:\s*([0-9A-Fa-f]{8})", re.M)
+    want = [DWT_PCSR, SCB_ICSR, tcb_addr]
     while len(out) < n:
         k = min(batch, n - len(out))
-        args = [*probe._connect(cfg, "HOTPLUG")]
-        for _ in range(k):
-            args += ["-r32", f"{DWT_PCSR:#010x}", "4", "-r32", f"{SCB_ICSR:#010x}", "4", "-r32", f"{tcb_addr:#010x}", "4"]
-        text, rc = probe._prun(cfg, args, timeout=120)
-        probe._check(text, rc, "PC sampling read")
-        vals = [(int(a, 16), int(w, 16)) for a, w in rx.findall(text)]
-        want = [DWT_PCSR, SCB_ICSR, tcb_addr]
+        vals = probe.read_words_seq(cfg, want * k)
+        before = len(out)
         for j in range(0, len(vals) - 2, 3):
             if [vals[j][0], vals[j + 1][0], vals[j + 2][0]] == want:
                 out.append((vals[j][1], vals[j + 1][1], vals[j + 2][1]))
-        if k and not vals:
-            raise ToolError("PC sampling returned no data", output_tail=text[-800:])
+        if len(out) == before:   # nothing parsed: stop rather than loop forever
+            raise ToolError("PC sampling returned no data", words_read=len(vals))
     return out
 
 

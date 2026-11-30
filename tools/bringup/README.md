@@ -24,7 +24,7 @@ permissions, and measured data sizes and timings.
 |---|---|---|
 | STM32CubeMX 6.16 | `cubemx` | autodetected in `/usr/local/STMicroelectronics/...`; must match the `.ioc` version |
 | arm-none-eabi-gcc, cmake, ninja | `build` | |
-| STM32_Programmer_CLI | `flash`, `probe`, `mem` | autodetected from the CubeIDE install; `backend = "openocd"` also works |
+| STM32_Programmer_CLI | `flash`, `probe`, `mem` | autodetected from the CubeIDE install; `backend = "openocd"` (OpenOCD 0.12+) also works, and is the only option on an ARM host: see [../bench-host/README.md](../bench-host/README.md) for the Raspberry Pi bench host |
 | gdb-multiarch / arm-none-eabi-gdb | `layout` | reads struct layouts from the ELF |
 | Rigol DS1054Z | `scope` | LAN recommended: set a static IP on the scope, then `resource = "tcp://<ip>:5555"`. USB needs `udev/99-bringup.rules` |
 | sigrok-cli | `la` | `sudo apt install sigrok-cli`; set `[logic].driver` for your analyzer |

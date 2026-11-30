@@ -53,6 +53,8 @@ def extra_tools(cfg: Config) -> list[Tool]:
                          "and LR each time, and resolves them to function names with addr2line against the "
                          "built ELF. This is how the fault-loop and CPU-saturation bugs were found on "
                          "2026-09-27. The core keeps running. Not yet run through this server on the bench. "
+                         "With [probe] backend = \"openocd\" (ARM bench host) the PC comes from DWT_PCSR in "
+                         "one session and LR is not available. "
                          "Effect: read (hot-plug attach only)."),
             inputSchema={
                 "type": "object",
@@ -131,17 +133,21 @@ async def server_version(cfg: Config, worker: Worker, schema_sha: str) -> Outcom
     return Outcome(True, result=res)
 
 
-def _programmer_exe(cfg: Config) -> str | None:
-    """Same search as bringup.config.programmer_exe, without importing Dan's package."""
-    local = cfg.repo_root / "tools/bringup/bringup.local.toml"
-    base = cfg.repo_root / "tools/bringup/bringup.toml"
-    configured = ""
-    for p in (base, local):
+def _bu_probe_cfg(cfg: Config) -> dict[str, Any]:
+    """The [probe] table of bringup.toml with bringup.local.toml over it, without importing Dan's package."""
+    merged: dict[str, Any] = {}
+    for p in (cfg.repo_root / "tools/bringup/bringup.toml", cfg.repo_root / "tools/bringup/bringup.local.toml"):
         if p.exists():
             try:
-                configured = tomllib.loads(p.read_text()).get("probe", {}).get("programmer", configured) or configured
+                merged.update(tomllib.loads(p.read_text()).get("probe", {}))
             except tomllib.TOMLDecodeError:
                 pass
+    return merged
+
+
+def _programmer_exe(cfg: Config) -> str | None:
+    """Same search as bringup.config.programmer_exe, without importing Dan's package."""
+    configured = _bu_probe_cfg(cfg).get("programmer", "")
     if configured:
         return shutil.which(configured) or (configured if Path(configured).exists() else None)
     if w := shutil.which("STM32_Programmer_CLI"):
@@ -172,7 +178,57 @@ _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _REG = re.compile(r"^\s*(PC|LR)\s*:?\s*(0x[0-9A-Fa-f]+)", re.M)
 
 
+_DEMCR, _DWT_PCSR = 0xE000EDFC, 0xE000101C
+_MDW = re.compile(r"^\s*0x([0-9A-Fa-f]{8})\s*:\s*([0-9A-Fa-f]{8})", re.M)
+
+
+async def _pc_sample_openocd(cfg: Config, worker: Worker, samples: int) -> Outcome:
+    """[probe] backend = "openocd" (the ARM bench host, no STM32_Programmer_CLI): PC from DWT_PCSR,
+    which reads the running core without halting it. No LR this way. All samples in one session."""
+    pc = _bu_probe_cfg(cfg)
+    argv = [pc.get("openocd") or "openocd", "-c", "gdb_port disabled; tcl_port disabled; telnet_port disabled",
+            "-f", "interface/stlink.cfg"]
+    if sn := pc.get("serial"):
+        argv += ["-c", f"adapter serial {sn}"]
+    argv += ["-f", pc.get("openocd_target", "target/stm32g4x.cfg"),
+             "-c", "init; " + f"mdw {_DEMCR:#x}; " + f"mdw {_DWT_PCSR:#x}; " * samples + "shutdown"]
+    r = await worker.run_raw(argv, cwd=cfg.repo_root, timeout=20 + samples * 0.5,
+                             call={"command": "probe pc-sample", "backend": "openocd"}, stdin=None)
+    if not r.ok:
+        return r
+    text = r.details.get("stdout", "") + r.details.get("stderr", "")
+    words = [(int(a, 16), int(w, 16)) for a, w in _MDW.findall(text)]
+    demcr = next((w for a, w in words if a == _DEMCR), None)
+    pcs = [w for a, w in words if a == _DWT_PCSR]
+    if r.details.get("returncode") or demcr is None:
+        return Outcome(False, "bad_output", "openocd read failed (no probe? wrong [probe].serial?)",
+                       details={"output_tail": text[-1500:]}, call=r.call)
+    if not demcr & (1 << 24):
+        return Outcome(False, "bad_output", "DWT is off (DEMCR.TRCENA clear): DWT_PCSR reads nothing useful",
+                       details={"demcr": f"{demcr:#010x}"}, call=r.call)
+    elf = _elf_path(cfg)
+    addr2line = shutil.which("arm-none-eabi-addr2line")
+    out: list[dict[str, Any]] = [{"pc": f"{v:#010x}"} for v in pcs]
+    if elf and elf.exists() and addr2line and pcs:
+        a = await worker.run_raw([addr2line, "-f", "-e", str(elf), *[s["pc"] for s in out]],
+                                 cwd=cfg.repo_root, timeout=10 + samples * 0.1, call={"command": "addr2line"}, stdin=None)
+        lines = a.details.get("stdout", "").splitlines() if a.ok else []
+        for i, smp in enumerate(out):
+            if 2 * i + 1 < len(lines):
+                smp["pc_function"], smp["pc_location"] = lines[2 * i], lines[2 * i + 1]
+    res: dict[str, Any] = {"samples": out, "count": len(out), "backend": "openocd", "lr": "not available (DWT_PCSR)"}
+    if any(v == 0xFFFFFFFF for v in pcs):
+        res["note"] = "0xffffffff samples: core halted or in a state PCSR cannot sample"
+    if not (elf and elf.exists()):
+        res["symbols"] = "unresolved: built ELF not found; run bu build first"
+    elif not addr2line:
+        res["symbols"] = "unresolved: arm-none-eabi-addr2line not on PATH"
+    return Outcome(True, result=res, call=r.call)
+
+
 async def probe_pc_sample(cfg: Config, worker: Worker, samples: int) -> Outcome:
+    if _bu_probe_cfg(cfg).get("backend") == "openocd":
+        return await _pc_sample_openocd(cfg, worker, samples)
     prog = _programmer_exe(cfg)
     if not prog:
         return Outcome(False, "not_configured", "STM32_Programmer_CLI not found (set [probe].programmer in tools/bringup/bringup.local.toml)")

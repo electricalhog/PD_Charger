@@ -51,10 +51,24 @@ def _check(out: str, rc: int, what: str) -> None:
 
 def _openocd_base(cfg: dict) -> list[str]:
     pc = cfg.get("probe", {})
-    base = ["openocd", "-f", "interface/stlink.cfg"]
+    # No gdb/telnet/tcl listeners: each call is a one-shot session, and two of them
+    # (G474 and G431 ST-LINKs) must not fight over ports 3333/4444/6666.
+    base = [pc.get("openocd") or "openocd", "-c", "gdb_port disabled; tcl_port disabled; telnet_port disabled",
+            "-f", "interface/stlink.cfg"]
     if sn := pc.get("serial"):
         base += ["-c", f"adapter serial {sn}"]
     return base + ["-f", pc.get("openocd_target", "target/stm32g4x.cfg")]
+
+
+def _ocd(cfg: dict, cmds: str, timeout: float, what: str) -> str:
+    """One OpenOCD session: attach without reset or halt (stm32g4x.cfg sets no connect_assert_srst),
+    run cmds, shut down. 'shutdown', not 'exit': exit is a telnet-session command. A failing
+    command aborts the chain with a non-zero exit."""
+    cp = run([*_openocd_base(cfg), "-c", f"init; {cmds}; shutdown"], timeout=timeout)
+    out = cp.stdout + cp.stderr
+    if cp.returncode:
+        raise ToolError(f"openocd {what} failed", output_tail=tail(out, 25))
+    return out
 
 
 def _is_peripheral(addr: int) -> bool:
@@ -67,7 +81,32 @@ def _backend(cfg: dict) -> str:
 
 # ------------------------------------------------------------------ probes / flash
 
+# ST-LINK V2 / V2-1 / V3 USB product ids (same list as udev/99-bringup.rules).
+_STLINK_PIDS = {"3748", "374b", "374d", "374e", "374f", "3752", "3753", "3754", "3757"}
+
+
+def _sysfs_stlinks(root: Path = Path("/sys/bus/usb/devices")) -> list[dict]:
+    """ST-LINKs from Linux sysfs: needs no vendor tool and no USB permission (the serial is
+    readable by anyone). Used with the openocd backend, where STM32_Programmer_CLI may not exist."""
+    def attr(d: Path, name: str) -> str:
+        try:
+            return (d / name).read_text().strip()
+        except OSError:
+            return ""
+    probes = []
+    for d in sorted(root.glob("*")) if root.is_dir() else []:
+        if attr(d, "idVendor") == "0483" and attr(d, "idProduct").lower() in _STLINK_PIDS:
+            probes.append({"st_link_sn": attr(d, "serial"), "product": attr(d, "product"),
+                           "usb_pid": attr(d, "idProduct").lower(), "usb_path": d.name})
+    for i, p in enumerate(probes):
+        p["index"] = i
+    return probes
+
+
 def list_probes(cfg: dict) -> dict:
+    if _backend(cfg) == "openocd":
+        probes = _sysfs_stlinks()
+        return {"ok": True, "count": len(probes), "probes": probes, "source": "sysfs"}
     out, _ = _prun(cfg, ["-l", "st-link"], timeout=30)
     probes, cur = [], None
     for line in out.splitlines():
@@ -85,12 +124,14 @@ def flash(cfg: dict, elf: str | None = None, verify: bool = True, reset: bool = 
     if not image.exists():
         raise ToolError(f"image not found: {image} (run build first)")
     if _backend(cfg) == "openocd":
+        # program's own trailing 'exit' option ends the session (it does init itself).
         cmd = [*_openocd_base(cfg), "-c", f"program {image} {'verify ' if verify else ''}{'reset ' if reset else ''}exit"]
         cp = run(cmd, timeout=120)
         out = cp.stdout + cp.stderr
         if cp.returncode:
             raise ToolError("openocd flash failed", output_tail=tail(out, 25))
-        return {"ok": True, "backend": "openocd", "image": rel(image), "verified": verify and "Verified OK" in out}
+        return {"ok": True, "backend": "openocd", "image": rel(image),
+                "verified": ("Verified OK" in out) if verify else None, "reset": reset}
     args = [*_connect(cfg), "-w", str(image)]
     if verify:
         args.append("-v")
@@ -110,10 +151,11 @@ def flash(cfg: dict, elf: str | None = None, verify: bool = True, reset: bool = 
 
 def reset(cfg: dict, hard: bool = False) -> dict:
     if _backend(cfg) == "openocd":
-        cp = run([*_openocd_base(cfg), "-c", "init; reset run; exit"], timeout=30)
-        if cp.returncode:
-            raise ToolError("openocd reset failed", output_tail=tail(cp.stdout + cp.stderr))
-        return {"ok": True}
+        _ocd(cfg, "reset run", 30, "reset")
+        r = {"ok": True, "backend": "openocd", "hard": False}
+        if hard:
+            r["note"] = "openocd backend has no NRST-pin reset here: did a normal 'reset run'"
+        return r
     out, rc = _prun(cfg, [*_connect(cfg, "HOTPLUG"), "-hardRst" if hard else "-rst"], timeout=30)
     _check(out, rc, "reset")
     return {"ok": True, "hard": hard}
@@ -171,9 +213,9 @@ def read_regions(cfg: dict, regions: list[tuple[int, int]]) -> list[bytes]:
         with tempfile.TemporaryDirectory() as td:
             files = [Path(td) / f"r{i}.bin" for i in range(len(regions))]
             cmds = "; ".join(f"dump_image {f} {a:#x} {n}" for f, (a, n) in zip(files, regions))
-            cp = run([*_openocd_base(cfg), "-c", f"init; {cmds}; exit"], timeout=60)
-            if cp.returncode or not all(f.exists() for f in files):
-                raise ToolError("openocd memory read failed", output_tail=tail(cp.stdout + cp.stderr))
+            out = _ocd(cfg, cmds, 60, "memory read")
+            if not all(f.exists() for f in files):
+                raise ToolError("openocd memory read failed", output_tail=tail(out, 25))
             return [f.read_bytes() for f in files]
     args, spans = [*_connect(cfg, "HOTPLUG")], []
     for addr, size in regions:
@@ -196,6 +238,23 @@ def read_regions(cfg: dict, regions: list[tuple[int, int]]) -> list[bytes]:
             raise ToolError("could not parse memory dump", output_tail=tail(out, 20)) from None
         result.append(data[start:start + size])
     return result
+
+
+_WORD_RX = re.compile(r"^\s*0x([0-9A-Fa-f]{8})\s*:\s*([0-9A-Fa-f]{8})", re.M)
+
+
+def read_words_seq(cfg: dict, addrs: list[int], timeout: float = 120) -> list[tuple[int, int]]:
+    """One 32-bit read per entry of addrs, in ONE session, returned in order as (address, word).
+    Unlike read_regions, repeats stay separate reads (PC sampling reads DWT_PCSR many times)."""
+    if _backend(cfg) == "openocd":
+        text = _ocd(cfg, "; ".join(f"mdw {a:#010x}" for a in addrs), timeout, "word reads")
+    else:
+        args = [*_connect(cfg, "HOTPLUG")]
+        for a in addrs:
+            args += ["-r32", f"{a:#010x}", "4"]
+        text, rc = _prun(cfg, args, timeout=timeout)
+        _check(text, rc, "word reads")
+    return [(int(a, 16), int(w, 16)) for a, w in _WORD_RX.findall(text)]
 
 
 def _read_bytes(cfg: dict, addr: int, size: int) -> bytes:
@@ -233,10 +292,12 @@ def mem_write(cfg: dict, target: str, value: str, dtype: str = "u32", volatile_t
     v = float(value) if dtype.startswith("f") else int(value, 0)
     payload = struct.pack("<" + _FMT[dtype], v)
     if _backend(cfg) == "openocd":
-        cmds = "; ".join(f"mwb {addr + i:#x} {b:#x}" for i, b in enumerate(payload))
-        cp = run([*_openocd_base(cfg), "-c", f"init; {cmds}; exit"], timeout=30)
-        if cp.returncode:
-            raise ToolError("openocd write failed", output_tail=tail(cp.stdout + cp.stderr))
+        _ocd(cfg, _openocd_write_cmds(addr, payload), 30, "memory write")
+        if volatile_target:
+            # OpenOCD does not read back; a mailbox word is consumed by the ISR, so a read-back
+            # here would only race it.
+            return {"ok": True, "target": label, "address": f"{addr:#010x}", "type": dtype, "written": v,
+                    "verified": False, "note": "consumed by the firmware; confirm by its effect"}
     else:
         # One aligned bus write where possible so an ISR never sees a torn value.
         n = len(payload)
@@ -267,3 +328,16 @@ def mem_write(cfg: dict, target: str, value: str, dtype: str = "u32", volatile_t
     if readback != payload and _is_peripheral(addr):
         result.update(ok=True, note="peripheral register reads back differently (normal for status/flag bits)")
     return result
+
+
+def _openocd_write_cmds(addr: int, payload: bytes) -> str:
+    """Same access widths as the cubeprog path: one aligned bus write where possible, so an ISR
+    never sees a torn value and 32-bit-only peripheral registers (HRTIM) take the write."""
+    n = len(payload)
+    if n in (1, 2, 4) and addr % n == 0:
+        op = {1: "mwb", 2: "mwh", 4: "mww"}[n]
+        return f"{op} {addr:#010x} {int.from_bytes(payload, 'little'):#x}"
+    if n == 8 and addr % 4 == 0:
+        lo, hi = struct.unpack("<II", payload)
+        return f"mww {addr:#010x} {lo:#x}; mww {addr + 4:#010x} {hi:#x}"
+    return "; ".join(f"mwb {addr + i:#010x} {b:#x}" for i, b in enumerate(payload))
