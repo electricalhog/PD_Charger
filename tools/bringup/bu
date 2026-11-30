@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
 # Agent-facing bring-up CLI. Usage: tools/bringup/bu <command> ... (prints JSON)
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# uv installs to ~/.local/bin, which a non-interactive ssh shell (bench host) does not have on PATH.
+command -v uv >/dev/null || PATH="$HOME/.local/bin:$PATH"
 exec uv run --quiet --project "$here" bringup "$@"
