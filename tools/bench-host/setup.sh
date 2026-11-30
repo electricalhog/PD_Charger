@@ -32,7 +32,13 @@ sudo apt-get install -y --no-install-recommends \
   git curl ca-certificates usbutils python3 \
   openocd gdb-multiarch cmake ninja-build \
   gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib \
-  sigrok-cli udisks2
+  sigrok-cli udisks2 tmux locales
+
+say "locale en_US.UTF-8 (ssh from the laptop forwards LANG/LC_*; Lite ships only en_GB)"
+if ! locale -a 2>/dev/null | grep -qi '^en_US\.utf-\?8$'; then
+  sudo sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+  sudo locale-gen
+fi
 
 say "udev rules + groups (ST-LINK, VCPs, Rigol USB, RP2040 BOOTSEL)"
 sudo install -m 644 "$REPO/tools/bringup/udev/99-bringup.rules" /etc/udev/rules.d/99-bringup.rules

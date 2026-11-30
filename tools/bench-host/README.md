@@ -78,6 +78,10 @@ Then, by hand:
   (Tailscale SSH needs no keys). Or run `claude` on the Pi and turn on Remote Control to drive
   it from the phone or claude.ai. Either way Claude works next to the hardware with the repo's
   `hw-bringup` skill.
+- **Run `claude` inside tmux** (`tmux new -As claude`). A plain ssh session takes Claude down
+  with it when the link drops (laptop changes network, sleeps), and Remote Control goes with it.
+  Reattach with `tmux attach -t claude`; after a lost session, `claude --continue` in the repo
+  reopens the last conversation.
 - **MCP from another tailnet machine:**
   `claude mcp add --transport http pd-bu https://<pi>.<tailnet>.ts.net:40050/mcp`.
 - **Anthropic-hosted cloud sessions** can't reach the tailnet unless the server is made public
