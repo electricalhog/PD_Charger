@@ -1,0 +1,1540 @@
+{"t": 0.051, "k": "tw", "line": "tw trace on"}
+{"t": 0.051, "k": "vbus", "mv": 5190, "ma": 0}
+{"t": 0.151, "k": "tw", "line": "35.841943 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.151, "k": "tw", "line": "35.844094 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.151, "k": "tw", "line": "35.846242 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.202, "k": "vbus", "mv": 5193, "ma": 0}
+{"t": 0.302, "k": "tw", "line": "35.999923 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.302, "k": "tw", "line": "36.002078 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.302, "k": "tw", "line": "36.004225 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.352, "k": "vbus", "mv": 5181, "ma": 0}
+{"t": 0.418, "k": "trace_arm", "result": "OK"}
+{"t": 0.452, "k": "tw", "line": "36.157911 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.452, "k": "tw", "line": "36.160062 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.452, "k": "tw", "line": "36.162210 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.503, "k": "vbus", "mv": 5171, "ma": 0}
+{"t": 0.539, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24634, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 0.653, "k": "tw", "line": "36.315898 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.653, "k": "tw", "line": "36.318081 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.653, "k": "tw", "line": "36.320287 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.653, "k": "vbus", "mv": 5221, "ma": 0}
+{"t": 0.804, "k": "vbus", "mv": 5190, "ma": 0}
+{"t": 0.804, "k": "tw", "line": "36.473886 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.804, "k": "tw", "line": "36.476033 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.804, "k": "tw", "line": "36.478188 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.955, "k": "vbus", "mv": 5212, "ma": 0}
+{"t": 0.955, "k": "tw", "line": "36.631846 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.955, "k": "tw", "line": "36.634000 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 0.955, "k": "tw", "line": "36.636151 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.028, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5122, "v_in_mv": 24634, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 1.105, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 1.106, "k": "tw", "line": "36.789825 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.106, "k": "tw", "line": "36.791973 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.106, "k": "tw", "line": "36.794124 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.256, "k": "vbus", "mv": 5225, "ma": 0}
+{"t": 1.256, "k": "tw", "line": "36.947788 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.257, "k": "tw", "line": "36.950090 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.257, "k": "tw", "line": "36.952386 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.407, "k": "vbus", "mv": 5175, "ma": 0}
+{"t": 1.407, "k": "tw", "line": "37.105744 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.407, "k": "tw", "line": "37.107896 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.407, "k": "tw", "line": "37.110043 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.519, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5070, "v_in_mv": 24616, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 1.557, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 1.557, "k": "tw", "line": "37.263710 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.557, "k": "tw", "line": "37.265864 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.558, "k": "tw", "line": "37.268011 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.708, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 1.759, "k": "tw", "line": "37.421680 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.759, "k": "tw", "line": "37.423831 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.759, "k": "tw", "line": "37.425978 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.861, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 1.911, "k": "tw", "line": "37.579639 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.911, "k": "tw", "line": "37.581793 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 1.911, "k": "tw", "line": "37.583941 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.01, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5191, "v_in_mv": 24634, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 2.011, "k": "vbus", "mv": 5200, "ma": 0}
+{"t": 2.061, "k": "tw", "line": "37.737613 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.061, "k": "tw", "line": "37.739764 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.061, "k": "tw", "line": "37.741915 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.162, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 2.213, "k": "tw", "line": "37.895588 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.213, "k": "tw", "line": "37.897736 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.213, "k": "tw", "line": "37.899883 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.313, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 2.364, "k": "tw", "line": "38.053560 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.364, "k": "tw", "line": "38.055706 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.364, "k": "tw", "line": "38.057888 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.464, "k": "vbus", "mv": 5181, "ma": 0}
+{"t": 2.503, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5087, "v_in_mv": 24634, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 2.514, "k": "tw", "line": "38.211522 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.514, "k": "tw", "line": "38.213680 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.514, "k": "tw", "line": "38.215828 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.615, "k": "vbus", "mv": 5215, "ma": 0}
+{"t": 2.665, "k": "tw", "line": "38.369499 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.665, "k": "tw", "line": "38.371645 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.665, "k": "tw", "line": "38.373800 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.766, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 2.816, "k": "tw", "line": "38.527460 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.867, "k": "tw", "line": "38.529763 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.867, "k": "tw", "line": "38.532457 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 2.919, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 2.995, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5191, "v_in_mv": 24616, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 3.019, "k": "tw", "line": "38.685436 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 3.019, "k": "tw", "line": "38.687587 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 3.019, "k": "tw", "line": "38.689738 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 3.07, "k": "vbus", "mv": 5171, "ma": 0}
+{"t": 3.22, "k": "vbus", "mv": 5071, "ma": -102}
+{"t": 3.22, "k": "tw", "line": "RXERR0 len"}
+{"t": 3.22, "k": "tw", "line": "38.926712 TMOUT"}
+{"t": 3.22, "k": "tw", "line": "[38.928513 PD TMOUT RX 91/91]"}
+{"t": 3.22, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 3.22, "k": "tw", "line": "38.929500 TMOUT"}
+{"t": 3.372, "k": "vbus", "mv": 5071, "ma": -97}
+{"t": 3.372, "k": "tw", "line": "RXERR0 len"}
+{"t": 3.372, "k": "tw", "line": "39.044333 TMOUT"}
+{"t": 3.372, "k": "tw", "line": "[39.046133 PD TMOUT RX 91/91]"}
+{"t": 3.372, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 3.372, "k": "tw", "line": "39.046566 TMOUT"}
+{"t": 3.472, "k": "tw", "line": "39.162147 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 3.483, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 3.522, "k": "vbus", "mv": 5071, "ma": -95}
+{"t": 3.573, "k": "tw", "line": "39.279783 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 3.674, "k": "vbus", "mv": 5071, "ma": -94}
+{"t": 3.724, "k": "tw", "line": "[39.398607 PD TMOUT RX 288/288]"}
+{"t": 3.724, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 3.724, "k": "tw", "line": "39.399083 TMOUT"}
+{"t": 3.826, "k": "vbus", "mv": 5075, "ma": -93}
+{"t": 3.826, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 3.826, "k": "tw", "line": "39.514824 TMOUT"}
+{"t": 3.826, "k": "tw", "line": "[39.516616 PD TMOUT RX 111/111]"}
+{"t": 3.826, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 3.826, "k": "tw", "line": "39.517379 TMOUT"}
+{"t": 3.926, "k": "tw", "line": "[39.633847 PD TMOUT RX 288/288]"}
+{"t": 3.926, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 3.926, "k": "tw", "line": "39.634315 TMOUT"}
+{"t": 3.971, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 3.976, "k": "vbus", "mv": 5075, "ma": -93}
+{"t": 4.077, "k": "tw", "line": "39.750292 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 4.128, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 4.178, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 4.178, "k": "tw", "line": "39.867917 TMOUT"}
+{"t": 4.178, "k": "tw", "line": "[39.869716 PD TMOUT RX 2/2]"}
+{"t": 4.178, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 4.178, "k": "tw", "line": "39.871198 TMOUT"}
+{"t": 4.278, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 4.278, "k": "tw", "line": "39.985536 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 4.429, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 4.429, "k": "tw", "line": "40.103192 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 4.467, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 4.529, "k": "tw", "line": "RXERR0 len"}
+{"t": 4.529, "k": "tw", "line": "40.220714 TMOUT"}
+{"t": 4.529, "k": "tw", "line": "[40.222532 PD TMOUT RX 32/32]"}
+{"t": 4.529, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 4.529, "k": "tw", "line": "40.222971 TMOUT"}
+{"t": 4.58, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 4.63, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 4.63, "k": "tw", "line": "40.338532 TMOUT"}
+{"t": 4.731, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 4.781, "k": "tw", "line": "40.456049 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 4.881, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 4.881, "k": "tw", "line": "40.573652 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 4.957, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 4.982, "k": "tw", "line": "40.691273 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 5.032, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 5.132, "k": "tw", "line": "RXERR0 len"}
+{"t": 5.133, "k": "tw", "line": "40.808750 TMOUT"}
+{"t": 5.133, "k": "tw", "line": "[40.810551 PD TMOUT RX 68/68]"}
+{"t": 5.133, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 5.133, "k": "tw", "line": "40.810981 TMOUT"}
+{"t": 5.183, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 5.233, "k": "tw", "line": "40.926520 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 5.334, "k": "vbus", "mv": 5075, "ma": -91}
+{"t": 5.334, "k": "tw", "line": "41.044154 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 5.444, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 35, "i_in_ma": 34}
+{"t": 5.484, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 5.484, "k": "tw", "line": "41.161800 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 5.584, "k": "tw", "line": "41.279417 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 5.635, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 5.735, "k": "tw", "line": "41.432313 SNK/0 [108f]VDM Vff00:DISCID,INI:ff00a801"}
+{"t": 5.735, "k": "tw", "line": "41.433215 SRC/0 [0141]GOODCRC"}
+{"t": 5.735, "k": "tw", "line": "41.435213 SRC/0 [518f]VDM Vff00:DISCID,ACK:ff00a041 1c0005ac 00000000 72060100 110a2640"}
+{"t": 5.735, "k": "tw", "line": "41.436449 SNK/0 [0081]GOODCRC"}
+{"t": 5.735, "k": "tw", "line": "[41.438249 PD TMOUT RX 438/438]"}
+{"t": 5.735, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 5.735, "k": "tw", "line": "41.438732 TMOUT"}
+{"t": 5.735, "k": "tw", "line": "[41.440532 PD TMOUT RX 401/401]"}
+{"t": 5.735, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 5.735, "k": "tw", "line": "41.441017 TMOUT"}
+{"t": 5.735, "k": "tw", "line": "[41.442817 PD TMOUT RX 327/327]"}
+{"t": 5.735, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 5.735, "k": "tw", "line": "41.443268 TMOUT"}
+{"t": 5.786, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 5.886, "k": "tw", "line": "41.595796 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 5.932, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24668, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 5.936, "k": "tw", "line": "41.597947 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 5.936, "k": "tw", "line": "41.600102 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 5.936, "k": "vbus", "mv": 5187, "ma": 0}
+{"t": 6.087, "k": "vbus", "mv": 5215, "ma": 0}
+{"t": 6.087, "k": "tw", "line": "41.753803 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 6.087, "k": "tw", "line": "41.755964 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 6.087, "k": "tw", "line": "41.758398 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 6.238, "k": "vbus", "mv": 3, "ma": 0}
+{"t": 6.339, "k": "tw", "line": "42.046476 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 6.389, "k": "vbus", "mv": 5071, "ma": -97}
+{"t": 6.415, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 6.489, "k": "tw", "line": "42.164099 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 6.54, "k": "vbus", "mv": 5071, "ma": -94}
+{"t": 6.59, "k": "tw", "line": "RXERR0 len"}
+{"t": 6.59, "k": "tw", "line": "42.281652 TMOUT"}
+{"t": 6.59, "k": "tw", "line": "[42.283451 PD TMOUT RX 45/45]"}
+{"t": 6.59, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 6.59, "k": "tw", "line": "42.283885 TMOUT"}
+{"t": 6.691, "k": "vbus", "mv": 5071, "ma": -93}
+{"t": 6.691, "k": "tw", "line": "42.399349 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 6.841, "k": "vbus", "mv": 5071, "ma": -92}
+{"t": 6.841, "k": "tw", "line": "42.517006 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 6.906, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 6.942, "k": "tw", "line": "42.634605 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 6.992, "k": "vbus", "mv": 5071, "ma": -92}
+{"t": 7.043, "k": "tw", "line": "[42.753331 PD TMOUT RX 352/352]"}
+{"t": 7.093, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 7.093, "k": "tw", "line": "42.754921 TMOUT"}
+{"t": 7.144, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 7.195, "k": "tw", "line": "RXERR0 len"}
+{"t": 7.195, "k": "tw", "line": "42.869709 TMOUT"}
+{"t": 7.195, "k": "tw", "line": "[42.871506 PD TMOUT RX 89/89]"}
+{"t": 7.195, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 7.195, "k": "tw", "line": "42.872015 TMOUT"}
+{"t": 7.295, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 7.295, "k": "tw", "line": "42.987520 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 7.392, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 7.395, "k": "tw", "line": "RXERR0 len"}
+{"t": 7.395, "k": "tw", "line": "43.105014 TMOUT"}
+{"t": 7.395, "k": "tw", "line": "[43.106810 PD TMOUT RX 89/89]"}
+{"t": 7.395, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 7.396, "k": "tw", "line": "43.107255 TMOUT"}
+{"t": 7.446, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 7.546, "k": "tw", "line": "43.222815 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 7.597, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 7.647, "k": "tw", "line": "RXERR0 len"}
+{"t": 7.647, "k": "tw", "line": "43.340267 TMOUT"}
+{"t": 7.647, "k": "tw", "line": "[43.342064 PD TMOUT RX 89/89]"}
+{"t": 7.647, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 7.647, "k": "tw", "line": "43.342501 TMOUT"}
+{"t": 7.748, "k": "vbus", "mv": 5075, "ma": -91}
+{"t": 7.748, "k": "tw", "line": "43.458062 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 7.886, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 7.899, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 7.899, "k": "tw", "line": "43.575669 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 7.999, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 7.999, "k": "tw", "line": "43.692912 TMOUT"}
+{"t": 7.999, "k": "tw", "line": "[43.694713 PD TMOUT RX 179/179]"}
+{"t": 7.999, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 7.999, "k": "tw", "line": "43.695259 TMOUT"}
+{"t": 8.05, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 8.15, "k": "tw", "line": "43.810895 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 8.201, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 8.251, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 8.251, "k": "tw", "line": "43.928137 TMOUT"}
+{"t": 8.251, "k": "tw", "line": "[43.929936 PD TMOUT RX 197/197]"}
+{"t": 8.251, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 8.251, "k": "tw", "line": "43.930400 TMOUT"}
+{"t": 8.351, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 8.351, "k": "tw", "line": "44.046139 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 8.373, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 8.502, "k": "tw", "line": "RXERR0 len"}
+{"t": 8.502, "k": "tw", "line": "44.163577 TMOUT"}
+{"t": 8.502, "k": "tw", "line": "[44.165377 PD TMOUT RX 81/81]"}
+{"t": 8.502, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 8.502, "k": "tw", "line": "44.165814 TMOUT"}
+{"t": 8.502, "k": "vbus", "mv": 5075, "ma": -91}
+{"t": 8.602, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 8.603, "k": "tw", "line": "44.280945 TMOUT"}
+{"t": 8.603, "k": "tw", "line": "[44.282765 PD TMOUT RX 194/194]"}
+{"t": 8.603, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 8.603, "k": "tw", "line": "44.283223 TMOUT"}
+{"t": 8.654, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 8.706, "k": "tw", "line": "44.398962 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 8.806, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 8.806, "k": "tw", "line": "44.516574 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 8.862, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 8.957, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 8.957, "k": "tw", "line": "RXERR0 len"}
+{"t": 8.957, "k": "tw", "line": "44.633863 TMOUT"}
+{"t": 8.957, "k": "tw", "line": "[44.635661 PD TMOUT RX 173/173]"}
+{"t": 8.957, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 8.957, "k": "tw", "line": "44.636157 TMOUT"}
+{"t": 9.057, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 9.057, "k": "tw", "line": "44.751412 TMOUT"}
+{"t": 9.057, "k": "tw", "line": "[44.753233 PD TMOUT RX 194/194]"}
+{"t": 9.057, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 9.057, "k": "tw", "line": "44.753690 TMOUT"}
+{"t": 9.108, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 9.209, "k": "tw", "line": "44.869428 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 9.259, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 9.309, "k": "tw", "line": "44.987045 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 9.356, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 9.41, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 9.41, "k": "tw", "line": "45.104672 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 9.561, "k": "tw", "line": "45.222291 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 9.561, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 9.661, "k": "tw", "line": "45.339903 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 9.711, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 9.762, "k": "tw", "line": "45.457523 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 9.848, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 9.862, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 9.912, "k": "tw", "line": "RXERR0 len"}
+{"t": 9.912, "k": "tw", "line": "45.574969 TMOUT"}
+{"t": 9.912, "k": "tw", "line": "[45.576771 PD TMOUT RX 85/85]"}
+{"t": 9.912, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 9.912, "k": "tw", "line": "45.577209 TMOUT"}
+{"t": 10.013, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 10.013, "k": "tw", "line": "RXERR0 len"}
+{"t": 10.013, "k": "tw", "line": "45.692441 TMOUT"}
+{"t": 10.013, "k": "tw", "line": "[45.694237 PD TMOUT RX 163/163]"}
+{"t": 10.013, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 10.013, "k": "tw", "line": "45.695775 TMOUT"}
+{"t": 10.114, "k": "tw", "line": "45.810390 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 10.164, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 10.266, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 10.266, "k": "tw", "line": "45.927603 TMOUT"}
+{"t": 10.266, "k": "tw", "line": "[45.929400 PD TMOUT RX 197/197]"}
+{"t": 10.266, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 10.266, "k": "tw", "line": "45.929865 TMOUT"}
+{"t": 10.316, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 10.347, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 10.366, "k": "tw", "line": "46.045603 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 10.467, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 10.467, "k": "tw", "line": "46.163223 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 10.617, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 10.618, "k": "tw", "line": "RXERR0 len"}
+{"t": 10.618, "k": "tw", "line": "46.280622 TMOUT"}
+{"t": 10.618, "k": "tw", "line": "[46.282419 PD TMOUT RX 95/95]"}
+{"t": 10.618, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 10.618, "k": "tw", "line": "46.282856 TMOUT"}
+{"t": 10.718, "k": "tw", "line": "46.398419 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 10.768, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 10.818, "k": "tw", "line": "46.516030 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 10.838, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 10.919, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 10.969, "k": "tw", "line": "46.633630 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 11.07, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 11.07, "k": "tw", "line": "46.751278 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 11.171, "k": "tw", "line": "46.868871 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 11.221, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 11.321, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 11.322, "k": "tw", "line": "46.986549 TMOUT"}
+{"t": 11.326, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 11.372, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 11.422, "k": "tw", "line": "47.104116 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 11.523, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 11.523, "k": "tw", "line": "RXERR0 len"}
+{"t": 11.523, "k": "tw", "line": "47.221570 TMOUT"}
+{"t": 11.523, "k": "tw", "line": "[47.223372 PD TMOUT RX 85/85]"}
+{"t": 11.523, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 11.523, "k": "tw", "line": "47.223809 TMOUT"}
+{"t": 11.674, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 11.674, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 11.674, "k": "tw", "line": "47.338956 TMOUT"}
+{"t": 11.674, "k": "tw", "line": "[47.340754 PD TMOUT RX 197/197]"}
+{"t": 11.674, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 11.674, "k": "tw", "line": "47.341212 TMOUT"}
+{"t": 11.774, "k": "tw", "line": "47.456953 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 11.815, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 11.824, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 11.874, "k": "tw", "line": "47.574580 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 11.976, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 12.026, "k": "tw", "line": "47.692212 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 12.128, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 12.128, "k": "tw", "line": "47.809824 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 12.228, "k": "tw", "line": "47.927448 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 12.278, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 12.309, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 12.429, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 12.58, "k": "vbus", "mv": 5075, "ma": -91}
+{"t": 12.731, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 12.798, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 12.881, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 13.032, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 13.183, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 13.292, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 13.333, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 13.484, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 13.635, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 13.779, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 13.786, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 13.937, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 14.089, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 14.239, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 14.266, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 15, "i_in_ma": 2}
+{"t": 14.39, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 14.541, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 14.692, "k": "vbus", "mv": 0, "ma": 0}
+{"t": 14.692, "k": "tw", "line": "50.389043 SNK/0 [108f]VDM Vff00:DISCID,INI:ff00a801"}
+{"t": 14.692, "k": "tw", "line": "50.389946 SRC/0 [0141]GOODCRC"}
+{"t": 14.692, "k": "tw", "line": "50.391941 SRC/0 [518f]VDM Vff00:DISCID,ACK:ff00a041 1c0005ac 00000000 72060100 110a2640"}
+{"t": 14.692, "k": "tw", "line": "50.393178 SNK/0 [0081]GOODCRC"}
+{"t": 14.692, "k": "tw", "line": "[50.394973 PD TMOUT RX 401/401]"}
+{"t": 14.692, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 14.692, "k": "tw", "line": "50.395458 TMOUT"}
+{"t": 14.692, "k": "tw", "line": "[50.397260 PD TMOUT RX 400/400]"}
+{"t": 14.692, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 14.692, "k": "tw", "line": "50.397823 TMOUT"}
+{"t": 14.692, "k": "tw", "line": "[50.399623 PD TMOUT RX 245/245]"}
+{"t": 14.692, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 14.692, "k": "tw", "line": "50.400081 TMOUT"}
+{"t": 14.757, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5346, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 14.842, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 14.893, "k": "tw", "line": "50.552522 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 14.893, "k": "tw", "line": "50.554683 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 14.894, "k": "tw", "line": "50.556830 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 14.994, "k": "vbus", "mv": 5212, "ma": 0}
+{"t": 15.045, "k": "tw", "line": "50.710432 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.045, "k": "tw", "line": "50.712582 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.045, "k": "tw", "line": "50.715255 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.146, "k": "vbus", "mv": 5215, "ma": 0}
+{"t": 15.196, "k": "tw", "line": "50.868422 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.196, "k": "tw", "line": "50.870576 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.196, "k": "tw", "line": "50.872723 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.245, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5277, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 15.296, "k": "vbus", "mv": 5212, "ma": -1}
+{"t": 15.346, "k": "tw", "line": "51.026350 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.347, "k": "tw", "line": "51.028498 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.347, "k": "tw", "line": "51.030652 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.448, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 15.498, "k": "tw", "line": "51.184277 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.498, "k": "tw", "line": "51.186427 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.498, "k": "tw", "line": "51.188578 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.599, "k": "vbus", "mv": 5218, "ma": 0}
+{"t": 15.649, "k": "tw", "line": "51.342248 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.649, "k": "tw", "line": "51.344439 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.649, "k": "tw", "line": "51.346607 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.739, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5105, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 15.749, "k": "vbus", "mv": 5168, "ma": 0}
+{"t": 15.799, "k": "tw", "line": "51.500250 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.799, "k": "tw", "line": "51.502399 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.799, "k": "tw", "line": "51.504549 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 15.901, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 16.002, "k": "tw", "line": "51.658185 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.002, "k": "tw", "line": "51.662473 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.002, "k": "tw", "line": "[51.664275 PD TMOUT RX 2/2]"}
+{"t": 16.002, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 16.002, "k": "tw", "line": "51.665771 TMOUT"}
+{"t": 16.053, "k": "vbus", "mv": 5190, "ma": 0}
+{"t": 16.153, "k": "tw", "line": "51.816111 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.153, "k": "tw", "line": "51.818265 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.153, "k": "tw", "line": "51.820413 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.203, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 16.224, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5139, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 16.303, "k": "tw", "line": "51.974094 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.304, "k": "tw", "line": "51.976248 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.304, "k": "tw", "line": "51.978399 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.355, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 16.455, "k": "tw", "line": "52.131987 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.456, "k": "tw", "line": "52.134138 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.456, "k": "tw", "line": "52.136286 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.506, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 16.606, "k": "tw", "line": "52.289929 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.606, "k": "tw", "line": "52.292083 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.606, "k": "tw", "line": "52.294385 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.657, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 16.711, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 16.757, "k": "tw", "line": "52.447911 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.757, "k": "tw", "line": "52.450076 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.757, "k": "tw", "line": "52.452224 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.807, "k": "vbus", "mv": 5221, "ma": 0}
+{"t": 16.907, "k": "tw", "line": "52.605825 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.908, "k": "tw", "line": "52.608008 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.908, "k": "tw", "line": "52.610181 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 16.958, "k": "vbus", "mv": 5228, "ma": 0}
+{"t": 17.059, "k": "tw", "line": "52.763769 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.109, "k": "tw", "line": "52.765916 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.109, "k": "tw", "line": "52.768104 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.109, "k": "vbus", "mv": 5200, "ma": 0}
+{"t": 17.197, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5346, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 17.259, "k": "vbus", "mv": 5193, "ma": 0}
+{"t": 17.259, "k": "tw", "line": "52.921714 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.259, "k": "tw", "line": "52.923862 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.259, "k": "tw", "line": "52.926017 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.41, "k": "vbus", "mv": 5240, "ma": 0}
+{"t": 17.41, "k": "tw", "line": "53.079695 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.41, "k": "tw", "line": "53.081893 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.41, "k": "tw", "line": "53.084307 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.561, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 17.561, "k": "tw", "line": "53.237604 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.561, "k": "tw", "line": "53.239783 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.561, "k": "tw", "line": "53.241952 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.688, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5260, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 17.711, "k": "vbus", "mv": 5212, "ma": 0}
+{"t": 17.711, "k": "tw", "line": "53.395541 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.711, "k": "tw", "line": "53.397696 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.711, "k": "tw", "line": "53.399843 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.862, "k": "vbus", "mv": 5187, "ma": 0}
+{"t": 17.862, "k": "tw", "line": "53.553522 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.862, "k": "tw", "line": "53.555827 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 17.862, "k": "tw", "line": "53.558500 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.014, "k": "vbus", "mv": 5218, "ma": -1}
+{"t": 18.014, "k": "tw", "line": "53.711414 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.014, "k": "tw", "line": "53.714644 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.014, "k": "tw", "line": "53.716705 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.165, "k": "vbus", "mv": 5225, "ma": 0}
+{"t": 18.165, "k": "tw", "line": "53.869401 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.177, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5191, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 18.215, "k": "tw", "line": "53.871656 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.215, "k": "tw", "line": "53.873814 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.315, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 18.366, "k": "tw", "line": "54.027314 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.366, "k": "tw", "line": "54.029464 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.366, "k": "tw", "line": "54.031615 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.466, "k": "vbus", "mv": 5234, "ma": 0}
+{"t": 18.517, "k": "tw", "line": "54.185307 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.517, "k": "tw", "line": "54.187461 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.517, "k": "tw", "line": "54.189650 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.617, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 18.668, "k": "tw", "line": "54.343202 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.668, "k": "tw", "line": "54.345351 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.668, "k": "tw", "line": "54.347502 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.67, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5191, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 18.768, "k": "vbus", "mv": 5231, "ma": 0}
+{"t": 18.818, "k": "tw", "line": "54.501139 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.818, "k": "tw", "line": "54.503286 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.818, "k": "tw", "line": "54.505588 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.919, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 18.969, "k": "tw", "line": "54.659169 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.969, "k": "tw", "line": "54.661318 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 18.969, "k": "tw", "line": "54.663470 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 19.069, "k": "vbus", "mv": 5243, "ma": 0}
+{"t": 19.12, "k": "tw", "line": "54.817098 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 19.12, "k": "tw", "line": "54.819252 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 19.12, "k": "tw", "line": "54.821399 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 19.16, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5312, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 19.22, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 19.27, "k": "tw", "line": "54.975026 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 19.32, "k": "tw", "line": "54.977704 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 19.32, "k": "tw", "line": "54.981481 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 19.371, "k": "vbus", "mv": 5231, "ma": 0}
+{"t": 19.521, "k": "vbus", "mv": 3, "ma": 0}
+{"t": 19.646, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 19.672, "k": "vbus", "mv": 3, "ma": 0}
+{"t": 19.772, "k": "tw", "line": "55.449326 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 19.823, "k": "vbus", "mv": 5068, "ma": -99}
+{"t": 19.873, "k": "tw", "line": "RXERR0 len"}
+{"t": 19.874, "k": "tw", "line": "55.566848 TMOUT"}
+{"t": 19.874, "k": "tw", "line": "[55.568649 PD TMOUT RX 15/15]"}
+{"t": 19.874, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 19.874, "k": "tw", "line": "55.569083 TMOUT"}
+{"t": 19.974, "k": "vbus", "mv": 5068, "ma": -96}
+{"t": 20.024, "k": "tw", "line": "55.684483 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 20.125, "k": "vbus", "mv": 5071, "ma": -95}
+{"t": 20.125, "k": "tw", "line": "RXERR0 len"}
+{"t": 20.125, "k": "tw", "line": "55.801714 TMOUT"}
+{"t": 20.125, "k": "tw", "line": "[55.803514 PD TMOUT RX 152/152]"}
+{"t": 20.125, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 20.125, "k": "tw", "line": "55.803979 TMOUT"}
+{"t": 20.143, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 20.225, "k": "tw", "line": "55.919560 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 20.276, "k": "vbus", "mv": 5071, "ma": -93}
+{"t": 20.376, "k": "tw", "line": "56.037115 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 20.427, "k": "vbus", "mv": 5071, "ma": -92}
+{"t": 20.477, "k": "tw", "line": "56.154681 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 20.577, "k": "vbus", "mv": 5071, "ma": -92}
+{"t": 20.577, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 20.577, "k": "tw", "line": "56.271838 TMOUT"}
+{"t": 20.577, "k": "tw", "line": "[56.273641 PD TMOUT RX 202/202]"}
+{"t": 20.577, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 20.577, "k": "tw", "line": "56.274100 TMOUT"}
+{"t": 20.627, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 20.728, "k": "vbus", "mv": 5075, "ma": -92}
+{"t": 20.728, "k": "tw", "line": "RXERR0 len"}
+{"t": 20.728, "k": "tw", "line": "56.389480 TMOUT"}
+{"t": 20.728, "k": "tw", "line": "[56.391278 PD TMOUT RX 168/168]"}
+{"t": 20.728, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 20.728, "k": "tw", "line": "56.391744 TMOUT"}
+{"t": 20.829, "k": "tw", "line": "56.507411 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 20.88, "k": "vbus", "mv": 5075, "ma": -91}
+{"t": 20.93, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 20.93, "k": "tw", "line": "56.624981 TMOUT"}
+{"t": 21.031, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 21.082, "k": "tw", "line": "RXERR0 len"}
+{"t": 21.082, "k": "tw", "line": "56.742237 TMOUT"}
+{"t": 21.082, "k": "tw", "line": "[56.744038 PD TMOUT RX 152/152]"}
+{"t": 21.082, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 21.082, "k": "tw", "line": "56.744495 TMOUT"}
+{"t": 21.116, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 21.183, "k": "vbus", "mv": 5075, "ma": -91}
+{"t": 21.183, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 21.183, "k": "tw", "line": "56.860148 TMOUT"}
+{"t": 21.283, "k": "tw", "line": "56.977658 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 21.333, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 21.434, "k": "tw", "line": "57.095205 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 21.485, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 21.535, "k": "tw", "line": "57.212777 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 21.602, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 21.635, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 21.635, "k": "tw", "line": "57.330363 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 21.787, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 21.787, "k": "tw", "line": "57.447937 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 21.887, "k": "tw", "line": "57.565498 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 21.938, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 21.988, "k": "tw", "line": "57.683032 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 22.088, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 22.089, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 22.139, "k": "tw", "line": "57.800547 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 22.24, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 22.24, "k": "tw", "line": "57.918057 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 22.341, "k": "tw", "line": "[58.036658 PD TMOUT RX 352/352]"}
+{"t": 22.341, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 22.341, "k": "tw", "line": "58.037130 TMOUT"}
+{"t": 22.391, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 22.491, "k": "tw", "line": "RXERR0 len"}
+{"t": 22.491, "k": "tw", "line": "58.152829 TMOUT"}
+{"t": 22.491, "k": "tw", "line": "[58.154629 PD TMOUT RX 152/152]"}
+{"t": 22.491, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 22.491, "k": "tw", "line": "58.155076 TMOUT"}
+{"t": 22.542, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 22.579, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 22.592, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 22.592, "k": "tw", "line": "58.270713 TMOUT"}
+{"t": 22.692, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 22.692, "k": "tw", "line": "RXERR0 len"}
+{"t": 22.692, "k": "tw", "line": "58.388095 TMOUT"}
+{"t": 22.692, "k": "tw", "line": "[58.389895 PD TMOUT RX 42/42]"}
+{"t": 22.692, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 22.692, "k": "tw", "line": "58.390331 TMOUT"}
+{"t": 22.844, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 22.844, "k": "tw", "line": "[58.506784 PD TMOUT RX 352/352]"}
+{"t": 22.844, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 22.844, "k": "tw", "line": "58.507556 TMOUT"}
+{"t": 22.945, "k": "tw", "line": "58.623240 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 22.996, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 23.046, "k": "tw", "line": "RXERR0 len"}
+{"t": 23.046, "k": "tw", "line": "58.740461 TMOUT"}
+{"t": 23.046, "k": "tw", "line": "[58.742261 PD TMOUT RX 152/152]"}
+{"t": 23.046, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 23.046, "k": "tw", "line": "58.742725 TMOUT"}
+{"t": 23.076, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 23.146, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 23.196, "k": "tw", "line": "RXERR0 len"}
+{"t": 23.196, "k": "tw", "line": "58.857957 TMOUT"}
+{"t": 23.196, "k": "tw", "line": "[58.859757 PD TMOUT RX 168/168]"}
+{"t": 23.196, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 23.196, "k": "tw", "line": "58.860217 TMOUT"}
+{"t": 23.298, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 23.298, "k": "tw", "line": "58.975866 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 23.398, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 23.398, "k": "tw", "line": "59.093442 TMOUT"}
+{"t": 23.449, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 23.549, "k": "tw", "line": "59.210878 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 23.563, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 23.599, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 23.649, "k": "tw", "line": "59.328388 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 23.751, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 23.751, "k": "tw", "line": "59.445927 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 23.902, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 23.902, "k": "tw", "line": "RXERR0 len"}
+{"t": 23.902, "k": "tw", "line": "59.563110 TMOUT"}
+{"t": 23.902, "k": "tw", "line": "[59.564908 PD TMOUT RX 168/168]"}
+{"t": 23.902, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 23.902, "k": "tw", "line": "59.565374 TMOUT"}
+{"t": 24.003, "k": "tw", "line": "RXERR0 len"}
+{"t": 24.003, "k": "tw", "line": "59.680817 TMOUT"}
+{"t": 24.003, "k": "tw", "line": "[59.682618 PD TMOUT RX 77/77]"}
+{"t": 24.003, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 24.003, "k": "tw", "line": "59.683053 TMOUT"}
+{"t": 24.05, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 24.053, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 24.103, "k": "tw", "line": "RXERR0 len"}
+{"t": 24.103, "k": "tw", "line": "59.798274 TMOUT"}
+{"t": 24.103, "k": "tw", "line": "[59.800071 PD TMOUT RX 119/119]"}
+{"t": 24.103, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 24.103, "k": "tw", "line": "59.800528 TMOUT"}
+{"t": 24.204, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 24.254, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 24.254, "k": "tw", "line": "59.916161 TMOUT"}
+{"t": 24.355, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 24.355, "k": "tw", "line": "60.033574 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 24.456, "k": "tw", "line": "60.151123 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 24.506, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 24.538, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 24.607, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 24.607, "k": "tw", "line": "60.268231 TMOUT"}
+{"t": 24.607, "k": "tw", "line": "[60.270034 PD TMOUT RX 202/202]"}
+{"t": 24.607, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 24.607, "k": "tw", "line": "60.270492 TMOUT"}
+{"t": 24.657, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 24.707, "k": "tw", "line": "60.386200 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 24.808, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 24.808, "k": "tw", "line": "[60.504865 PD TMOUT RX 352/352]"}
+{"t": 24.808, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 24.808, "k": "tw", "line": "60.505341 TMOUT"}
+{"t": 24.959, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 24.959, "k": "tw", "line": "RXERR0 len"}
+{"t": 24.959, "k": "tw", "line": "60.621020 TMOUT"}
+{"t": 24.959, "k": "tw", "line": "[60.622820 PD TMOUT RX 156/156]"}
+{"t": 24.959, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 24.959, "k": "tw", "line": "60.623275 TMOUT"}
+{"t": 25.024, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 25.06, "k": "tw", "line": "RXERR0 len"}
+{"t": 25.06, "k": "tw", "line": "60.738688 TMOUT"}
+{"t": 25.06, "k": "tw", "line": "[60.740489 PD TMOUT RX 85/85]"}
+{"t": 25.06, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 25.06, "k": "tw", "line": "60.740928 TMOUT"}
+{"t": 25.11, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 25.161, "k": "tw", "line": "60.856518 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 25.262, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 25.314, "k": "tw", "line": "RXERR0 len"}
+{"t": 25.314, "k": "tw", "line": "60.973893 TMOUT"}
+{"t": 25.314, "k": "tw", "line": "[60.975696 PD TMOUT RX 77/77]"}
+{"t": 25.314, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 25.314, "k": "tw", "line": "60.976695 TMOUT"}
+{"t": 25.414, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 25.414, "k": "tw", "line": "RXERR0 len"}
+{"t": 25.414, "k": "tw", "line": "61.091345 TMOUT"}
+{"t": 25.414, "k": "tw", "line": "[61.093145 PD TMOUT RX 152/152]"}
+{"t": 25.414, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 25.414, "k": "tw", "line": "61.093609 TMOUT"}
+{"t": 25.514, "k": "tw", "line": "61.209268 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 25.519, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 25.565, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 25.666, "k": "tw", "line": "61.326899 SRC/0 [21a1]SRCCAP 5000mV/3000mA 9000mV/2220mA"}
+{"t": 25.716, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 25.867, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 26.008, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 26.018, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 26.169, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 26.32, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 26.47, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 26.499, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 26.621, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 26.773, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 26.924, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 26.988, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 27.074, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 27.226, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 27.377, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 27.474, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 27.528, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 27.679, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 27.831, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 27.968, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 27.981, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 28.132, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 28.283, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 28.434, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 28.459, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 28.585, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 28.736, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 28.888, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 28.955, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 29.038, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 29.189, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 29.34, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 29.44, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 29.491, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 29.643, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 29.794, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 29.926, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 29.945, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 30.097, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 30.248, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 30.398, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 30.414, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 30.549, "k": "vbus", "mv": 5075, "ma": -91}
+{"t": 30.701, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 30.852, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 30.899, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 31.003, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 31.153, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 31.305, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 31.39, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 31.455, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 31.607, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 31.758, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 31.886, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 31.908, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 32.059, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 32.21, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 32.361, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 32.373, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 32.511, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 32.662, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 32.813, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 32.86, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 32.963, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 33.115, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 33.265, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 33.35, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5381, "v_in_mv": 24651, "i_out_ma": 30, "i_in_ma": 5}
+{"t": 33.417, "k": "vbus", "mv": 3, "ma": 0}
+{"t": 33.467, "k": "tw", "line": "69.151004 SNK/0 [108f]VDM Vff00:DISCID,INI:ff00a801"}
+{"t": 33.467, "k": "tw", "line": "69.151910 SRC/0 [0141]GOODCRC"}
+{"t": 33.467, "k": "tw", "line": "69.153903 SRC/0 [518f]VDM Vff00:DISCID,ACK:ff00a041 1c0005ac 00000000 72060100 110a2640"}
+{"t": 33.468, "k": "tw", "line": "69.155143 SNK/0 [0081]GOODCRC"}
+{"t": 33.468, "k": "tw", "line": "[69.156940 PD TMOUT RX 444/444]"}
+{"t": 33.468, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 33.468, "k": "tw", "line": "69.157437 TMOUT"}
+{"t": 33.468, "k": "tw", "line": "[69.159240 PD TMOUT RX 401/401]"}
+{"t": 33.468, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 33.468, "k": "tw", "line": "69.159713 TMOUT"}
+{"t": 33.468, "k": "tw", "line": "[69.161533 PD TMOUT RX 314/314]"}
+{"t": 33.468, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 33.468, "k": "tw", "line": "69.162002 TMOUT"}
+{"t": 33.569, "k": "vbus", "mv": 5196, "ma": 0}
+{"t": 33.619, "k": "tw", "line": "69.314437 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 33.619, "k": "tw", "line": "69.317113 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 33.619, "k": "tw", "line": "69.319250 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 33.72, "k": "vbus", "mv": 5187, "ma": 0}
+{"t": 33.82, "k": "tw", "line": "69.472409 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 33.82, "k": "tw", "line": "69.474563 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 33.82, "k": "tw", "line": "69.476716 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 33.842, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5243, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 33.87, "k": "vbus", "mv": 3, "ma": 0}
+{"t": 34.022, "k": "vbus", "mv": 3, "ma": 0}
+{"t": 34.172, "k": "vbus", "mv": 5075, "ma": -97}
+{"t": 34.172, "k": "tw", "line": "RXERR0 len"}
+{"t": 34.172, "k": "tw", "line": "69.828293 TMOUT"}
+{"t": 34.172, "k": "tw", "line": "[69.830114 PD TMOUT RX 47/47]"}
+{"t": 34.172, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 34.172, "k": "tw", "line": "69.830845 TMOUT"}
+{"t": 34.273, "k": "tw", "line": "[69.947075 PD TMOUT RX 288/288]"}
+{"t": 34.273, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 34.273, "k": "tw", "line": "69.947557 TMOUT"}
+{"t": 34.323, "k": "vbus", "mv": 5068, "ma": -95}
+{"t": 34.328, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 34.373, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 34.373, "k": "tw", "line": "70.063558 TMOUT"}
+{"t": 34.474, "k": "vbus", "mv": 5071, "ma": -93}
+{"t": 34.524, "k": "tw", "line": "70.181079 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 34.625, "k": "vbus", "mv": 5071, "ma": -92}
+{"t": 34.625, "k": "tw", "line": "70.298672 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 34.726, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 34.726, "k": "tw", "line": "70.416044 TMOUT"}
+{"t": 34.726, "k": "tw", "line": "[70.417846 PD TMOUT RX 130/130]"}
+{"t": 34.726, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 34.726, "k": "tw", "line": "70.418305 TMOUT"}
+{"t": 34.776, "k": "vbus", "mv": 5075, "ma": -92}
+{"t": 34.814, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 34.876, "k": "tw", "line": "70.533895 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 34.927, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 34.977, "k": "tw", "line": "70.651487 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 35.078, "k": "vbus", "mv": 5075, "ma": -91}
+{"t": 35.079, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 35.079, "k": "tw", "line": "70.768816 TMOUT"}
+{"t": 35.079, "k": "tw", "line": "[70.770619 PD TMOUT RX 130/130]"}
+{"t": 35.079, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 35.079, "k": "tw", "line": "70.771174 TMOUT"}
+{"t": 35.229, "k": "vbus", "mv": 5075, "ma": -91}
+{"t": 35.229, "k": "tw", "line": "70.886674 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 35.299, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 35.329, "k": "tw", "line": "71.004262 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 35.38, "k": "vbus", "mv": 5071, "ma": -91}
+{"t": 35.43, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 35.43, "k": "tw", "line": "71.121590 TMOUT"}
+{"t": 35.43, "k": "tw", "line": "[71.123392 PD TMOUT RX 130/130]"}
+{"t": 35.43, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 35.43, "k": "tw", "line": "71.124410 TMOUT"}
+{"t": 35.531, "k": "vbus", "mv": 5075, "ma": -91}
+{"t": 35.581, "k": "tw", "line": "71.239449 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 35.681, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 35.681, "k": "tw", "line": "71.357032 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 35.782, "k": "tw", "line": "71.474647 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 35.788, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 35.832, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 35.932, "k": "tw", "line": "71.592213 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 35.983, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 36.033, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 36.033, "k": "tw", "line": "71.709528 TMOUT"}
+{"t": 36.033, "k": "tw", "line": "[71.711331 PD TMOUT RX 130/130]"}
+{"t": 36.033, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 36.033, "k": "tw", "line": "71.712869 TMOUT"}
+{"t": 36.134, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 36.134, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 36.134, "k": "tw", "line": "71.827115 TMOUT"}
+{"t": 36.134, "k": "tw", "line": "[71.828919 PD TMOUT RX 130/130]"}
+{"t": 36.134, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 36.134, "k": "tw", "line": "71.829687 TMOUT"}
+{"t": 36.272, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 36.284, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 36.284, "k": "tw", "line": "71.944964 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 36.385, "k": "tw", "line": "RXERR0 len"}
+{"t": 36.385, "k": "tw", "line": "72.062500 TMOUT"}
+{"t": 36.385, "k": "tw", "line": "[72.064300 PD TMOUT RX 23/23]"}
+{"t": 36.385, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 36.385, "k": "tw", "line": "72.064811 TMOUT"}
+{"t": 36.435, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 36.485, "k": "tw", "line": "72.180127 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 36.587, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 36.637, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 36.637, "k": "tw", "line": "72.297770 TMOUT"}
+{"t": 36.737, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 36.737, "k": "tw", "line": "72.415342 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 36.757, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 36.838, "k": "tw", "line": "RXERR0 len"}
+{"t": 36.838, "k": "tw", "line": "72.532778 TMOUT"}
+{"t": 36.838, "k": "tw", "line": "[72.534578 PD TMOUT RX 68/68]"}
+{"t": 36.838, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 36.838, "k": "tw", "line": "72.535015 TMOUT"}
+{"t": 36.888, "k": "vbus", "mv": 5065, "ma": -90}
+{"t": 36.989, "k": "tw", "line": "72.650511 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 37.039, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 37.089, "k": "tw", "line": "[72.769196 PD TMOUT RX 288/288]"}
+{"t": 37.089, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 37.089, "k": "tw", "line": "72.769671 TMOUT"}
+{"t": 37.19, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 37.19, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 37.19, "k": "tw", "line": "72.885300 TMOUT"}
+{"t": 37.19, "k": "tw", "line": "[72.887103 PD TMOUT RX 130/130]"}
+{"t": 37.19, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 37.19, "k": "tw", "line": "72.887568 TMOUT"}
+{"t": 37.248, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 37.341, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 37.341, "k": "tw", "line": "73.003186 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 37.441, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 37.441, "k": "tw", "line": "73.120444 TMOUT"}
+{"t": 37.441, "k": "tw", "line": "[73.122243 PD TMOUT RX 128/128]"}
+{"t": 37.441, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 37.441, "k": "tw", "line": "73.122700 TMOUT"}
+{"t": 37.492, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 37.542, "k": "tw", "line": "73.238156 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 37.642, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 37.693, "k": "tw", "line": "73.355716 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 37.735, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 37.793, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 37.793, "k": "tw", "line": "[73.474469 PD TMOUT RX 288/288]"}
+{"t": 37.793, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 37.793, "k": "tw", "line": "73.475011 TMOUT"}
+{"t": 37.894, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 37.894, "k": "tw", "line": "73.590598 TMOUT"}
+{"t": 37.894, "k": "tw", "line": "[73.592397 PD TMOUT RX 119/119]"}
+{"t": 37.894, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 37.894, "k": "tw", "line": "73.593415 TMOUT"}
+{"t": 37.944, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 38.045, "k": "tw", "line": "[73.709583 PD TMOUT RX 288/288]"}
+{"t": 38.046, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 38.046, "k": "tw", "line": "73.712188 TMOUT"}
+{"t": 38.097, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 38.147, "k": "tw", "line": "73.825950 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 38.221, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 38.247, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 38.247, "k": "tw", "line": "RXERR0 len"}
+{"t": 38.247, "k": "tw", "line": "73.943428 TMOUT"}
+{"t": 38.247, "k": "tw", "line": "[73.945230 PD TMOUT RX 47/47]"}
+{"t": 38.247, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 38.247, "k": "tw", "line": "73.945669 TMOUT"}
+{"t": 38.398, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 38.398, "k": "tw", "line": "RXERR0 len"}
+{"t": 38.398, "k": "tw", "line": "74.060914 TMOUT"}
+{"t": 38.398, "k": "tw", "line": "[74.062712 PD TMOUT RX 82/82]"}
+{"t": 38.399, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 38.399, "k": "tw", "line": "74.063159 TMOUT"}
+{"t": 38.499, "k": "tw", "line": "[74.179807 PD TMOUT RX 288/288]"}
+{"t": 38.499, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 38.499, "k": "tw", "line": "74.180342 TMOUT"}
+{"t": 38.549, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 38.6, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 38.6, "k": "tw", "line": "74.296227 TMOUT"}
+{"t": 38.7, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 38.712, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 38.75, "k": "tw", "line": "RXERR0 len"}
+{"t": 38.75, "k": "tw", "line": "74.413564 TMOUT"}
+{"t": 38.75, "k": "tw", "line": "[74.415362 PD TMOUT RX 82/82]"}
+{"t": 38.75, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 38.75, "k": "tw", "line": "74.415810 TMOUT"}
+{"t": 38.851, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 38.851, "k": "tw", "line": "74.531276 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 38.953, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 38.953, "k": "tw", "line": "74.648535 TMOUT"}
+{"t": 38.953, "k": "tw", "line": "[74.650333 PD TMOUT RX 111/111]"}
+{"t": 38.953, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 38.953, "k": "tw", "line": "74.650783 TMOUT"}
+{"t": 39.003, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 39.104, "k": "tw", "line": "RXERR0 SOP"}
+{"t": 39.105, "k": "tw", "line": "74.766060 TMOUT"}
+{"t": 39.105, "k": "tw", "line": "[74.767859 PD TMOUT RX 111/111]"}
+{"t": 39.105, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 39.105, "k": "tw", "line": "74.768308 TMOUT"}
+{"t": 39.155, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 39.198, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 39.205, "k": "tw", "line": "74.883841 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 39.306, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 39.306, "k": "tw", "line": "75.001396 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 39.457, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 39.457, "k": "tw", "line": "RXERR0 EOP"}
+{"t": 39.458, "k": "tw", "line": "75.119004 TMOUT"}
+{"t": 39.558, "k": "tw", "line": "RXERR0 len"}
+{"t": 39.558, "k": "tw", "line": "75.236260 TMOUT"}
+{"t": 39.558, "k": "tw", "line": "[75.238081 PD TMOUT RX 95/95]"}
+{"t": 39.558, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 39.558, "k": "tw", "line": "75.238529 TMOUT"}
+{"t": 39.609, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 39.659, "k": "tw", "line": "75.354037 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 39.689, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 39.759, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 39.809, "k": "tw", "line": "75.471591 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 39.91, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 39.91, "k": "tw", "line": "75.589153 SRC/0 [11a1]SRCCAP 5000mV/2400mA"}
+{"t": 40.011, "k": "tw", "line": "[75.707878 PD TMOUT RX 288/288]"}
+{"t": 40.011, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 40.011, "k": "tw", "line": "75.708651 TMOUT"}
+{"t": 40.061, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 40.174, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 40.212, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 40.363, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 40.513, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 40.657, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 40.664, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 40.815, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 40.966, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 41.116, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 41.146, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 41.266, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 41.418, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 41.569, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 41.633, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 7}
+{"t": 41.719, "k": "vbus", "mv": 5071, "ma": -90}
+{"t": 41.87, "k": "vbus", "mv": 5075, "ma": -90}
+{"t": 42.021, "k": "vbus", "mv": 0, "ma": 0}
+{"t": 42.021, "k": "tw", "line": "77.714408 SNK/0 [108f]VDM Vff00:DISCID,INI:ff00a801"}
+{"t": 42.021, "k": "tw", "line": "77.715314 SRC/0 [0141]GOODCRC"}
+{"t": 42.021, "k": "tw", "line": "77.717308 SRC/0 [518f]VDM Vff00:DISCID,ACK:ff00a041 1c0005ac 00000000 72060100 110a2640"}
+{"t": 42.021, "k": "tw", "line": "77.718548 SNK/0 [0081]GOODCRC"}
+{"t": 42.021, "k": "tw", "line": "[77.720348 PD TMOUT RX 393/393]"}
+{"t": 42.021, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 42.021, "k": "tw", "line": "77.720835 TMOUT"}
+{"t": 42.021, "k": "tw", "line": "[77.722639 PD TMOUT RX 396/396]"}
+{"t": 42.021, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 42.021, "k": "tw", "line": "77.723125 TMOUT"}
+{"t": 42.021, "k": "tw", "line": "[77.724925 PD TMOUT RX 280/280]"}
+{"t": 42.021, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 42.021, "k": "tw", "line": "77.725386 TMOUT"}
+{"t": 42.12, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5294, "v_in_mv": 24668, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 42.172, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 42.222, "k": "tw", "line": "77.878053 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.222, "k": "tw", "line": "77.880209 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.222, "k": "tw", "line": "77.882397 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.322, "k": "vbus", "mv": 5228, "ma": 0}
+{"t": 42.373, "k": "tw", "line": "78.036132 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.373, "k": "tw", "line": "78.038291 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.373, "k": "tw", "line": "78.040443 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.473, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 42.523, "k": "tw", "line": "78.194107 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.524, "k": "tw", "line": "78.196260 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.524, "k": "tw", "line": "78.198410 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.605, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5191, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 42.624, "k": "vbus", "mv": 5200, "ma": 0}
+{"t": 42.674, "k": "tw", "line": "78.352053 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.674, "k": "tw", "line": "78.354201 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.674, "k": "tw", "line": "78.356353 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.774, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 42.826, "k": "tw", "line": "78.510131 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.826, "k": "tw", "line": "78.512286 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.826, "k": "tw", "line": "78.514962 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.927, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 42.977, "k": "tw", "line": "78.668260 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.977, "k": "tw", "line": "78.670702 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 42.977, "k": "tw", "line": "78.673912 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.077, "k": "vbus", "mv": 5168, "ma": 0}
+{"t": 43.092, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 43.128, "k": "tw", "line": "78.826303 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.128, "k": "tw", "line": "78.828462 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.128, "k": "tw", "line": "78.830612 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.228, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 43.328, "k": "tw", "line": "78.984393 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.328, "k": "tw", "line": "78.986541 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.328, "k": "tw", "line": "78.988694 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.379, "k": "vbus", "mv": 5165, "ma": 0}
+{"t": 43.48, "k": "tw", "line": "79.142481 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.48, "k": "tw", "line": "79.144633 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.48, "k": "tw", "line": "79.147308 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.53, "k": "vbus", "mv": 5187, "ma": 0}
+{"t": 43.578, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 43.63, "k": "tw", "line": "79.300713 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.63, "k": "tw", "line": "79.302874 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.63, "k": "tw", "line": "79.305027 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.681, "k": "vbus", "mv": 5190, "ma": 0}
+{"t": 43.781, "k": "tw", "line": "79.458655 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.781, "k": "tw", "line": "79.460807 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.781, "k": "tw", "line": "79.462959 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.833, "k": "vbus", "mv": 5193, "ma": 0}
+{"t": 43.934, "k": "tw", "line": "79.616734 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.934, "k": "tw", "line": "79.619413 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.934, "k": "tw", "line": "79.621716 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 43.984, "k": "vbus", "mv": 5218, "ma": 0}
+{"t": 44.063, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 44.084, "k": "tw", "line": "79.774818 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.084, "k": "tw", "line": "79.776970 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.084, "k": "tw", "line": "79.779123 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.135, "k": "vbus", "mv": 5196, "ma": 0}
+{"t": 44.235, "k": "tw", "line": "79.932942 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.235, "k": "tw", "line": "79.935100 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.235, "k": "tw", "line": "79.937252 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.286, "k": "vbus", "mv": 5190, "ma": 0}
+{"t": 44.386, "k": "tw", "line": "80.090988 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.436, "k": "tw", "line": "80.093136 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.436, "k": "tw", "line": "80.095292 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.436, "k": "vbus", "mv": 5165, "ma": 0}
+{"t": 44.546, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 4605, "v_in_mv": 24599, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 44.587, "k": "vbus", "mv": 5196, "ma": 0}
+{"t": 44.587, "k": "tw", "line": "80.249076 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.587, "k": "tw", "line": "80.251228 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.587, "k": "tw", "line": "80.253380 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.739, "k": "vbus", "mv": 5193, "ma": 0}
+{"t": 44.739, "k": "tw", "line": "80.407154 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.739, "k": "tw", "line": "80.409833 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.739, "k": "tw", "line": "80.411971 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.889, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 44.89, "k": "tw", "line": "80.565238 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.89, "k": "tw", "line": "80.567471 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 44.89, "k": "tw", "line": "80.569641 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.03, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5260, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 45.04, "k": "vbus", "mv": 5181, "ma": 0}
+{"t": 45.04, "k": "tw", "line": "80.723319 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.04, "k": "tw", "line": "80.725469 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.04, "k": "tw", "line": "80.727621 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.191, "k": "vbus", "mv": 5200, "ma": 0}
+{"t": 45.191, "k": "tw", "line": "80.881393 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.191, "k": "tw", "line": "80.883549 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.191, "k": "tw", "line": "80.885698 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.342, "k": "vbus", "mv": 5162, "ma": 0}
+{"t": 45.342, "k": "tw", "line": "81.039407 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.342, "k": "tw", "line": "81.041612 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.342, "k": "tw", "line": "81.043764 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.493, "k": "vbus", "mv": 5165, "ma": 0}
+{"t": 45.493, "k": "tw", "line": "81.197483 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.517, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5139, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 45.543, "k": "tw", "line": "81.199726 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.543, "k": "tw", "line": "81.201888 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.644, "k": "vbus", "mv": 5187, "ma": 0}
+{"t": 45.694, "k": "tw", "line": "81.355590 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.695, "k": "tw", "line": "81.357760 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.695, "k": "tw", "line": "81.359908 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.795, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 45.846, "k": "tw", "line": "81.513640 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.846, "k": "tw", "line": "81.516313 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.846, "k": "tw", "line": "81.518454 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.946, "k": "vbus", "mv": 5221, "ma": 0}
+{"t": 45.996, "k": "tw", "line": "81.671614 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.996, "k": "tw", "line": "81.673768 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 45.996, "k": "tw", "line": "81.675922 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.006, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5105, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 46.096, "k": "vbus", "mv": 5181, "ma": 0}
+{"t": 46.147, "k": "tw", "line": "81.829574 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.147, "k": "tw", "line": "81.831726 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.147, "k": "tw", "line": "81.833878 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.248, "k": "vbus", "mv": 5171, "ma": 0}
+{"t": 46.298, "k": "tw", "line": "81.987655 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.298, "k": "tw", "line": "81.989815 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.298, "k": "tw", "line": "81.991964 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.399, "k": "vbus", "mv": 5190, "ma": 0}
+{"t": 46.449, "k": "tw", "line": "82.145743 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.449, "k": "tw", "line": "82.147931 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.449, "k": "tw", "line": "82.150097 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.498, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 46.549, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 46.599, "k": "tw", "line": "82.303823 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.65, "k": "tw", "line": "82.305979 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.65, "k": "tw", "line": "82.308129 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.7, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 46.801, "k": "tw", "line": "82.461914 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.802, "k": "tw", "line": "82.464594 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.802, "k": "tw", "line": "82.466734 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.852, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 46.953, "k": "tw", "line": "82.619898 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.953, "k": "tw", "line": "82.622056 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.953, "k": "tw", "line": "82.624209 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 46.984, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5139, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 47.003, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 47.103, "k": "tw", "line": "82.777792 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.103, "k": "tw", "line": "82.779939 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.103, "k": "tw", "line": "82.782131 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.154, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 47.254, "k": "tw", "line": "82.935733 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.254, "k": "tw", "line": "82.938041 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.254, "k": "tw", "line": "82.940180 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.305, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 47.405, "k": "tw", "line": "83.093672 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.405, "k": "tw", "line": "83.095825 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.405, "k": "tw", "line": "83.097969 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.455, "k": "vbus", "mv": 5187, "ma": 0}
+{"t": 47.469, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 47.555, "k": "tw", "line": "83.251716 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.555, "k": "tw", "line": "83.253908 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.556, "k": "tw", "line": "83.256071 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.606, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 47.706, "k": "tw", "line": "83.409804 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.756, "k": "tw", "line": "83.412112 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.756, "k": "tw", "line": "83.414821 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.757, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 47.907, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 47.907, "k": "tw", "line": "83.567892 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.907, "k": "tw", "line": "83.570136 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.907, "k": "tw", "line": "83.572299 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 47.953, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5156, "v_in_mv": 24599, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 48.058, "k": "vbus", "mv": 5190, "ma": 0}
+{"t": 48.058, "k": "tw", "line": "83.725980 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.058, "k": "tw", "line": "83.728126 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.058, "k": "tw", "line": "83.730278 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.208, "k": "vbus", "mv": 5168, "ma": 0}
+{"t": 48.209, "k": "tw", "line": "83.883905 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.209, "k": "tw", "line": "83.886055 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.209, "k": "tw", "line": "83.888206 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.359, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 48.359, "k": "tw", "line": "84.041942 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.359, "k": "tw", "line": "84.044101 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.359, "k": "tw", "line": "84.046284 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.441, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5087, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 48.51, "k": "vbus", "mv": 5200, "ma": 0}
+{"t": 48.51, "k": "tw", "line": "84.199960 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.51, "k": "tw", "line": "84.202152 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.51, "k": "tw", "line": "84.204315 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.661, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 48.661, "k": "tw", "line": "84.358009 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.661, "k": "tw", "line": "84.360191 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.661, "k": "tw", "line": "84.362607 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.812, "k": "vbus", "mv": 5159, "ma": 0}
+{"t": 48.812, "k": "tw", "line": "84.516084 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.812, "k": "tw", "line": "84.518243 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.862, "k": "tw", "line": "84.520392 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 48.929, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5122, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 48.962, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 49.012, "k": "tw", "line": "84.674054 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.012, "k": "tw", "line": "84.676200 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.012, "k": "tw", "line": "84.678392 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.113, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 49.164, "k": "tw", "line": "84.831986 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.164, "k": "tw", "line": "84.834143 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.164, "k": "tw", "line": "84.836291 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.266, "k": "vbus", "mv": 5200, "ma": 0}
+{"t": 49.316, "k": "tw", "line": "84.989963 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.316, "k": "tw", "line": "84.992153 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.316, "k": "tw", "line": "84.994459 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.417, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 49.417, "k": "vbus", "mv": 5221, "ma": 0}
+{"t": 49.467, "k": "tw", "line": "85.147959 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.467, "k": "tw", "line": "85.150111 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.467, "k": "tw", "line": "85.152265 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.568, "k": "vbus", "mv": 5190, "ma": 0}
+{"t": 49.618, "k": "tw", "line": "85.305981 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.619, "k": "tw", "line": "85.308145 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.619, "k": "tw", "line": "85.310580 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.72, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 49.77, "k": "tw", "line": "85.464038 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.77, "k": "tw", "line": "85.466238 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.77, "k": "tw", "line": "85.468678 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.871, "k": "vbus", "mv": 5228, "ma": 0}
+{"t": 49.901, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24668, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 49.921, "k": "tw", "line": "85.622056 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.921, "k": "tw", "line": "85.624249 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 49.921, "k": "tw", "line": "85.626418 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.021, "k": "vbus", "mv": 5187, "ma": 0}
+{"t": 50.122, "k": "tw", "line": "85.780018 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.122, "k": "tw", "line": "85.782172 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.122, "k": "tw", "line": "85.784323 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.173, "k": "vbus", "mv": 5187, "ma": 0}
+{"t": 50.273, "k": "tw", "line": "85.938050 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.273, "k": "tw", "line": "85.940494 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.273, "k": "tw", "line": "85.942634 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.323, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 50.39, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5087, "v_in_mv": 24668, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 50.424, "k": "tw", "line": "86.096087 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.424, "k": "tw", "line": "86.098241 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.424, "k": "tw", "line": "86.100392 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.474, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 50.574, "k": "tw", "line": "86.254128 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.574, "k": "tw", "line": "86.256277 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.574, "k": "tw", "line": "86.258424 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.625, "k": "vbus", "mv": 5168, "ma": 0}
+{"t": 50.725, "k": "tw", "line": "86.412153 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.725, "k": "tw", "line": "86.414305 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.725, "k": "tw", "line": "86.416612 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.776, "k": "vbus", "mv": 5165, "ma": 0}
+{"t": 50.876, "k": "tw", "line": "86.570220 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.876, "k": "tw", "line": "86.572417 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.876, "k": "tw", "line": "86.574583 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 50.878, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 50.926, "k": "vbus", "mv": 5225, "ma": 0}
+{"t": 51.026, "k": "tw", "line": "86.728286 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.027, "k": "tw", "line": "86.730454 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.027, "k": "tw", "line": "86.732601 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.077, "k": "vbus", "mv": 5153, "ma": 0}
+{"t": 51.229, "k": "tw", "line": "86.886213 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.229, "k": "tw", "line": "86.888356 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.229, "k": "tw", "line": "86.890497 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.229, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 51.365, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5105, "v_in_mv": 24599, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 51.379, "k": "vbus", "mv": 5215, "ma": 0}
+{"t": 51.379, "k": "tw", "line": "87.044153 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.379, "k": "tw", "line": "87.046307 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.379, "k": "tw", "line": "87.048461 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.531, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 51.532, "k": "tw", "line": "87.202117 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.532, "k": "tw", "line": "87.204359 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.532, "k": "tw", "line": "87.206499 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.683, "k": "vbus", "mv": 5215, "ma": 0}
+{"t": 51.683, "k": "tw", "line": "87.360053 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.683, "k": "tw", "line": "87.362308 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.683, "k": "tw", "line": "87.364455 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.834, "k": "vbus", "mv": 5215, "ma": 0}
+{"t": 51.834, "k": "tw", "line": "87.518003 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.834, "k": "tw", "line": "87.520188 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.834, "k": "tw", "line": "87.522346 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.854, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 51.984, "k": "vbus", "mv": 5181, "ma": 0}
+{"t": 51.984, "k": "tw", "line": "87.675944 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.984, "k": "tw", "line": "87.678091 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 51.984, "k": "tw", "line": "87.680531 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.136, "k": "vbus", "mv": 5187, "ma": 0}
+{"t": 52.136, "k": "tw", "line": "87.833916 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.136, "k": "tw", "line": "87.836080 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.136, "k": "tw", "line": "87.838231 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.287, "k": "vbus", "mv": 5212, "ma": 0}
+{"t": 52.287, "k": "tw", "line": "87.991827 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.337, "k": "tw", "line": "87.993978 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.337, "k": "tw", "line": "87.996156 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.345, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5070, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 52.438, "k": "vbus", "mv": 5156, "ma": 0}
+{"t": 52.489, "k": "tw", "line": "88.149757 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.489, "k": "tw", "line": "88.151910 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.489, "k": "tw", "line": "88.154061 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.591, "k": "vbus", "mv": 5221, "ma": 0}
+{"t": 52.641, "k": "tw", "line": "88.307707 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.641, "k": "tw", "line": "88.310018 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.642, "k": "tw", "line": "88.312159 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.742, "k": "vbus", "mv": 5175, "ma": 0}
+{"t": 52.792, "k": "tw", "line": "88.465628 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.792, "k": "tw", "line": "88.467782 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.792, "k": "tw", "line": "88.469932 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.833, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5122, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 52.892, "k": "vbus", "mv": 5178, "ma": 0}
+{"t": 52.943, "k": "tw", "line": "88.623638 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.943, "k": "tw", "line": "88.625791 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 52.943, "k": "tw", "line": "88.627943 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.044, "k": "vbus", "mv": 5187, "ma": 0}
+{"t": 53.095, "k": "tw", "line": "88.781729 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.095, "k": "tw", "line": "88.784179 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.095, "k": "tw", "line": "88.786320 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.196, "k": "vbus", "mv": 5243, "ma": 0}
+{"t": 53.246, "k": "tw", "line": "88.939621 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.246, "k": "tw", "line": "88.941777 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.246, "k": "tw", "line": "88.943920 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.32, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5191, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 53.346, "k": "vbus", "mv": 5231, "ma": 0}
+{"t": 53.397, "k": "tw", "line": "89.097578 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.397, "k": "tw", "line": "89.099738 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.397, "k": "tw", "line": "89.101923 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.497, "k": "vbus", "mv": 5228, "ma": 0}
+{"t": 53.598, "k": "tw", "line": "89.255653 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.598, "k": "tw", "line": "89.257819 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.598, "k": "tw", "line": "89.259970 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.649, "k": "vbus", "mv": 5193, "ma": 0}
+{"t": 53.749, "k": "tw", "line": "89.413735 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.749, "k": "tw", "line": "89.415937 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.749, "k": "tw", "line": "89.418149 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.8, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 53.808, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 53.9, "k": "tw", "line": "89.571786 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.9, "k": "tw", "line": "89.573977 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.9, "k": "tw", "line": "89.576143 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 53.95, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 54.051, "k": "tw", "line": "89.729899 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.051, "k": "tw", "line": "89.732056 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.051, "k": "tw", "line": "89.734495 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.101, "k": "vbus", "mv": 5184, "ma": 0}
+{"t": 54.202, "k": "tw", "line": "89.887866 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.202, "k": "tw", "line": "89.890035 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.202, "k": "tw", "line": "89.892186 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.252, "k": "vbus", "mv": 5206, "ma": 0}
+{"t": 54.295, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24668, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 54.352, "k": "tw", "line": "90.045944 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.352, "k": "tw", "line": "90.048110 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.352, "k": "tw", "line": "90.050264 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.403, "k": "vbus", "mv": 5215, "ma": 0}
+{"t": 54.503, "k": "tw", "line": "90.203863 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.503, "k": "tw", "line": "90.206021 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.503, "k": "tw", "line": "90.208170 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 54.553, "k": "vbus", "mv": 5165, "ma": 0}
+{"t": 54.704, "k": "vbus", "mv": 43, "ma": 0}
+{"t": 54.779, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 54.854, "k": "vbus", "mv": 56, "ma": 0}
+{"t": 55.005, "k": "vbus", "mv": 56, "ma": 0}
+{"t": 55.156, "k": "vbus", "mv": 56, "ma": 0}
+{"t": 55.266, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 55.307, "k": "vbus", "mv": 56, "ma": 0}
+{"t": 55.457, "k": "vbus", "mv": 53, "ma": 0}
+{"t": 55.608, "k": "vbus", "mv": 53, "ma": 0}
+{"t": 55.754, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 55.758, "k": "vbus", "mv": 50, "ma": 0}
+{"t": 55.909, "k": "vbus", "mv": 46, "ma": 0}
+{"t": 56.06, "k": "vbus", "mv": 46, "ma": 0}
+{"t": 56.21, "k": "vbus", "mv": 43, "ma": 0}
+{"t": 56.241, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 56.361, "k": "vbus", "mv": 43, "ma": 0}
+{"t": 56.512, "k": "vbus", "mv": 43, "ma": 0}
+{"t": 56.662, "k": "vbus", "mv": 40, "ma": 0}
+{"t": 56.726, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 56.813, "k": "vbus", "mv": 37, "ma": 0}
+{"t": 56.964, "k": "vbus", "mv": 37, "ma": 0}
+{"t": 57.115, "k": "vbus", "mv": 34, "ma": 0}
+{"t": 57.212, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 57.265, "k": "vbus", "mv": 34, "ma": 0}
+{"t": 57.416, "k": "vbus", "mv": 31, "ma": 0}
+{"t": 57.566, "k": "vbus", "mv": 31, "ma": 0}
+{"t": 57.699, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 57.717, "k": "vbus", "mv": 31, "ma": 0}
+{"t": 57.867, "k": "vbus", "mv": 28, "ma": 0}
+{"t": 58.019, "k": "vbus", "mv": 28, "ma": 0}
+{"t": 58.169, "k": "vbus", "mv": 28, "ma": 0}
+{"t": 58.188, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 58.32, "k": "vbus", "mv": 25, "ma": 0}
+{"t": 58.471, "k": "vbus", "mv": 25, "ma": 0}
+{"t": 58.622, "k": "vbus", "mv": 25, "ma": 0}
+{"t": 58.676, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 58.773, "k": "vbus", "mv": 25, "ma": 0}
+{"t": 58.924, "k": "vbus", "mv": 25, "ma": 0}
+{"t": 59.075, "k": "vbus", "mv": 21, "ma": 0}
+{"t": 59.165, "k": "reg", "state": "IDLE", "fault": [], "target_mv": 0, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 59.225, "k": "vbus", "mv": 21, "ma": 0}
+{"t": 59.376, "k": "vbus", "mv": 3, "ma": 0}
+{"t": 59.476, "k": "tw", "line": "95.162356 SNK/0 [108f]VDM Vff00:DISCID,INI:ff00a801"}
+{"t": 59.476, "k": "tw", "line": "95.163264 SRC/0 [0141]GOODCRC"}
+{"t": 59.476, "k": "tw", "line": "95.165256 SRC/0 [518f]VDM Vff00:DISCID,ACK:ff00a041 1c0005ac 00000000 72060100 110a2640"}
+{"t": 59.476, "k": "tw", "line": "95.166488 SNK/0 [0081]GOODCRC"}
+{"t": 59.476, "k": "tw", "line": "[95.168314 PD TMOUT RX 409/409]"}
+{"t": 59.476, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 59.476, "k": "tw", "line": "95.168802 TMOUT"}
+{"t": 59.476, "k": "tw", "line": "[95.170601 PD TMOUT RX 394/394]"}
+{"t": 59.476, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 59.476, "k": "tw", "line": "95.171092 TMOUT"}
+{"t": 59.476, "k": "tw", "line": "[95.172887 PD TMOUT RX 336/336]"}
+{"t": 59.476, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 59.476, "k": "tw", "line": "95.173351 TMOUT"}
+{"t": 59.527, "k": "vbus", "mv": 5231, "ma": 0}
+{"t": 59.627, "k": "tw", "line": "95.325870 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 59.627, "k": "tw", "line": "95.328023 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 59.627, "k": "tw", "line": "95.330210 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 59.651, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5191, "v_in_mv": 24599, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 59.677, "k": "vbus", "mv": 5200, "ma": 0}
+{"t": 59.828, "k": "tw", "line": "95.483953 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 59.828, "k": "tw", "line": "95.487213 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 59.828, "k": "tw", "line": "[95.489013 PD TMOUT RX 469/469]"}
+{"t": 59.828, "k": "tw", "line": "RXERR0 Preamble"}
+{"t": 59.828, "k": "tw", "line": "95.489480 TMOUT"}
+{"t": 59.828, "k": "vbus", "mv": 5225, "ma": 0}
+{"t": 59.979, "k": "vbus", "mv": 5250, "ma": 0}
+{"t": 59.979, "k": "tw", "line": "95.641889 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 59.979, "k": "tw", "line": "95.644081 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 59.979, "k": "tw", "line": "95.646276 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.129, "k": "vbus", "mv": 5196, "ma": 0}
+{"t": 60.129, "k": "tw", "line": "95.799835 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.129, "k": "tw", "line": "95.802018 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.129, "k": "tw", "line": "95.804184 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.138, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5294, "v_in_mv": 24599, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 60.281, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 60.281, "k": "tw", "line": "95.957834 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.281, "k": "tw", "line": "95.959987 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.281, "k": "tw", "line": "95.962133 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.432, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 60.432, "k": "tw", "line": "96.115756 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.432, "k": "tw", "line": "96.117944 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.432, "k": "tw", "line": "96.120149 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.582, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 60.583, "k": "tw", "line": "96.273798 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.583, "k": "tw", "line": "96.275954 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.583, "k": "tw", "line": "96.278103 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.625, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5432, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 60.733, "k": "vbus", "mv": 5218, "ma": 0}
+{"t": 60.733, "k": "tw", "line": "96.431884 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.733, "k": "tw", "line": "96.434036 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.733, "k": "tw", "line": "96.436192 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.883, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 60.934, "k": "tw", "line": "96.589976 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.934, "k": "tw", "line": "96.592668 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 60.934, "k": "tw", "line": "96.594808 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.035, "k": "vbus", "mv": 5225, "ma": 0}
+{"t": 61.085, "k": "tw", "line": "96.748120 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.085, "k": "tw", "line": "96.750275 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.085, "k": "tw", "line": "96.752428 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.112, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5018, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 61.185, "k": "vbus", "mv": 5215, "ma": 0}
+{"t": 61.235, "k": "tw", "line": "96.906162 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.236, "k": "tw", "line": "96.908314 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.236, "k": "tw", "line": "96.910502 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.337, "k": "vbus", "mv": 5218, "ma": 0}
+{"t": 61.387, "k": "tw", "line": "97.064289 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.387, "k": "tw", "line": "97.066970 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.387, "k": "tw", "line": "97.069109 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.487, "k": "vbus", "mv": 5225, "ma": 0}
+{"t": 61.537, "k": "tw", "line": "97.222214 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.538, "k": "tw", "line": "97.224364 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.538, "k": "tw", "line": "97.226550 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.598, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5122, "v_in_mv": 24634, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 61.638, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 61.688, "k": "tw", "line": "97.380149 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.689, "k": "tw", "line": "97.382296 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.689, "k": "tw", "line": "97.384446 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.789, "k": "vbus", "mv": 5228, "ma": 0}
+{"t": 61.839, "k": "tw", "line": "97.538069 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.839, "k": "tw", "line": "97.540218 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.839, "k": "tw", "line": "97.542525 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 61.94, "k": "vbus", "mv": 5193, "ma": 0}
+{"t": 61.99, "k": "tw", "line": "97.695991 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.04, "k": "tw", "line": "97.698137 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.04, "k": "tw", "line": "97.700287 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.082, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5225, "v_in_mv": 24668, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 62.09, "k": "vbus", "mv": 5212, "ma": 0}
+{"t": 62.191, "k": "tw", "line": "97.853948 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.191, "k": "tw", "line": "97.856111 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.191, "k": "tw", "line": "97.858258 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.241, "k": "vbus", "mv": 5212, "ma": 0}
+{"t": 62.341, "k": "tw", "line": "98.011952 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.341, "k": "tw", "line": "98.014116 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.341, "k": "tw", "line": "98.016264 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.392, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 62.492, "k": "tw", "line": "98.169923 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.492, "k": "tw", "line": "98.172082 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.492, "k": "tw", "line": "98.174230 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.542, "k": "vbus", "mv": 5231, "ma": 0}
+{"t": 62.569, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5277, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 62.643, "k": "tw", "line": "98.328019 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.643, "k": "tw", "line": "98.330168 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.643, "k": "tw", "line": "98.332363 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.694, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 62.795, "k": "tw", "line": "98.486093 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.795, "k": "tw", "line": "98.488403 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.795, "k": "tw", "line": "98.490711 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.846, "k": "vbus", "mv": 5190, "ma": 0}
+{"t": 62.947, "k": "tw", "line": "98.644159 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.947, "k": "tw", "line": "98.646311 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.947, "k": "tw", "line": "98.648467 SRC/6 [5da1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 62.997, "k": "vbus", "mv": 5190, "ma": 0}
+{"t": 63.059, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 4777, "v_in_mv": 24668, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 63.097, "k": "tw", "line": "98.802238 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.148, "k": "tw", "line": "98.804394 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.148, "k": "tw", "line": "98.806588 SRC/7 [5fa1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.148, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 63.299, "k": "vbus", "mv": 5209, "ma": 0}
+{"t": 63.299, "k": "tw", "line": "98.960355 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.299, "k": "tw", "line": "98.962515 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.299, "k": "tw", "line": "98.964807 SRC/0 [51a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.449, "k": "vbus", "mv": 5218, "ma": 0}
+{"t": 63.449, "k": "tw", "line": "99.118394 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.449, "k": "tw", "line": "99.120547 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.449, "k": "tw", "line": "99.123243 SRC/1 [53a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.548, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5174, "v_in_mv": 24616, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 63.6, "k": "vbus", "mv": 5243, "ma": 0}
+{"t": 63.6, "k": "tw", "line": "99.276470 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.6, "k": "tw", "line": "99.278622 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.6, "k": "tw", "line": "99.280778 SRC/2 [55a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.751, "k": "vbus", "mv": 5193, "ma": 0}
+{"t": 63.751, "k": "tw", "line": "99.434543 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.751, "k": "tw", "line": "99.437235 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.751, "k": "tw", "line": "99.439376 SRC/3 [57a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.902, "k": "vbus", "mv": 5203, "ma": 0}
+{"t": 63.902, "k": "tw", "line": "99.592661 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.902, "k": "tw", "line": "99.594869 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 63.902, "k": "tw", "line": "99.597186 SRC/4 [59a1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 64.034, "k": "reg", "state": "RUNNING", "fault": [], "target_mv": 5000, "mode": "BUCK", "ccm": 0, "v_out_mv": 5208, "v_in_mv": 24651, "i_out_ma": 0, "i_in_ma": 5}
+{"t": 64.052, "k": "vbus", "mv": 5181, "ma": 0}
+{"t": 64.052, "k": "tw", "line": "99.750708 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 64.052, "k": "tw", "line": "99.752861 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
+{"t": 64.052, "k": "tw", "line": "99.755010 SRC/5 [5ba1]SRCCAP 5000mV/3000mA 9000mV/3000mA 15000mV/3000mA 20000mV/3000mA 13400mV/5720mA"}
