@@ -298,8 +298,12 @@ void LPUART1_IRQHandler(void)
  * [2] TIM4 [3] HRTIM Timer A [4] ADC1_2 [5] HRTIM fault.  ucpd_ring_log()
  * snapshots it, so a ring entry pair shows how long UCPD was preempted. */
 volatile uint32_t isr_hp_cyc[6];
+/* The longest single run of each, in cycles (2026-11-30: the 11-03 GoodCRC
+ * stall depended on the longest preemption, not the share; write 0 to reset). */
+volatile uint32_t isr_hp_max[6];
 #define ISR_HP_BEGIN() const uint32_t isr_hp_c0 = DWT->CYCCNT
-#define ISR_HP_END(i)  (isr_hp_cyc[(i)] += DWT->CYCCNT - isr_hp_c0)
+#define ISR_HP_END(i)  do { const uint32_t isr_hp_d = DWT->CYCCNT - isr_hp_c0; isr_hp_cyc[(i)] += isr_hp_d; \
+                            if (isr_hp_d > isr_hp_max[(i)]) { isr_hp_max[(i)] = isr_hp_d; } } while (0)
 
 /**
  * @brief TIM6 and DAC underrun interrupt handler.

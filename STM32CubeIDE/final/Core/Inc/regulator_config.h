@@ -382,6 +382,15 @@ _Static_assert(HRTIM_PERIOD_COUNTS >= 5440u && HRTIM_PERIOD_COUNTS <= 54400u,
  *                      (the peak itself is clamped at PEAK_PROTECT_MAX_MA, or
  *                      regulator_ccm_peak_ma when set).
  */
+/* 0 (the duty law) in every build.  Mode 3 (PCMC_CCM_DE) was the USB-PD
+ * default on 2026-11-30, but on the present IL_MON wiring (AD8410A adapter,
+ * until the board rev) COMP1 ends pulses early on noise: on the scope V_out
+ * dipped 400-600 mV every few ms wherever mode 3 ran (8.5-12 V, 0.44-0.81 V
+ * p-p against 0.11-0.28 V in mode 0, down to -7.6 % at 9 V), and V_out
+ * collapsed to SW_UVP at its entry on rising steps.  Mode 0 held 0.09-0.30 V
+ * p-p (scope, HRES, 20 MHz) over PPS 5-21 V both ways and the fixed PDOs
+ * (bench 2026-11-30 README, stress/midscope*, fullscope*).  Mode 3 stays
+ * selectable at runtime (regulator_pcmc_ccm = 3) for testing. */
 #ifndef PCMC_CCM_DEFAULT
 #define PCMC_CCM_DEFAULT 0u
 #endif
@@ -428,9 +437,10 @@ _Static_assert(HRTIM_PERIOD_COUNTS >= 5440u && HRTIM_PERIOD_COUNTS <= 54400u,
  * - A peak floor: COMP1's threshold at least (V_in - V_out) / L x
  *   regulator_pcmc_de_min_on_ns (IL_MON overshoots under ~0.5 us, 2026-11-22).
  * - Below the load the floor carries at the full rate (I_fl), the duty law's DCM
- *   (with its pulse skipping) runs: in when DCM's command reaches
- *   regulator_pcmc_de_enter_pct of I_fl (and mode 2's switch conditions), out
- *   when the measured current falls under regulator_pcmc_de_exit_pct of it after
+ *   (with its pulse skipping) runs: in when the measured current
+ *   (regulator_ccm_i_avg_ma) reaches regulator_pcmc_de_enter_pct of I_fl (and
+ *   mode 2's switch conditions), out when it falls under
+ *   regulator_pcmc_de_exit_pct of I_fl after
  *   CCM_MIN_DWELL, or once the command has sat on the floor
  *   PCMC_DE_FLOOR_EXIT_CYCLES, or at once on the floor over the band.
  */

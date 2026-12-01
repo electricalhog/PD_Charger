@@ -421,6 +421,30 @@ volatile uint16_t    regulator_pcmc_de_q2_off_ns  = 0u;
 volatile uint32_t    regulator_pcmc_de_floor_exits = 0u;
 static uint16_t      pcmc_de_floor_cycles = 0u;
 static uint32_t      pcmc_de_dcm_ton_ns   = 0u;   /* the duty law's last DCM on-time (mode 3's tracker seed) */
+/* Mode 3's entry seed, command / measured current per 1 V of V_out (settled
+ * mode 3 learns it).  COMP1 trips 0.1-0.35 A over the threshold, more at high
+ * V_out, so the command settles under the measured current: 0.95 at 9 V, 0.80
+ * at 15 V, 0.66 at 20 V (bench 2026-11-30); the table starts on that line.
+ * Seeding at the measured current overshot past the band and chattered on
+ * EPR 28 -> 20 V (stress, same day). */
+#define PCMC_DE_K_BINS 32u
+volatile float regulator_pcmc_de_k[PCMC_DE_K_BINS];
+static bool pcmc_de_k_init = false;
+static float pcmc_de_k_at(uint32_t v_out_mv)
+{
+    if (!pcmc_de_k_init)
+    {
+        for (uint32_t i = 0u; i < PCMC_DE_K_BINS; i++)
+        {
+            float k = 1.2f - 0.027f * ((float)i + 0.5f);
+            regulator_pcmc_de_k[i] = (k < 0.5f) ? 0.5f : ((k > 1.0f) ? 1.0f : k);
+        }
+        pcmc_de_k_init = true;
+    }
+    uint32_t i = v_out_mv / 1000u;
+    if (i >= PCMC_DE_K_BINS) { i = PCMC_DE_K_BINS - 1u; }
+    return regulator_pcmc_de_k[i];
+}
 
 /** Mode 3 (PCMC_CCM_DE): the peak floor, m1 x regulator_pcmc_de_min_on_ns [A]. */
 static float pcmc_de_floor_pk_a(uint32_t v_in_mv, uint32_t v_out_mv)
@@ -451,6 +475,21 @@ static float pcmc_de_floor_cmd_ma(uint32_t v_in_mv, uint32_t v_out_mv, uint32_t 
                       m1_a_ns * (float)regulator_pcmc_ccm_delay_ns);
     if (f < -(float)PCMC_CCM_I_MIN_MA) { f = -(float)PCMC_CCM_I_MIN_MA; }
     return f;
+}
+/** Mode 3: the voltage loop's average-current command -> pcmc_ccm_command's
+ *  CCM-form command (whose peak is i_cmd + R, R = m1 t_ff / 2 the half ripple).
+ *  CCM (i_avg >= R): unchanged.  DCM: a triangle of peak I_pk every period
+ *  averages I_pk^2 / (4 R) (t_ff = T V_out / V_in), so I_pk = 2 sqrt(i_avg R);
+ *  the two meet at i_avg = R.  Keeps the loop's plant ~1 A/A in both modes
+ *  (the CCM form alone left 280 mA at a command of -1.1 A, gain ~0.3, and
+ *  V_out ran into SW_OVP: bench 2026-11-30 pd_de2). [mA] */
+static float pcmc_de_avg_to_cmd_ma(float i_avg_ma, uint32_t v_in_mv, uint32_t v_out_mv, uint32_t t_ff_ns)
+{
+    const float m1_a_ns = (v_in_mv > v_out_mv) ? (float)(v_in_mv - v_out_mv) * 1e-3f / (float)INDUCTOR_VALUE_NH : 0.0f;
+    const float r_ma = 1e3f * 0.5f * m1_a_ns * (float)t_ff_ns;
+    if (i_avg_ma >= r_ma) { return i_avg_ma; }
+    const float i = (i_avg_ma > 0.0f) ? i_avg_ma : 0.0f;
+    return 2.0f * sqrtf(i * r_ma) - r_ma;
 }
 /** Slope compensation at least this many permille of m2 (pcmc_ccm_command's ma_min_frac). */
 volatile uint16_t    regulator_pcmc_ccm_slope_pm   = PCMC_CCM_SLOPE_PM;
@@ -1136,6 +1175,7 @@ static void pcmc_ccm_step(const BuckCcmTimingCfg *cfg, float i_cmd_ma, uint32_t 
     const bool de   = (regulator_pcmc_ccm == PCMC_CCM_DE);
     if (de)
     {
+        i_cmd_ma = pcmc_de_avg_to_cmd_ma(i_cmd_ma, v_in_mv, v_out_mv, t_ff_ns);
         const float fl = pcmc_de_floor_cmd_ma(v_in_mv, v_out_mv, t_ff_ns);
         if (i_cmd_ma < fl) { i_cmd_ma = fl; }
     }
@@ -3153,8 +3193,13 @@ void regulator_pid_tim7_isr(void)
               (!pcmc_switch_first ||
                (output_switch_on && !softstart_active && ccm_switch_cycles >= CCM_SWITCH_SETTLE &&
                 target_voltage_mv >= regulator_commanded_mv &&
-                (pcmc_de ? (pcmc_de_ifl > 0.0f &&
-                            regulator_i_cmd_ma * 100.0f >= (float)regulator_pcmc_de_enter_pct * pcmc_de_ifl)
+                /* Mode 3 enters on the measured current, the exit's own scale: DCM's command reads ~45 %
+                 * over it at 7 V, which put the entry under the exit and chattered ~30 handovers/s at
+                 * 7-9 V PPS (bench 2026-11-30 stress). */
+                /* ...and never over the band: with I_fl ~30 mA at 20 V it re-entered 1 ms after each
+                 * OVER_BAND exit, ~500 times, V_out held at 21.1 V after 28 -> 20 V EPR (same stress). */
+                (pcmc_de ? (pcmc_de_ifl > 0.0f && v_out_mv <= effective_setpoint_mv + skip_above_mv / 2u &&
+                            (float)regulator_ccm_i_avg_ma * 100.0f >= (float)regulator_pcmc_de_enter_pct * pcmc_de_ifl)
                          : (regulator_i_cmd_ma * 100.0f >= (float)CCM_ENTER_PCT * i_max_ma)))) &&
               effective_setpoint_mv * 100u <= ccm_v_cap_mv * CCM_DUTY_ENTER_PCT) ||
              (!pcmc_only &&
@@ -3273,24 +3318,35 @@ void regulator_pid_tim7_isr(void)
             pid_state.integrator = (float)i_lim_meas_ma - off_ma;
             if (pcmc_de)
             {
-                /* Mode 3: the command whose threshold carries the measured
-                 * current, DCM (I_pk from the duty law's own charge model) or
-                 * CCM (the average), never under the floor. */
-                const float i_avg_a = ((i_lim_meas_ma > 0) ? (float)i_lim_meas_ma : 0.0f) * 1e-3f;
-                const float i_pk_dcm = sqrtf(2.0f * i_avg_a * t_sw_s / (l_h * k_per_v));
-                const float dI_ccm = 1e-9f * (float)pcmc_de_t_ff_ns * chg_v / l_h;
-                const float seed_a = (i_pk_dcm < dI_ccm) ? i_pk_dcm - 0.5f * dI_ccm : i_avg_a;
-                pid_state.integrator = 1e3f * seed_a;
-                if (pid_state.integrator < pcmc_de_floor_ma) { pid_state.integrator = pcmc_de_floor_ma; }
+                /* Mode 3: the command is the average current in DCM and CCM
+                 * (pcmc_de_avg_to_cmd_ma); it starts at the measured current
+                 * times the learned command / measured ratio at this V_out
+                 * (regulator_pcmc_de_k), never under the floor's I_fl. */
+                pid_state.integrator = ((i_lim_meas_ma > 0) ? (float)i_lim_meas_ma : 0.0f) * pcmc_de_k_at(v_out_mv);
+                if (pid_state.integrator < pcmc_de_ifl) { pid_state.integrator = pcmc_de_ifl; }
             }
         }
         const float out_max = pcmc_ccm_run ? (float)PCMC_CCM_I_MAX_MA : i_max_ma;
-        const float out_min = (pcmc_ccm_run && pcmc_de) ? pcmc_de_floor_ma
+        const float out_min = (pcmc_ccm_run && pcmc_de) ? pcmc_de_ifl
                             : (pcmc_ccm_run && pcmc_only) ? -(float)PCMC_CCM_I_MIN_MA : 0.0f;
         pid_config.output_min = out_min;
         pid_config.output_max = out_max;
         i_cmd_ma = pid_update(&pid_state, &pid_config, v_cmd_mv, (float)v_out_mv);
         ilim_state.clamp = (i_cmd_ma >= out_max) ? 1 : ((i_cmd_ma <= out_min) ? -1 : 0);
+        /* Mode 3 settled (past CCM_MIN_DWELL, off the clamps, V_out on its
+         * setpoint, over 2 I_fl): learn command / measured for the seed. */
+        if (pcmc_ccm_run && pcmc_de && pcmc_ccm_was && ccm_dwell >= CCM_MIN_DWELL && ilim_state.clamp == 0 &&
+            regulator_ccm_i_avg_ma > 0 && (float)regulator_ccm_i_avg_ma > 2.0f * pcmc_de_ifl &&
+            v_out_mv + 2u * skip_above_mv >= effective_setpoint_mv && v_out_mv <= effective_setpoint_mv + 2u * skip_above_mv)
+        {
+            uint32_t b = v_out_mv / 1000u;
+            if (b >= PCMC_DE_K_BINS) { b = PCMC_DE_K_BINS - 1u; }
+            (void)pcmc_de_k_at(v_out_mv);
+            float r = i_cmd_ma / (float)regulator_ccm_i_avg_ma;
+            if (r < 0.4f) { r = 0.4f; }
+            if (r > 1.2f) { r = 1.2f; }
+            regulator_pcmc_de_k[b] += (r - regulator_pcmc_de_k[b]) * (1.0f / 4096.0f);
+        }
     }
 
     PcmcCcmCmd pcmc_cmd = {0};   /* buck CCM peak current mode (6c), for the DAC write */

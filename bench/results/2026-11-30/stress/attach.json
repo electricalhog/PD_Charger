@@ -1,0 +1,14 @@
+{
+ "ok": false,
+ "port": "/dev/ttyACM0",
+ "command": "rd both",
+ "reply": [
+  {
+   "kind": "OK"
+  }
+ ],
+ "events": [],
+ "seconds": 2.01,
+ "matched": false,
+ "error": "no EVT contract within 2.0 s"
+}
