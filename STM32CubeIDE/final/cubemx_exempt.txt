@@ -27,3 +27,10 @@ USBPD/usbpd_devices_conf.h
 # USBPD_DPM_RequestDPMWhatToDo in the dpmCallbacks table: core v5 calls it
 # without a NULL check during EPR entry.  The table is outside USER CODE.
 USBPD/App/usbpd_dpm_core.c
+
+# Tracer driver.  CubeMX's template has no USER CODE in these files, and its
+# version drops TRACER_EMB_DeInit (usbpd_trace.c calls it, so the Debug/PD
+# build fails), hard-codes the RX interrupt priority to 3, and removes the
+# trace_initialized guard and the DeInit body.  The .ioc keeps LPUART1 and
+# the priorities come from the root CMakeLists.txt, so nothing here can move.
+Utilities/TRACER_EMB/**
