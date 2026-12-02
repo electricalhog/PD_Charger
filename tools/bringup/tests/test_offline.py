@@ -35,11 +35,12 @@ def test_ioc_set_existing_keeps_index(tmp_path):
     dst = tmp_path / "x.ioc"
     shutil.copy(REAL_IOC, dst)
     ioc = Ioc(dst)
-    ch = ioc.set("FREERTOS.configTOTAL_HEAP_SIZE", "20000")
-    assert ch["old"] == "7000" and ch["side_effects"] == []
+    old = ioc.get("FREERTOS.configTOTAL_HEAP_SIZE")
+    ch = ioc.set("FREERTOS.configTOTAL_HEAP_SIZE", "12345")
+    assert ch["old"] == old and ch["side_effects"] == []
     ioc.save()
     text = dst.read_text()
-    assert "FREERTOS.configTOTAL_HEAP_SIZE=20000\n" in text
+    assert "FREERTOS.configTOTAL_HEAP_SIZE=12345\n" in text
     assert len(text.splitlines()) == len(REAL_IOC.read_text().splitlines())
 
 
@@ -186,3 +187,49 @@ def test_schema_covers_every_command_with_an_effect():
     unclassified = {n for n in names if n not in EFFECTS and not n.startswith("scope ")}
     assert not unclassified, unclassified
     assert all(c["effect"] in ("read", "write", "actuate") for c in sch["commands"])
+
+
+def test_cubemx_generate_exempt_paths_and_whitespace(tmp_path, monkeypatch):
+    """A fake CubeMX run: exempt paths keep the project's copy, whitespace-only
+    rewrites (CRLF, trailing spaces) are not reported, real hand edits are."""
+    from types import SimpleNamespace
+    from bringup import cubemx
+    proj = tmp_path / "proj"
+    (proj / "Lib").mkdir(parents=True)
+    (proj / "final.ioc").write_text("ProjectManager.KeepUserCode=true\n")
+    (proj / cubemx.EXEMPT_FILE).write_text("# comment\n\nLib/**\nconf.h\n")
+    (proj / "Lib/core.h").write_text("#define V5 1\n")
+    (proj / "conf.h").write_text("#define PRIO 5\n")
+    (proj / "it.c").write_text("/* USER CODE BEGIN 1 */\nx();  \n/* USER CODE END 1 */\n")
+    (proj / "gen.c").write_text("int a = 1;\n")
+
+    def fake_cubemx(cfg, commands):
+        work = Path(commands[0].split(" ", 2)[2]).parent
+        (work / "Lib/core.h").write_text("#define V4 1\n")          # older library
+        (work / "Lib/extra.h").write_text("\n")                      # file only CubeMX has
+        (work / "conf.h").write_text("#define PRIO 4\n")
+        (work / "it.c").write_bytes(b"/* USER CODE BEGIN 1 */\r\nx();\r\n/* USER CODE END 1 */\r\n")
+        (work / "gen.c").write_text("int a = 2;\n")                  # a real generated change
+        return {"ok": True}
+
+    monkeypatch.setattr(cubemx, "paths", lambda cfg: SimpleNamespace(project_dir=proj, ioc=proj / "final.ioc"))
+    monkeypatch.setattr(cubemx, "run_script", fake_cubemx)
+    monkeypatch.setattr(cubemx, "out_file", lambda cfg, name, ext: tmp_path / f"{name}.{ext}")
+    monkeypatch.setattr(cubemx, "rel", str)
+    r = cubemx.generate({}, apply=True)
+    assert r["ok"] and r["user_code_lost"] == []
+    assert {(d["file"], d["change"]) for d in r["exempt_diffs"]} == {
+        ("Lib/core.h", "modified"), ("Lib/extra.h", "added"), ("conf.h", "modified")}
+    assert [g["file"] for g in r["generated_diffs"]] == ["gen.c"]
+    assert sorted(r["applied_files"]) == ["gen.c", "it.c"]
+    assert (proj / "Lib/core.h").read_text() == "#define V5 1\n" and not (proj / "Lib/extra.h").exists()
+    assert (proj / "conf.h").read_text() == "#define PRIO 5\n"
+
+
+def test_cubemx_exempt_list_matches_real_files():
+    """Every glob in the project's cubemx_exempt.txt names something that exists."""
+    from bringup import cubemx
+    proj = REPO_ROOT / "STM32CubeIDE/final"
+    files = [str(p.relative_to(proj)) for p in proj.rglob("*") if p.is_file() and "build" not in p.parts]
+    for g in cubemx.exempt_globs(proj):
+        assert any(cubemx.is_exempt(f, [g]) for f in files), g

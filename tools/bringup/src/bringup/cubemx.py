@@ -9,6 +9,13 @@ USER CODE section was lost. The report separates:
 * ``generated_diffs``  - changes outside USER CODE. Expected where the .ioc changed;
                          anything else is a hand edit to generated code that
                          regeneration will clobber.
+* ``exempt_diffs``     - what CubeMX would have changed in paths listed in the
+                         project's ``cubemx_exempt.txt``.  Those paths keep the
+                         project's copy (never applied); review them when the
+                         .ioc changes something they depend on.
+
+USER CODE bodies and generated regions are compared after ``usercode.normalize``
+(line endings, trailing whitespace), so whitespace-only changes are not reported.
 """
 
 from __future__ import annotations
@@ -27,6 +34,7 @@ from .config import ToolError, cubemx_exe, out_file, paths, rel, run, tail
 from .ioc import Ioc
 
 _IGNORE = shutil.ignore_patterns("build", ".git", "mx.scratch", "*_save")
+EXEMPT_FILE = "cubemx_exempt.txt"
 _TEXT_SUFFIXES = {".c", ".h", ".s", ".txt", ".cmake", ".ld", ".mxproject", ".cproject", ".project", ".json", ".ioc"}
 
 
@@ -87,6 +95,18 @@ def _read_text(p: Path) -> str | None:
         return None
 
 
+def exempt_globs(project_dir: Path) -> list[str]:
+    """Globs from cubemx_exempt.txt (relative to the project folder), comments and blanks dropped."""
+    f = project_dir / EXEMPT_FILE
+    if not f.exists():
+        return []
+    return [ln.strip() for ln in f.read_text().splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+
+
+def is_exempt(path: str, globs: list[str]) -> bool:
+    return any(fnmatch.fnmatch(path, g) for g in globs)
+
+
 def generate(cfg: dict, apply: bool = False, force: bool = False, diff_lines: int = 200,
              only: list[str] | None = None) -> dict:
     P = paths(cfg)
@@ -108,10 +128,37 @@ def generate(cfg: dict, apply: bool = False, force: bool = False, diff_lines: in
             return {"ok": False, "applied": False, "generator": gen, "warnings": warnings}
 
         after = _hash_tree(work)
-        after_uc = usercode.snapshot(work)
         added = sorted(after.keys() - before.keys())
         removed = sorted(before.keys() - after.keys())
         modified = sorted(k for k in before.keys() & after.keys() if before[k] != after[k])
+
+        # Exempt paths: note what CubeMX did there, then put the project's copy back.
+        globs = exempt_globs(P.project_dir)
+        exempt_diffs = []
+        for kind, files in (("added", added), ("removed", removed), ("modified", modified)):
+            for f in files:
+                if not is_exempt(f, globs):
+                    continue
+                d = {"file": f, "change": kind}
+                if kind == "modified":
+                    a, b = _read_text(P.project_dir / f), _read_text(work / f)
+                    if a is None or b is None:
+                        d["binary_or_unreadable"] = True
+                    elif usercode.normalize(a) == usercode.normalize(b):
+                        continue                          # whitespace only
+                    else:
+                        sl = usercode._splitlines
+                        d["lines_changed"] = sum(1 for x in difflib.unified_diff(
+                            sl(usercode.normalize(a)), sl(usercode.normalize(b)), n=0) if x[:1] in "+-") - 2
+                exempt_diffs.append(d)
+                if kind == "added":
+                    (work / f).unlink()
+                else:
+                    shutil.copy2(P.project_dir / f, work / f)
+        added = [f for f in added if not is_exempt(f, globs)]
+        removed = [f for f in removed if not is_exempt(f, globs)]
+        modified = [f for f in modified if not is_exempt(f, globs)]
+        after_uc = usercode.snapshot(work)
 
         lost = []
         for f, secs in before_uc.items():
@@ -128,7 +175,8 @@ def generate(cfg: dict, apply: bool = False, force: bool = False, diff_lines: in
                 continue
             sl = usercode._splitlines
             full_diff += difflib.unified_diff(sl(a), sl(b), f"a/{f}", f"b/{f}")
-            ga, gb = usercode.strip_user_code(a), usercode.strip_user_code(b)
+            ga = usercode.normalize(usercode.strip_user_code(a))
+            gb = usercode.normalize(usercode.strip_user_code(b))
             if ga != gb:
                 d = list(difflib.unified_diff(sl(ga), sl(gb), f"a/{f}", f"b/{f}", n=2))
                 gen_diffs.append({"file": f, "lines_changed": sum(1 for x in d if x[:1] in "+-") - 2, "diff": d})
@@ -177,6 +225,7 @@ def generate(cfg: dict, apply: bool = False, force: bool = False, diff_lines: in
             "files_removed_by_cubemx": removed,
             "user_code_lost": lost,
             "generated_diffs": gen_diffs,
+            "exempt_diffs": exempt_diffs,
             "full_patch": rel(diff_path),
             "warnings": warnings,
         }

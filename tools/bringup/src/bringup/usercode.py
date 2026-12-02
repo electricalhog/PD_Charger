@@ -109,7 +109,7 @@ def snapshot(root: Path, include_drivers: bool = False) -> dict[str, dict[str, s
         rp = p.relative_to(root)
         if not include_drivers and rp.parts[0] in ("Drivers", "Middlewares"):
             continue
-        text = _read(p)
+        text = normalize(_read(p))
         if "USER CODE BEGIN" not in text:
             continue
         try:
@@ -118,6 +118,12 @@ def snapshot(root: Path, include_drivers: bool = False) -> dict[str, dict[str, s
             continue
         out[str(rp)] = {s.id: hashlib.sha1(s.body.encode()).hexdigest() for s in secs}
     return out
+
+
+def normalize(text: str) -> str:
+    """LF line endings and no trailing whitespace.  CubeMX rewrites both
+    (CR or CRLF, trailing spaces), and neither changes the code."""
+    return "\n".join(line.rstrip() for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"))
 
 
 def strip_user_code(text: str) -> str:

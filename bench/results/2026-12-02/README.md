@@ -46,9 +46,34 @@ It records but does not reset in three cases:
   - The sink re-attached and had its 15 V contract back about 2 s after the request.
 - **Disabled:** with `pd_wd_enable` 0, the same injection counted one `held` trip, the 9 V contract went through,
   and there was no reset.
+  - A held trip leaves the stuck condition in place. When `pd_wd_enable` went back to 1, the next contract (5 V)
+    tripped again and rebooted the MCU, as designed. The record then read trips 3, reboots 2, held 1. That last
+    reboot was missed at the time and found on 12-02 while re-checking the record.
 
 Not tested on hardware: the FAULT hold, the streak limit and `HARD_RESET_STREAK`. These are a few lines each and
 take the same `held` path. The real stuck state hasn't come back since, so the watchdog has not yet caught one in
 the wild.
 
 End state: IDLE, no fault, sink Rd off with a 5 V target, `pd_wd_enable` 1.
+
+## Regeneration from the .ioc (PR #10 review)
+
+The CubeMX dry run on f2976de refused `--apply`. Where each finding ended up:
+- **Sources, tracer priorities:** the hand-written sources and the tracer IRQ priorities moved to the root
+  `CMakeLists.txt`, which CubeMX generates once and never rewrites. `tracer_emb_conf.h` and
+  `cmake/stm32cubemx/CMakeLists.txt` are back to CubeMX's output.
+- **FreeRTOS:**
+  - The heap is in the .ioc (20000).
+  - The malloc-failed and stack-overflow hook settings are in `FreeRTOSConfig.h` USER CODE.
+- **USB-PD library and files:** the USB-PD core v5.4.1 and `Utilities/GUI_INTERFACE` are listed in
+  `cubemx_exempt.txt`, with `usbpd_devices_conf.h` (UCPD1 priority 5, atomic `TIMX_SETEVENT`) and
+  `usbpd_dpm_core.c` (the EPR callback). `bu cubemx generate` keeps the project's copy of these and reports
+  CubeMX's version as `exempt_diffs`. The core's tPSSourceOn/Off values therefore stay v5.4.1's.
+- **Whitespace:** whitespace-only USER CODE changes (the 34 `stm32g4xx_it.c` entries) no longer count as lost.
+
+Image f9a2d34c (same code; the link order changed, text +4 bytes):
+- smoke test with a 5 V attach, 9 V, 20 V, PPS 12.34 V, EPR entry and 28 V, with no Hard Reset and no
+  watchdog trip;
+- the hook calls and the tracer priority define were checked in the ELF and the compile commands.
+
+CubeMX is not installed on the Pi, so the dry run has to be repeated where it is.

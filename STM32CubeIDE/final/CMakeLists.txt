@@ -44,10 +44,26 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user sources here
+    # Add user sources here.  Hand-written sources belong here, not in
+    # cmake/stm32cubemx/CMakeLists.txt, which CubeMX rewrites on generation.
+    Core/Src/regulator.c
+    Core/Src/pid_controller.c
+    Core/Src/slope_comp.c
+    Core/Src/adc_monitor.c
+    Core/Src/buck_ccm.c
+    Core/Src/debug_log.c
+    Core/Src/pd_interface.c
     Core/Src/pd_policy.c
     Core/Src/pd_vbus.c
-    Core/Src/buck_ccm.c
+)
+
+# Tracer IRQ priorities at the FreeRTOS syscall ceiling (5).  Without these
+# tracer_emb_hw.c uses priority 0 for the TX DMA, and the LPUART1 ISR's
+# xQueueSendFromISR() then trips configASSERT.  Set here because CubeMX
+# regenerates tracer_emb_conf.h with no USER CODE section for them.
+target_compile_definitions(stm32cubemx INTERFACE
+    TRACER_EMB_TX_DMA_PRIORITY=5
+    TRACER_EMB_TX_IRQ_PRIORITY=5
 )
 
 # Battery-load build (plans/lipo-load.md): a LiPo or a resistor on VBUS as

@@ -83,15 +83,26 @@ Read the report before applying:
   that regeneration will silently revert.
 - Full patch: `full_patch` path.
 
-**Known drift (as of this branch):** regenerating the unchanged .ioc reverts
-hand edits in `FreeRTOSConfig.h` (heap 20000->7000, malloc-failed hook, stack
-overflow check), `main.c` (defaultTask stack 512->128), UCPD/tracer IRQ
-priorities in `usbpd_devices_conf.h`, `tracer_emb_conf.h`, `tracer_emb_hw.c`,
-the custom sources list in `cmake/stm32cubemx/CMakeLists.txt`, and the
-`USBPD_DPM_RequestDPMWhatToDo` entry in the `dpmCallbacks` table of
-`USBPD/App/usbpd_dpm_core.c` (needed by USB-PD core v5 for EPR). Do not
-`--apply` until the user has decided how to fix this (move settings into the
-.ioc / USER CODE / root CMakeLists.txt).
+- `exempt_diffs` = what CubeMX would have changed in paths listed in
+  `STM32CubeIDE/final/cubemx_exempt.txt`. The project's copy is kept and
+  never overwritten. Check these when an .ioc change should reach one of
+  those files (USB-PD settings -> `usbpd_devices_conf.h`, `usbpd_dpm_core.c`).
+- Whitespace-only changes (CRLF/CR, trailing spaces) are not reported.
+
+**Where project settings live, so that regeneration keeps them:**
+- **The .ioc:** heap 20000, `defaultTask` stack 512, UCPD1/LPUART1/DMA NVIC 5,
+  syscall ceiling 5.
+- **USER CODE in `FreeRTOSConfig.h`:** the malloc-failed hook and stack-overflow
+  check 2. The hooks themselves are in `main.c`.
+- **Root `CMakeLists.txt`:** hand-written sources (not
+  `cmake/stm32cubemx/CMakeLists.txt`) and the tracer IRQ priorities
+  (`TRACER_EMB_TX_*_PRIORITY=5`).
+- **`cubemx_exempt.txt`:** what neither can carry. That's the USB-PD core
+  v5.4.1 (EPR), `Utilities/GUI_INTERFACE`, and `usbpd_devices_conf.h`
+  (UCPD1 priority 5, atomic `TIMX_SETEVENT`). It's also
+  `usbpd_dpm_core.c` (`USBPD_DPM_RequestDPMWhatToDo`). Each entry gives its
+  reason. Add to it only when the .ioc, USER CODE and the root CMake can't
+  hold the change.
 
 ### 3. Edit code: USER CODE sections only
 ```

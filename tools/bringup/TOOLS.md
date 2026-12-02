@@ -65,7 +65,7 @@ Times and JSON sizes are measured (typical). "Artifact" = file written to `bring
 | `usercode list FILE` | read | section ids + line numbers | 0.1 s | ~6 kB (main.c) | – |
 | `usercode get FILE ID` | read | section body | 0.1 s | body size | – |
 | `usercode set FILE ID (--text\|--from\|stdin)` | write | replace a section body (CRLF-safe) | 0.1 s | < 1 kB | – |
-| `cubemx generate [--apply] [--only GLOB…] [--force]` | write | headless CubeMX in a temp copy; dry-run by default; reports USER CODE loss + changes outside USER CODE | 20–50 s | 2–10 kB (diff budget `--diff-lines`) | `cubemx.log` 146 kB, `cubemx_diff.patch` 5–7 kB |
+| `cubemx generate [--apply] [--only GLOB…] [--force]` | write | headless CubeMX in a temp copy; dry-run by default; reports USER CODE loss, changes outside USER CODE, and `exempt_diffs` | 20–50 s | 2–10 kB (diff budget `--diff-lines`) | `cubemx.log` 146 kB, `cubemx_diff.patch` 5–7 kB |
 | `cubemx script CMD…` | write | raw CubeMX script commands | 20–50 s | < 2 kB | `cubemx.log` |
 | `build [--clean] [--reconfigure] [-j]` | write | CMake/Ninja build, parsed diagnostics, FLASH/RAM % | 0.1 s no-op, 1.7 s clean | 0.3–5 kB | `build.log` 0.1–11 kB |
 | `probe list` | read | ST-LINK serial/firmware/board | 0.3 s | < 1 kB | – |
@@ -206,8 +206,9 @@ Not yet run: OpenOCD backend, sigrok logic analyzer, serial capture, scope over 
 - The kernel `usbtmc` driver truncates DS1000Z replies to 52 bytes; the tool uses raw
   USB (pyvisa-py) for `resource = "usb"`. `/dev/usbtmcN` works for text queries only.
 - DS1000Z firmware 00.04.04 has no `FRDelay`/`RFDelay`; use `scope capture --delay`.
-- `cubemx generate --apply` without `--only` still reverts four pre-existing hand
-  edits (FreeRTOS heap/hooks, UCPD/tracer IRQ priorities, custom sources in
-  `cmake/stm32cubemx/CMakeLists.txt`); the dry-run report lists them.
+- `cubemx generate` keeps the paths in the project's `cubemx_exempt.txt` (the USB-PD
+  core v5.4.1 and two USB-PD files CubeMX's templates get wrong). It reports CubeMX's
+  version of them as `exempt_diffs` and never applies it. Whitespace-only changes are
+  ignored.
 - On the bench without a power board the firmware auto-starts, then faults on
   `SW_VIN_RANGE` (floating ADC); `regulator clear-fault` returns it to IDLE.
