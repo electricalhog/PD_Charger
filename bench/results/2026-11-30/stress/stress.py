@@ -52,6 +52,7 @@ def snap():
         "mode": c.get("mode"), "ilim": c.get("ccm_limiting"),
         "contract": p.get("contract"), "pd": {k: v for k, v in p.get("counters", {}).items() if v},
         "sink_vbus": sink_vbus(),
+        "wd_trips": (p.get("watchdog") or {}).get("trips"),     # PD watchdog (firmware >= 6915d871)
     }
 
 

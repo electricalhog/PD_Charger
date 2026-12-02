@@ -113,6 +113,55 @@ extern volatile uint32_t pd_pps_cl_min_ma;
 #define PD_EV_VBUS_LOST       0x207u  /* Hard Reset: V_out off the setpoint by PD_VBUS_LOST_PCT */
 #define PD_EV_PPS_SHUTDOWN    0x208u  /* Hard Reset: V_out under vPpsShutdown in Current Limit */
 #define PD_EV_DPM_WHAT_TO_DO  0x210u  /* 0x210 | IDAction: PE asked the DPM (RequestDPMWhatToDo) */
+#define PD_EV_WD_REBOOT       0x220u  /* first event after a PD watchdog reboot */
+
+/* ---------------------------------------------------------------------------
+ * PD stack watchdog.
+ *
+ * The stack has got stuck after a Hard Reset on the bench (2026-11-30,
+ * 2026-12-01).  Each later attach reached STATE_SRC_READY without sending
+ * Source_Capabilities, the sink hard-reset again, and only an MCU reset
+ * recovered it.  The watchdog runs only on events pd_status_event() already
+ * gets, with no timer or polling, and trips on:
+ *   PD_WD_REASON_READY_WITHOUT_CAPS  STATE_SRC_READY with no SRCCAP_SENT
+ *                                    since the last stack start, attach or
+ *                                    Hard Reset (the signature above);
+ *   PD_WD_REASON_HARD_RESETS         PD_WD_HARD_RESET_LIMIT Hard Resets with
+ *                                    no explicit contract between them.
+ * A trip writes the record below and reboots the MCU.  It writes the record
+ * only, without rebooting, while the regulator is in FAULT (a reboot would
+ * clear the latch), after PD_WD_REBOOT_LIMIT reboots with no contract
+ * between them (no boot loop), or while pd_wd_enable is 0.
+ *
+ * The record lives in the TAMP backup registers (PD_WD_ADDR).  They survive
+ * a system reset and clear at power-on, and need no linker or .ioc change.
+ * ------------------------------------------------------------------------- */
+#define PD_WD_ADDR              (TAMP_BASE + 0x100u)   /* TAMP->BKP0R */
+#define PD_WD_MAGIC             0x44575044u            /* "PDWD" */
+#define PD_WD_EVENTS            16u
+#define PD_WD_HARD_RESET_LIMIT  5u
+#define PD_WD_REBOOT_LIMIT      3u
+
+#define PD_WD_REASON_READY_WITHOUT_CAPS 1u
+#define PD_WD_REASON_HARD_RESETS        2u
+
+/** Watchdog record: 25 of the 32 backup registers, one word per field. */
+typedef struct
+{
+    uint32_t magic;                   /**< PD_WD_MAGIC; 0 after power-on        */
+    uint32_t trips;                   /**< detections since power-on            */
+    uint32_t reboots;                 /**< MCU reboots the watchdog issued      */
+    uint32_t held;                    /**< trips recorded without a reboot      */
+    uint32_t reboot_pending;          /**< 1 from a reboot until the next boot  */
+    uint32_t reboots_since_contract;  /**< against PD_WD_REBOOT_LIMIT           */
+    uint32_t last_reason;             /**< PD_WD_REASON_*                       */
+    uint32_t last_uptime_ms;          /**< HAL tick at the last trip            */
+    uint32_t last_regulator_state;    /**< RegulatorState at the last trip      */
+    uint32_t last_events[PD_WD_EVENTS]; /**< pd_status event codes, oldest first, 0 = none */
+} PdWatchdog;
+
+/** 1: a trip reboots the MCU; 0: record only.  Written over SWD. */
+extern volatile uint32_t pd_wd_enable;
 
 /** Build the PDO tables; call once before the PD stack runs. */
 void pd_policy_init(void);

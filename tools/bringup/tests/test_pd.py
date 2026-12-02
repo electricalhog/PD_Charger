@@ -77,3 +77,26 @@ def test_bad_magic_is_an_error():
 def test_notification_names_parse_from_project_header():
     names = pd._enum(PROJECT / "Middlewares/ST/STM32_USBPD_Library/Core/inc/usbpd_def.h", "USBPD_NOTIFY_")
     assert names[16] == "POWER_EXPLICIT_CONTRACT" and names[30] == "HARDRESET_RX"
+
+
+def test_watchdog_field_order_matches_pd_policy_h():
+    src = (PROJECT / "Core/Inc/pd_policy.h").read_text()
+    body = re.search(r"typedef struct\s*\{((?:(?!typedef struct).)*?)\}\s*PdWatchdog;", src, re.S).group(1)
+    fields = []
+    for name, dim in re.findall(r"uint32_t\s+(\w+)(?:\[(\w+)\])?\s*;", body):
+        fields += [f"{name}{i}" for i in range({"PD_WD_EVENTS": pd.WD_EVENTS}[dim])] if dim else [name]
+    assert fields == pd._WD_FIELDS
+    assert re.search(rf"PD_WD_MAGIC\s+{pd.WD_MAGIC:#010x}u", src)
+
+
+def test_watchdog_decode_and_diagnosis():
+    w = dict.fromkeys(pd._WD_FIELDS, 0)
+    assert pd.decode_watchdog([w[f] for f in pd._WD_FIELDS], True, {}, {}) == {"valid": False}
+    w.update(magic=pd.WD_MAGIC, trips=1, reboots=1, reboots_since_contract=1, last_reason=1,
+             last_uptime_ms=5000, last_regulator_state=1, last_events14=0x104, last_events15=103)
+    d = pd.decode_watchdog([w[f] for f in pd._WD_FIELDS], True, {103: "STATE_SRC_READY"}, {4: "ATTEMC"})
+    assert d["last"]["reason"] == "SRC_READY_WITHOUT_SOURCE_CAPS"
+    assert d["last"]["events"] == ["CAD_ATTEMC", "STATE_SRC_READY"]
+    s = pd.decode(_words(), 0, {}, {})
+    s["watchdog"] = d
+    assert any("watchdog tripped 1x" in x for x in pd.diagnose(s))

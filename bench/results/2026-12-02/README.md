@@ -1,0 +1,54 @@
+# 2026-12-02: PD stack watchdog
+
+Image: `build/EprPps`, ELF sha1 6915d871 (mode 0 default, as 0317ad9a, plus the watchdog).
+
+## What it catches
+
+The PD stack has got stuck three times (2026-11-30 twice, 2026-12-01 once), each time after a Hard Reset. From then on:
+- each attach went `CAD_ATTEMC` -> `POWER_STATE_CHANGE` -> `STATE_SRC_READY` within 3 ms;
+- no `SRCCAP_SENT` and no `SETUP_POWER`;
+- the sink's SinkWaitCap expired and it hard-reset, over and over;
+- only a G474 reset recovered it.
+
+A working source cannot reach Ready without sending Source_Capabilities first.
+
+`pd_wd` (Core/Inc/pd_policy.h, Core/Src/pd_policy.c) runs only inside `pd_status_event()`, on events the stack
+already reports. It uses no timer and no polling, so it costs nothing while the link idles. It trips on:
+- `SRC_READY_WITHOUT_SOURCE_CAPS`: `STATE_SRC_READY` with no `SRCCAP_SENT` since the last stack start, attach or
+  Hard Reset. This is the observed signature.
+- `HARD_RESET_STREAK`: 5 Hard Resets with no explicit contract between them. This is a backstop for other stuck
+  states.
+
+On a trip it records the cause, the uptime, the regulator state and the last 16 events. It then reboots the MCU,
+the same recovery as `bu probe reset`. The record lives in the TAMP backup registers (0x40002500, 25 of 32
+words). They survive the reboot, clear at power-on, and need no linker-script or `.ioc` change, so a CubeMX
+regeneration can't drop the record. (CubeMX rewrites the `.ld` files, so a first version on a `.noinit` linker
+section was dropped.)
+
+It records but does not reset in three cases:
+- the regulator is latched in FAULT, because a reset would clear the fault;
+- after 3 resets with no contract between them, so it can't boot-loop;
+- `pd_wd_enable` is 0 (written over SWD).
+
+`bu pd status` shows the record under `watchdog`, with a diagnosis line. A reboot caused by the watchdog logs
+`WD_REBOOT` as its first event. `stress.py` logs `wd_trips` in every snapshot.
+
+## Bench check
+
+- **No false trips:** no trip:
+  - fixed 9/15/20/5 V;
+  - PPS 7.0/9.38/15.38/9.38/5.0 V;
+  - EPR entry, 28 V, 9 V and exit;
+  - 3 detach/attach cycles.
+- **Injected trip:** with a 9 V contract up, `wd_caps_sent` was cleared over SWD, then 15 V was requested.
+  - The next `STATE_SRC_READY` tripped `SRC_READY_WITHOUT_SOURCE_CAPS`, and the MCU reset.
+  - The record survived the reboot (`reboots` 1), and the first event after boot was `WD_REBOOT`.
+  - The sink re-attached and had its 15 V contract back about 2 s after the request.
+- **Disabled:** with `pd_wd_enable` 0, the same injection counted one `held` trip, the 9 V contract went through,
+  and there was no reset.
+
+Not tested on hardware: the FAULT hold, the streak limit and `HARD_RESET_STREAK`. These are a few lines each and
+take the same `held` path. The real stuck state hasn't come back since, so the watchdog has not yet caught one in
+the wild.
+
+End state: IDLE, no fault, sink Rd off with a 5 V target, `pd_wd_enable` 1.

@@ -22,6 +22,13 @@
 
 volatile PdStatus pd_status;
 
+/* PD stack watchdog (pd_policy.h). */
+volatile uint32_t pd_wd_enable = 1u;
+static volatile PdWatchdog *const pd_wd = (volatile PdWatchdog *)PD_WD_ADDR;
+_Static_assert(sizeof(PdWatchdog) <= 32u * 4u, "PdWatchdog must fit the 32 TAMP backup registers");
+static bool     caps_sent_since_attach;
+static uint32_t hard_resets_since_contract;
+
 static uint32_t spr_pdo[PD_POLICY_MAX_SPR_PDO];
 static uint32_t spr_count;
 static uint32_t epr_pdo[PD_POLICY_MAX_EPR_PDO];
@@ -160,6 +167,21 @@ void pd_policy_init(void)
     pd_status.epr_pdo_count = epr_count;
     for (uint32_t i = 0u; i < spr_count; i++) { pd_status.spr_pdo[i] = spr_pdo[i]; }
     for (uint32_t i = 0u; i < epr_count; i++) { pd_status.epr_pdo[i] = epr_pdo[i]; }
+
+    /* Backup registers: APB clock for access, DBP for writes. */
+    __HAL_RCC_RTCAPB_CLK_ENABLE();
+    HAL_PWR_EnableBkUpAccess();
+    if (pd_wd->magic != PD_WD_MAGIC)   /* power-on: the registers read 0 */
+    {
+        volatile uint32_t *word = (volatile uint32_t *)pd_wd;   /* word access only */
+        for (uint32_t i = 0u; i < sizeof(*pd_wd) / 4u; i++) { word[i] = 0u; }
+        pd_wd->magic = PD_WD_MAGIC;
+    }
+    if (pd_wd->reboot_pending != 0u)
+    {
+        pd_wd->reboot_pending = 0u;
+        pd_status_event(PD_EV_WD_REBOOT);
+    }
 }
 
 void pd_policy_get_spr_pdos(uint8_t *dst, uint32_t *size_bytes, bool pd2_partner)
@@ -295,6 +317,70 @@ uint32_t pd_policy_pps_cl_ma(uint32_t operating_ma)
     return (operating_ma > cl_min) ? operating_ma : cl_min;
 }
 
+static void watchdog_trip(uint32_t reason)
+{
+    uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    pd_wd->trips++;
+    pd_wd->last_reason          = reason;
+    pd_wd->last_uptime_ms       = HAL_GetTick();
+    pd_wd->last_regulator_state = (uint32_t)regulator_get_state();
+    uint32_t n = pd_status.ev_count;
+    for (uint32_t i = 0u; i < PD_WD_EVENTS; i++)
+    {
+        uint32_t age = PD_WD_EVENTS - i;   /* PD_WD_EVENTS = oldest, 1 = newest */
+        pd_wd->last_events[i] = (n >= age) ? pd_status.ev_code[(n - age) % PD_STATUS_EVENTS] : 0u;
+    }
+    if (pd_wd_enable == 0u ||
+        pd_wd->last_regulator_state == (uint32_t)REGULATOR_STATE_FAULT ||
+        pd_wd->reboots_since_contract >= PD_WD_REBOOT_LIMIT)
+    {
+        pd_wd->held++;
+        __set_PRIMASK(primask);
+        return;
+    }
+    pd_wd->reboots++;
+    pd_wd->reboots_since_contract++;
+    pd_wd->reboot_pending = 1u;
+    NVIC_SystemReset();
+}
+
+static void watchdog_on_event(uint32_t code)
+{
+    switch (code)
+    {
+    case USBPD_NOTIFY_USBSTACK_START:
+    case PD_EV_CAD_BASE | USBPD_CAD_EVENT_ATTACHED:
+    case PD_EV_CAD_BASE | USBPD_CAD_EVENT_ATTEMC:
+        caps_sent_since_attach = false;
+        break;
+    case USBPD_NOTIFY_HARDRESET_RX:
+    case USBPD_NOTIFY_HARDRESET_TX:
+        caps_sent_since_attach = false;
+        if (++hard_resets_since_contract >= PD_WD_HARD_RESET_LIMIT)
+        {
+            hard_resets_since_contract = 0u;
+            watchdog_trip(PD_WD_REASON_HARD_RESETS);
+        }
+        break;
+    case USBPD_NOTIFY_SRCCAP_SENT:
+        caps_sent_since_attach = true;
+        break;
+    case USBPD_NOTIFY_POWER_EXPLICIT_CONTRACT:
+        hard_resets_since_contract = 0u;
+        pd_wd->reboots_since_contract = 0u;
+        break;
+    case USBPD_NOTIFY_STATE_SRC_READY:
+        if (!caps_sent_since_attach)
+        {
+            watchdog_trip(PD_WD_REASON_READY_WITHOUT_CAPS);
+        }
+        break;
+    default:
+        break;
+    }
+}
+
 void pd_status_event(uint32_t code)
 {
     uint32_t primask = __get_PRIMASK();
@@ -302,15 +388,15 @@ void pd_status_event(uint32_t code)
     /* A repeat of the newest entry is not stored: IsPowerReady polls every
      * 2 ms while VBUS decays, and 19 of them pushed the event that started
      * an EPR 28 V hard reset out of the ring (2026-11-03). */
-    if (pd_status.ev_count != 0u &&
-        pd_status.ev_code[(pd_status.ev_count - 1u) % PD_STATUS_EVENTS] == code)
+    if (pd_status.ev_count == 0u ||
+        pd_status.ev_code[(pd_status.ev_count - 1u) % PD_STATUS_EVENTS] != code)
     {
-        __set_PRIMASK(primask);
-        return;
+        uint32_t slot = pd_status.ev_count % PD_STATUS_EVENTS;
+        pd_status.ev_tick[slot] = HAL_GetTick();
+        pd_status.ev_code[slot] = code;
+        pd_status.ev_count++;
     }
-    uint32_t slot = pd_status.ev_count % PD_STATUS_EVENTS;
-    pd_status.ev_tick[slot] = HAL_GetTick();
-    pd_status.ev_code[slot] = code;
-    pd_status.ev_count++;
     __set_PRIMASK(primask);
+    /* After the store, so a trip's snapshot ends with this event. */
+    watchdog_on_event(code);
 }
