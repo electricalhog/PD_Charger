@@ -1,0 +1,37 @@
+{
+ "ok": true,
+ "port": "/dev/ttyACM0",
+ "command": "req 28000",
+ "reply": [
+  {
+   "kind": "OK"
+  }
+ ],
+ "events": [
+  {
+   "kind": "EVT",
+   "pos": 8,
+   "mv": 28000,
+   "ma": 1000,
+   "epr_request": 1,
+   "pps": 0,
+   "event": "request"
+  },
+  {
+   "kind": "EVT",
+   "event": "warn",
+   "text": "vbus over the shield divider's 19.8 V range (PA0 at VDDA)"
+  },
+  {
+   "kind": "EVT",
+   "pos": 8,
+   "mv": 28000,
+   "ma": 1000,
+   "epr_mode": 1,
+   "pps": 0,
+   "event": "contract"
+  }
+ ],
+ "seconds": 0.2,
+ "matched": true
+}
