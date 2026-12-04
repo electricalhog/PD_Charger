@@ -384,6 +384,13 @@ extern volatile float    regulator_pcmc_de_floor_ma;      /* mode 3: the command
 extern volatile uint8_t  regulator_pcmc_de_dcm;           /* mode 3: Q2 ended before the period (DCM) */
 extern volatile uint16_t regulator_pcmc_de_q2_off_ns;     /* mode 3: Q2's predicted-zero turn-off; 0 = none */
 extern volatile uint32_t regulator_pcmc_de_floor_exits;   /* mode 3: exits from the floor */
+extern volatile uint8_t  regulator_pcmc_de_tail_enable;   /* mode 3: Q4's refresh in the DCM tail when it fits */
+extern volatile uint16_t regulator_pcmc_de_holdoff_ns;    /* mode 3: IL_MON's hold-off after an SW2 step */
+extern volatile uint16_t regulator_pcmc_de_tail_ns;       /* mode 3: the refresh's start; 0 = period start */
+extern volatile uint8_t  regulator_pcmc_de_skip_enable;   /* mode 3: skip on the floor instead of exiting */
+extern volatile uint16_t regulator_pcmc_de_skip_mv;       /* mode 3: skip over v_cmd + this */
+extern volatile uint8_t  regulator_pcmc_de_skip_active;   /* mode 3: pulses held off this PID cycle */
+extern volatile uint32_t regulator_pcmc_de_skip_cycles;   /* mode 3: PID cycles skipped */
 extern volatile uint16_t regulator_pcmc_ccm_slope_pm;   /* slope compensation floor, permille of m2 */
 extern volatile uint8_t  regulator_pcmc_ccm_ramp_track;  /* ramp aligned to the tracked on-time (1) or T V_out/V_in */
 extern volatile float    regulator_pcmc_loop_fc_hz;     /* voltage-loop crossover in PCMC_CCM_ONLY */

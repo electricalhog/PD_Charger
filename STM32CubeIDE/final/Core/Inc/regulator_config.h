@@ -429,20 +429,23 @@ _Static_assert(HRTIM_PERIOD_COUNTS >= 5440u && HRTIM_PERIOD_COUNTS <= 54400u,
  * PCMC_CCM_DE — regulator_pcmc_ccm 3: peak current mode across DCM and CCM in
  * buck (bench 2026-11-30: DCM's on-time is blind to IL_MON because SW2, the
  * AD8410A's common mode, steps at Q1's turn-on).  Mode 2's CCM legs, so Q3 is
- * held on and SW2 sits at V_out except for Q4's refresh every N periods, plus:
+ * held on and SW2 sits at V_out except for Q4's refresh every N periods (in
+ * the DCM tail when it fits, PCMC_DE_HOLDOFF_NS below), plus:
  * - Q2 emulates a diode: off at SR_END_FRACTION_PCT of the predicted discharge
  *   (i_thr L / V_out) less SR_END_MARGIN_NS; past the period's end the CCM edges
  *   stand.  In a DCM period Q2's period-start refresh is BOOTSTRAP_REFRESH_NS,
  *   as in the duty law's DCM.
  * - A peak floor: COMP1's threshold at least (V_in - V_out) / L x
  *   regulator_pcmc_de_min_on_ns (IL_MON overshoots under ~0.5 us, 2026-11-22).
- * - Below the load the floor carries at the full rate (I_fl), the duty law's DCM
- *   (with its pulse skipping) runs: in when the measured current
- *   (regulator_ccm_i_avg_ma) reaches regulator_pcmc_de_enter_pct of I_fl (and
- *   mode 2's switch conditions), out when it falls under
- *   regulator_pcmc_de_exit_pct of I_fl after
- *   CCM_MIN_DWELL, or once the command has sat on the floor
- *   PCMC_DE_FLOOR_EXIT_CYCLES, or at once on the floor over the band.
+ * - In when the measured current (regulator_ccm_i_avg_ma) reaches
+ *   regulator_pcmc_de_enter_pct of the floor's full-rate load I_fl (and mode 2's
+ *   switch conditions); the duty law's DCM runs before that.
+ * - Below I_fl, with regulator_pcmc_de_skip_enable (PCMC_DE_SKIP_MV below), mode 3
+ *   stays and skips pulses on the floor.  Without it the duty law's DCM (with its
+ *   pulse skipping) takes over: out when the current falls under
+ *   regulator_pcmc_de_exit_pct of I_fl after CCM_MIN_DWELL, or once the command
+ *   has sat on the floor PCMC_DE_FLOOR_EXIT_CYCLES, or at once on the floor over
+ *   the band.
  */
 #define PCMC_CCM_DE 3u
 #ifndef PCMC_DE_MIN_ON_NS
@@ -455,6 +458,25 @@ _Static_assert(HRTIM_PERIOD_COUNTS >= 5440u && HRTIM_PERIOD_COUNTS <= 54400u,
 #define PCMC_DE_EXIT_PCT 110u
 #endif
 #define PCMC_DE_FLOOR_EXIT_CYCLES 20u
+/** Mode 3, Q4's refresh in the DCM tail (regulator_pcmc_de_tail_enable): the
+ *  AD8410A holds IL_MON ~1-1.7 us after an SW2 step (bench 2026-11-22), so
+ *  the refresh ends PCMC_DE_HOLDOFF_NS before the next Q1 turn-on and starts
+ *  PCMC_DE_TAIL_GUARD_NS after L1's current is back at 0; it moves there with
+ *  PCMC_DE_TAIL_HYST_NS of room.  At 200 kHz it fits on the floor at 5 V and
+ *  up to ~1 us on-time at 9 V; at 400 kHz never. */
+#ifndef PCMC_DE_TAIL_ENABLE_DEFAULT
+#define PCMC_DE_TAIL_ENABLE_DEFAULT 1u
+#endif
+#define PCMC_DE_HOLDOFF_NS     1700u
+#define PCMC_DE_TAIL_GUARD_NS   150u
+#define PCMC_DE_TAIL_HYST_NS    100u
+/** Mode 3 under the floor (regulator_pcmc_de_skip_enable): pulse skipping at
+ *  the PID rate instead of the LIGHT_LOAD exit to the duty law.  Skip over
+ *  v_cmd + PCMC_DE_SKIP_MV, resume under a third of it. */
+#ifndef PCMC_DE_SKIP_ENABLE_DEFAULT
+#define PCMC_DE_SKIP_ENABLE_DEFAULT 1u
+#endif
+#define PCMC_DE_SKIP_MV 60u
 /** PCMC_CCM_LEB_MAX_NS — up to this tracked on-time, EEV4 keeps Q1's leading-edge
  *  blanking (TA CMP1) instead of the refresh-pulse mask (TB CMP1).  Bench test value. */
 #define PCMC_CCM_LEB_MAX_NS 0u

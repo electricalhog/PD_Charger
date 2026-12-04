@@ -346,6 +346,16 @@ uint32_t pcmc_ccm_track(uint32_t track_ticks, uint32_t meas_ticks);
  *  comparator's pulse to settle away from the track. */
 uint32_t pcmc_ccm_backstop(uint32_t track_ticks, uint32_t margin_ticks);
 
+/** Mode 3 in DCM: where Q4's refresh goes in the last period of Timer B, so IL_MON's hold-off after its SW2 steps
+ *  is over before the next pulse and every pulse ends on COMP1 (no blind refresh period).  The refresh is Q3 off at
+ *  start - dt, Q4 on from start to start + refresh_ns, Q3 on at start + refresh_ns + dt.  It must begin after L1's
+ *  current is back at 0 (zero_ns, plus guard_ns) and end holdoff_ns before the next Q1 turn-on (period_ns +
+ *  q1_on_ns); it sits in the middle of that window.  Moving there needs hyst_ns of room, staying (was_tail) any.
+ *  Returns the start in ns after the period start, or 0: no room, the refresh stays at the period start. */
+uint32_t pcmc_de_tail_refresh_ns(uint32_t period_ns, uint32_t q1_on_ns, uint32_t zero_ns, uint32_t refresh_ns,
+                                 uint32_t dt_ns, uint32_t holdoff_ns, uint32_t guard_ns, uint32_t hyst_ns,
+                                 bool was_tail);
+
 #ifdef __cplusplus
 }
 #endif

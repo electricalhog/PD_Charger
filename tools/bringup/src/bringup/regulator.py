@@ -228,7 +228,13 @@ _CONTROL = {"regulator_mode": "mode", "target_voltage_mv": "target_mv", "regulat
             # Starts refused with V_in below VIN_START_MIN_MV (2026-11-09)
             "regulator_start_low_vin_count": "start_low_vin_count",
             "regulator_start_low_vin_mv": "start_low_vin_mv",
-            "regulator_start_tim_fail_count": "start_tim_fail_count"}
+            "regulator_start_tim_fail_count": "start_tim_fail_count",
+            # Peak current mode (0 off, 3 = across DCM and CCM) and mode 3's DCM telemetry (2026-12-03):
+            # the refresh's start in the period (0 = at the period start), skipping this cycle, cycles skipped
+            "regulator_pcmc_ccm": "pcmc_mode", "regulator_pcmc_de_dcm": "pcmc_de_dcm",
+            "regulator_pcmc_de_ifl_ma": "pcmc_de_ifl_ma", "regulator_pcmc_de_floor_exits": "pcmc_de_floor_exits",
+            "regulator_pcmc_de_tail_ns": "pcmc_de_tail_ns", "regulator_pcmc_de_skip_active": "pcmc_de_skip_active",
+            "regulator_pcmc_de_skip_cycles": "pcmc_de_skip_cycles"}
 # Signed 32-bit telemetry: filtered currents and powers (POWER_FILTER_SHIFT).
 _CONTROL_I = {"regulator_i_out_filt_ma": "i_out_filt_ma", "regulator_i_in_filt_ma": "i_in_filt_ma",
               "regulator_p_in_mw": "p_in_mw", "regulator_p_out_mw": "p_out_mw", "regulator_il_avg_ma": "il_avg_ma",

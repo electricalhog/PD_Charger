@@ -507,3 +507,21 @@ uint32_t pcmc_ccm_backstop(uint32_t track_ticks, uint32_t margin_ticks)
     const uint32_t m = track_ticks / 8u;
     return track_ticks + ((m > margin_ticks) ? m : margin_ticks);
 }
+
+uint32_t pcmc_de_tail_refresh_ns(uint32_t period_ns, uint32_t q1_on_ns, uint32_t zero_ns, uint32_t refresh_ns,
+                                 uint32_t dt_ns, uint32_t holdoff_ns, uint32_t guard_ns, uint32_t hyst_ns,
+                                 bool was_tail)
+{
+    const uint32_t earliest = zero_ns + guard_ns + dt_ns;                 /* Q3 off after the current is 0 */
+    const uint32_t tail_end = refresh_ns + dt_ns + holdoff_ns;            /* start -> next Q1 turn-on, least */
+    if (period_ns + q1_on_ns < tail_end) { return 0u; }
+    uint32_t latest = period_ns + q1_on_ns - tail_end;
+    if (latest + refresh_ns + dt_ns > period_ns)                          /* inside Timer B's last period */
+    {
+        if (period_ns < refresh_ns + dt_ns) { return 0u; }
+        latest = period_ns - refresh_ns - dt_ns;
+    }
+    const uint32_t room = was_tail ? 0u : hyst_ns;
+    if (latest < earliest + room) { return 0u; }
+    return earliest + (latest - earliest) / 2u;
+}

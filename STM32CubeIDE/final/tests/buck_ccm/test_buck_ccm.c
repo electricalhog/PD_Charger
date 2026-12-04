@@ -1952,6 +1952,32 @@ static void test_pcmc_ccm(void)
     CHECK(pcmc_ccm_backstop(2000u, 816u) == 2816u, "short pulse: the margin");
 }
 
+/* Mode 3's refresh in the DCM tail (pcmc_de_tail_refresh_ns): 200 kHz, Q1 on at 360 ns, 300 ns refresh, 20 ns
+ * dead time, 1.7 us hold-off, 150 ns guard, 100 ns to move there. */
+static void test_pcmc_de_tail(void)
+{
+    /* 5 V on the 0.5 us floor: Q1 off at 860 ns, L1 at 0 by 2830 ns; window [3000, 3340], the middle */
+    CHECK(pcmc_de_tail_refresh_ns(5000u, 360u, 2830u, 300u, 20u, 1700u, 150u, 100u, false) == 3170u, "5 V floor (%u)",
+          (unsigned)pcmc_de_tail_refresh_ns(5000u, 360u, 2830u, 300u, 20u, 1700u, 150u, 100u, false));
+    /* the refresh ends a hold-off before the next pulse and starts after the guard */
+    {
+        const uint32_t s = pcmc_de_tail_refresh_ns(5000u, 360u, 2000u, 300u, 20u, 1700u, 150u, 100u, false);
+        CHECK(s >= 2000u + 150u + 20u && s + 300u + 20u + 1700u <= 5000u + 360u, "window kept (%u)", (unsigned)s);
+    }
+    CHECK(pcmc_de_tail_refresh_ns(5000u, 360u, 3200u, 300u, 20u, 1700u, 150u, 100u, true) == 0u, "no room: 0");
+    /* hysteresis: 70 ns of room moves nothing, but keeps a tail refresh there */
+    CHECK(pcmc_de_tail_refresh_ns(5000u, 360u, 3100u, 300u, 20u, 1700u, 150u, 100u, false) == 0u, "under hyst: stays");
+    CHECK(pcmc_de_tail_refresh_ns(5000u, 360u, 3100u, 300u, 20u, 1700u, 150u, 100u, true) == 3305u, "under hyst: kept");
+    /* 400 kHz: never room for the hold-off after a pulse */
+    CHECK(pcmc_de_tail_refresh_ns(2500u, 360u, 860u, 300u, 20u, 1700u, 150u, 100u, true) == 0u, "400 kHz: 0");
+    CHECK(pcmc_de_tail_refresh_ns(1500u, 360u, 400u, 300u, 20u, 1700u, 150u, 0u, true) == 0u, "period under the tail");
+    /* a short hold-off would put the end past the period: capped inside it */
+    {
+        const uint32_t s = pcmc_de_tail_refresh_ns(5000u, 360u, 1000u, 300u, 20u, 0u, 150u, 0u, false);
+        CHECK(s + 300u + 20u <= 5000u && s >= 1170u, "capped inside the period (%u)", (unsigned)s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     (void)argc; (void)argv;
@@ -1979,6 +2005,7 @@ int main(int argc, char **argv)
     test_entry();
     test_handover();
     test_exit_seed();
+    test_pcmc_de_tail();
     test_boost();
     test_band();
     test_floor();

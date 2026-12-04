@@ -421,6 +421,23 @@ volatile uint16_t    regulator_pcmc_de_q2_off_ns  = 0u;
 volatile uint32_t    regulator_pcmc_de_floor_exits = 0u;
 static uint16_t      pcmc_de_floor_cycles = 0u;
 static uint32_t      pcmc_de_dcm_ton_ns   = 0u;   /* the duty law's last DCM on-time (mode 3's tracker seed) */
+/* Mode 3, Q4's refresh in the DCM tail (pcmc_de_tail_refresh_ns): 1 = after L1's
+ * current is back at 0 and IL_MON's hold-off before the next pulse, whenever
+ * that fits; 0 = at the period start (that period's pulse blind, on the
+ * tracked on-time).  Telemetry: the refresh's start in the period, 0 = at
+ * the period start. */
+volatile uint8_t     regulator_pcmc_de_tail_enable = PCMC_DE_TAIL_ENABLE_DEFAULT;
+volatile uint16_t    regulator_pcmc_de_holdoff_ns  = PCMC_DE_HOLDOFF_NS;
+volatile uint16_t    regulator_pcmc_de_tail_ns     = 0u;
+/* Mode 3 under the floor's load I_fl: 1 = the pulses stop for whole PID
+ * cycles while V_out is over v_cmd + regulator_pcmc_de_skip_mv (until it is
+ * back under a third of that), and mode 3 stays (no LIGHT_LOAD exit to the
+ * duty law); 0 = the LIGHT_LOAD exits.  Telemetry: skipping this cycle, and
+ * PID cycles skipped. */
+volatile uint8_t     regulator_pcmc_de_skip_enable = PCMC_DE_SKIP_ENABLE_DEFAULT;
+volatile uint16_t    regulator_pcmc_de_skip_mv     = PCMC_DE_SKIP_MV;
+volatile uint8_t     regulator_pcmc_de_skip_active = 0u;
+volatile uint32_t    regulator_pcmc_de_skip_cycles = 0u;
 /* Mode 3's entry seed, command / measured current per 1 V of V_out (settled
  * mode 3 learns it).  COMP1 trips 0.1-0.35 A over the threshold, more at high
  * V_out, so the command settles under the measured current: 0.95 at 9 V, 0.80
@@ -1100,9 +1117,12 @@ static bool hrtim_release_one_period(void)
  * The CMP2 backstop is it plus max(margin, 1/8) (pcmc_ccm_backstop); Q2
  * turns on a dead time after the backstop as in the duty law, so Q1 and Q2
  * never overlap whichever event ends Q1.  The command sets the sawtooth.
+ * Mode 3 in DCM moves the refresh to the tail where it fits, and `skip`
+ * (mode 3 on its floor over the band) holds Q1 and Q2's window off.
  */
+static bool pcmc_de_skip_last = false;   /* mode 3 skipped last cycle: its captures are not pulses */
 static void pcmc_ccm_step(const BuckCcmTimingCfg *cfg, float i_cmd_ma, uint32_t v_in_mv, uint32_t v_out_mv,
-                          PcmcCcmCmd *cmd)
+                          bool skip, PcmcCcmCmd *cmd)
 {
     HRTIM_Timerx_TypeDef *ta = &HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A];
     HRTIM_Timerx_TypeDef *tb = &HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_B];
@@ -1119,7 +1139,7 @@ static void pcmc_ccm_step(const BuckCcmTimingCfg *cfg, float i_cmd_ma, uint32_t 
         pcmc_ccm_a4_ticks    = buck_ccm_ticks(cfg->pulse_start_ns);
         pcmc_ccm_bs_ticks    = pcmc_ccm_a4_ticks + ccm_state.t_on_ticks;
     }
-    else
+    else if (!pcmc_de_skip_last)
     {
         /* the ring's newer slot first (CNDTR: transfers left before the DMA wraps to slot 0) */
         const uint32_t newest = (3u - (PCMC_CPT_DMA_CH->CNDTR & 3u)) % 2u;
@@ -1151,8 +1171,8 @@ static void pcmc_ccm_step(const BuckCcmTimingCfg *cfg, float i_cmd_ma, uint32_t 
     const uint32_t ton_ns = (pcmc_ccm_track_ticks * 1000u) / BUCK_CCM_TICKS_PER_US;
     /* COMP1 masked through the refresh pulse; up to regulator_pcmc_ccm_leb_max_ns of tracked on-time, Q1's
      * leading-edge blanking instead (TA CMP1, every period: the refresh pulse is then over before IL_MON's
-     * hold releases) */
-    timer_a_eev4_filter((ton_ns <= regulator_pcmc_ccm_leb_max_ns) ? EEV4_FLTR_TA_CMP1 : EEV4_FLTR_TB_CMP1);
+     * hold releases).  Written at the end: a tail refresh (mode 3) changes it. */
+    uint32_t eev4_filter = (ton_ns <= regulator_pcmc_ccm_leb_max_ns) ? EEV4_FLTR_TA_CMP1 : EEV4_FLTR_TB_CMP1;
     pcmc_ccm_a4_ticks = t.a_cmp4;
     pcmc_ccm_bs_ticks = t.a_cmp2;
     ccm_state.t_on_ticks = pcmc_ccm_track_ticks;   /* an exit's handover starts from it */
@@ -1224,6 +1244,58 @@ static void pcmc_ccm_step(const BuckCcmTimingCfg *cfg, float i_cmd_ma, uint32_t 
             }
         }
     }
+    /* Mode 3 in DCM: Q4's refresh in the tail of Timer B's last period (pcmc_de_tail_refresh_ns), after L1's
+     * current is back at 0 and IL_MON's hold-off before the next pulse, so no pulse is blind: COMP1 ends both
+     * periods' pulses behind Q1's own blanking, and Timer B CMP1 turns Q4 on instead of ending Q1.  The
+     * discharge is from m1 x the tracked on-time, which carries COMP1's overshoot over i_thr (0.1-0.35 A). */
+    uint32_t tail_ns = 0u;
+    if (de && regulator_pcmc_de_dcm && regulator_pcmc_de_tail_enable)
+    {
+        const float m1_a_ns = (v_in_mv > v_out_mv) ? (float)(v_in_mv - v_out_mv) * 1e-3f / (float)INDUCTOR_VALUE_NH
+                                                   : 0.0f;
+        float i_pk_a = m1_a_ns * (float)ton_ns;
+        if (i_pk_a < cmd->i_thr_a) { i_pk_a = cmd->i_thr_a; }
+        const uint32_t q1_on_ns = (t.a_cmp4 * 1000u) / BUCK_CCM_TICKS_PER_US;
+        const uint32_t zero_ns  = q1_on_ns + ton_ns +
+                                  (uint32_t)(i_pk_a * (float)INDUCTOR_VALUE_NH / ((float)v_out_mv * 1e-3f));
+        tail_ns = pcmc_de_tail_refresh_ns(cfg->period_ns, q1_on_ns, zero_ns, cfg->refresh_ns, cfg->dt_ns,
+                                          regulator_pcmc_de_holdoff_ns, PCMC_DE_TAIL_GUARD_NS, PCMC_DE_TAIL_HYST_NS,
+                                          regulator_pcmc_de_tail_ns != 0u);
+        if (tail_ns != 0u)
+        {
+            const uint32_t base   = t.b_per - sw_period_ticks;                        /* Timer B's last period */
+            const uint32_t q3_off = buck_ccm_ticks(tail_ns - cfg->dt_ns);
+            const uint32_t q3_on  = buck_ccm_ticks(tail_ns + cfg->refresh_ns + cfg->dt_ns);
+            tb->CMP2xR = base + q3_off;
+            tb->CMP1xR = base + buck_ccm_ticks(tail_ns);
+            tb->CMP3xR = base + buck_ccm_ticks(tail_ns + cfg->refresh_ns);
+            tb->CMP4xR = base + q3_on;
+            tb->SETx2R = HRTIM_SET2R_CMP1;
+            ta->RSTx1R = HRTIM_OUTPUTRESET_EEV_4 | HRTIM_RST1R_CMP2;
+            eev4_filter = EEV4_FLTR_TA_CMP1;
+            /* The ADC scan clear of the refresh in every period: after the discharge's ring, or after the
+             * refresh (the CCM placement centred it in Q2's interval, where the refresh now is). */
+            HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_C].CMP4xR =
+                adc_sync_place(sw_period_ticks, buck_ccm_ticks(zero_ns + ADC_SYNC_RING_NS), q3_off, q3_on,
+                               sw_period_ticks);
+        }
+    }
+    regulator_pcmc_de_tail_ns = (uint16_t)tail_ns;
+    timer_a_eev4_filter(eev4_filter);
+    /* Mode 3 skipping (DCM only): no Q1 pulse and no Q2 window, which with Q3 on would drive L1 negative; Q2's
+     * period-start refresh stays for Q1's bootstrap, Q4's for Q3's. */
+    skip = skip && de && regulator_pcmc_de_dcm;
+    if (skip)
+    {
+        HRTIM_Timerx_TypeDef *tc = &HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_C];
+        ta->CMP4xR = HRTIM_CMP_PARKED;
+        ta->CMP1xR = HRTIM_CMP_PARKED;
+        tc->CMP2xR = HRTIM_CMP_PARKED;
+        tc->CMP3xR = HRTIM_CMP_PARKED;
+        regulator_pcmc_de_skip_cycles++;
+    }
+    regulator_pcmc_de_skip_active = skip ? 1u : 0u;
+    pcmc_de_skip_last = skip;
     regulator_on_time_ns       = (uint16_t)ton_ns;
     regulator_pcmc_ccm_ton_ns  = (uint16_t)ton_ns;
     regulator_pcmc_ccm_ithr_ma = cmd->i_thr_a * 1e3f;
@@ -3142,9 +3214,10 @@ void regulator_pid_tim7_isr(void)
         else if (v_in_mv > ccm_vin0_mv + CCM_VIN_RISE_MV)  { why = REGULATOR_CCM_EXIT_VIN_RISE; }
         else if ((!pcmc_only || pcmc_switch_first) && ccm_over_count >= CCM_OVER_BAND_CYCLES)
                                                            { why = REGULATOR_CCM_EXIT_OVER_BAND; }
-        /* Mode 3 on its floor: over the band at once (the floor cannot come
-         * down), or after PCMC_DE_FLOOR_EXIT_CYCLES (the load is under I_fl). */
-        else if (pcmc_de && pcmc_de_floor_cycles > 0u &&
+        /* Mode 3 on its floor, not skipping: over the band at once (the floor
+         * cannot come down), or after PCMC_DE_FLOOR_EXIT_CYCLES (the load is
+         * under I_fl).  Skipping, it stays (step 5's skip). */
+        else if (pcmc_de && !regulator_pcmc_de_skip_enable && pcmc_de_floor_cycles > 0u &&
                  (ccm_over_count > 0u || pcmc_de_floor_cycles >= PCMC_DE_FLOOR_EXIT_CYCLES))
         {
             why = (ccm_over_count > 0u) ? REGULATOR_CCM_EXIT_OVER_BAND : REGULATOR_CCM_EXIT_LIGHT_LOAD;
@@ -3154,7 +3227,8 @@ void regulator_pid_tim7_isr(void)
         else if ((!pcmc_only || pcmc_switch_first) &&
                  regulator_ccm_enable != CCM_ENABLE_FORCED && ccm_dwell >= CCM_MIN_DWELL &&
                  ((ccm_bb_fallback && (float)regulator_ccm_i_avg_ma < (float)CCM_BOOST_EXIT_MA) ||
-                  (pcmc_de && (float)regulator_ccm_i_avg_ma * 100.0f < (float)regulator_pcmc_de_exit_pct * pcmc_de_ifl) ||
+                  (pcmc_de && !regulator_pcmc_de_skip_enable &&
+                   (float)regulator_ccm_i_avg_ma * 100.0f < (float)regulator_pcmc_de_exit_pct * pcmc_de_ifl) ||
                   (!ccm_bb_fallback && !pcmc_de &&
                    (float)regulator_ccm_i_avg_ma * 100.0f < (float)CCM_EXIT_PCT * i_max_ma)))
         {
@@ -3302,6 +3376,13 @@ void regulator_pid_tim7_isr(void)
                               regulator_ccm_kind == CCM_KIND_BUCK && ccm_blind_left == 0u &&
                               ccm_cfg.refresh_interval_ns >= 2u * ccm_cfg.period_ns;
     float i_cmd_ma;
+    bool pcmc_de_skip = false;   /* mode 3 skips this cycle's pulses (step 6c) */
+    if (!pcmc_ccm_run)
+    {
+        regulator_pcmc_de_skip_active = 0u;
+        regulator_pcmc_de_tail_ns     = 0u;
+        pcmc_de_skip_last             = false;
+    }
     if (regulator_ccm_active && !pcmc_ccm_run)
     {
         i_cmd_ma = (float)i_lim_meas_ma;   /* telemetry: the DCM loop is held */
@@ -3333,6 +3414,15 @@ void regulator_pid_tim7_isr(void)
         pid_config.output_max = out_max;
         i_cmd_ma = pid_update(&pid_state, &pid_config, v_cmd_mv, (float)v_out_mv);
         ilim_state.clamp = (i_cmd_ma >= out_max) ? 1 : ((i_cmd_ma <= out_min) ? -1 : 0);
+        /* Mode 3 on its floor (the load under I_fl): skip this cycle's pulses while V_out is over
+         * v_cmd + regulator_pcmc_de_skip_mv, until it is back under a third of that.  Under v_cmd the PI
+         * comes off the floor and the pulses run again whatever V_out was. */
+        if (pcmc_ccm_run && pcmc_de && regulator_pcmc_de_skip_enable && ilim_state.clamp < 0)
+        {
+            const uint32_t band_mv = regulator_pcmc_de_skip_active ? regulator_pcmc_de_skip_mv / 3u
+                                                                   : regulator_pcmc_de_skip_mv;
+            pcmc_de_skip = (float)v_out_mv > v_cmd_mv + (float)band_mv;
+        }
         /* Mode 3 settled (past CCM_MIN_DWELL, off the clamps, V_out on its
          * setpoint, over 2 I_fl): learn command / measured for the seed. */
         if (pcmc_ccm_run && pcmc_de && pcmc_ccm_was && ccm_dwell >= CCM_MIN_DWELL && ilim_state.clamp == 0 &&
@@ -3495,7 +3585,7 @@ void regulator_pid_tim7_isr(void)
         {
             if (pcmc_ccm_run)
             {
-                pcmc_ccm_step(&ccm_cfg, i_cmd_ma, v_in_mv, v_out_mv, &pcmc_cmd);
+                pcmc_ccm_step(&ccm_cfg, i_cmd_ma, v_in_mv, v_out_mv, pcmc_de_skip, &pcmc_cmd);
             }
             else
             {
