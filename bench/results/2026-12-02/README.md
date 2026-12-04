@@ -77,3 +77,15 @@ Image f9a2d34c (same code; the link order changed, text +4 bytes):
 - the hook calls and the tracer priority define were checked in the ELF and the compile commands.
 
 CubeMX is not installed on the Pi, so the dry run has to be repeated where it is.
+
+### Regeneration check on framework16 (over the tailnet, 14d1290 with Utilities/TRACER_EMB exempt)
+
+- **Dry run** (CubeMX 21.6 s; it needs an X display, so it used the desktop session's Xwayland `:0`):
+  - `ok: true`, `user_code_lost` empty;
+  - `exempt_diffs`: only the exempt paths (23 files);
+  - `generated_diffs`: only the order of `ADC1.IPParameters` in `final.ioc` (`CommonPathInternal` moved to
+    the end), now adopted in the .ioc.
+- **Apply** in a throwaway git worktree:
+  - `stm32g4xx_it.c` and `cmake/stm32cubemx/CMakeLists.txt` changed in line endings and whitespace only;
+  - EprPps and Debug built with 0 errors;
+  - the EprPps flash image is byte-identical to the un-regenerated tree built at the same path.
