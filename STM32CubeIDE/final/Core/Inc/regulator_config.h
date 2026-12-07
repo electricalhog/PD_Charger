@@ -473,6 +473,16 @@ _Static_assert(HRTIM_PERIOD_COUNTS >= 5440u && HRTIM_PERIOD_COUNTS <= 54400u,
 /** Mode 3 under the floor (regulator_pcmc_de_skip_enable): pulse skipping at
  *  the PID rate instead of the LIGHT_LOAD exit to the duty law.  Skip over
  *  v_cmd + PCMC_DE_SKIP_MV, resume under a third of it. */
+/** PCMC_DE_OV_SKIP_ENABLE_DEFAULT — mode 3 skips its DCM pulses while V_out is over v_cmd + the skip band
+ *  (regulator_pcmc_de_ov_skip_enable), whatever the command; 2026-12-07 load-drop SW_OVP. */
+#ifndef PCMC_DE_OV_SKIP_ENABLE_DEFAULT
+#define PCMC_DE_OV_SKIP_ENABLE_DEFAULT 1u
+#endif
+/** PCMC_DE_OV_SKIP_PERMILLE / _MIN_MV — that skip's band over v_cmd (regulator_pcmc_de_ov_skip_permille): per mille
+ *  of the setpoint, at least the minimum.  Under OVP_RELATIVE_PCT; over mode 3's steady excursions (+218 mV at 21 V). */
+#define PCMC_DE_OV_SKIP_PERMILLE 40u
+#define PCMC_DE_OV_SKIP_MIN_MV   400u
+
 #ifndef PCMC_DE_SKIP_ENABLE_DEFAULT
 #define PCMC_DE_SKIP_ENABLE_DEFAULT 1u
 #endif

@@ -452,6 +452,16 @@ volatile uint8_t     regulator_pcmc_de_skip_enable = PCMC_DE_SKIP_ENABLE_DEFAULT
 volatile uint16_t    regulator_pcmc_de_skip_mv     = PCMC_DE_SKIP_MV;
 volatile uint8_t     regulator_pcmc_de_skip_active = 0u;
 volatile uint32_t    regulator_pcmc_de_skip_cycles = 0u;
+/* Mode 3 over-voltage skip: 1 = the pulses also stop for whole PID cycles while V_out is over v_cmd + the
+ * skip band (skip_above_mv, mode 0's watchdog band), whatever the command, until it is back under half the
+ * band.  Mode 0's ADC watchdog skip is off in mode 3 (regulator_ccm_active), so without it a load drop
+ * leaves only the PI: bench 2026-12-07, output switch opened at 12 V, the command fell 15 % in 1.3 ms and
+ * V_out reached SW_OVP. */
+volatile uint8_t     regulator_pcmc_de_ov_skip_enable = PCMC_DE_OV_SKIP_ENABLE_DEFAULT;
+/* Mode 3: 1 = the backstop is at least the 1/4 tracker's (peak_mode_de_cycle), 0 = the last capture's alone. */
+volatile uint8_t     regulator_pcmc_de_bs_track = 0u;   /* 1: no measured effect on the dips (2026-12-07) */
+volatile uint16_t    regulator_pcmc_de_ov_skip_permille = PCMC_DE_OV_SKIP_PERMILLE;
+volatile uint32_t    regulator_pcmc_de_ov_skip_cycles = 0u;
 /* Mode 3's entry seed, command / measured current per 1 V of V_out (settled
  * mode 3 learns it).  COMP1 trips 0.1-0.35 A over the threshold, more at high
  * V_out, so the command settles under the measured current: 0.95 at 9 V, 0.80
@@ -1329,7 +1339,19 @@ static void peak_mode_de_cycle(const BuckCcmTimingCfg *cfg, float i_cmd_ma, uint
      * Q2's window on or off, the blanking choice, the discharge reaching the tail refresh; or V_in / V_out
      * moved (PCMC_DE_V_DB_MV), or PCMC_DE_REFRESH_CYCLES went by. */
     PcmcDeEdges e;
-    pcmc_de_edges(&pcmc_de_ecfg, pcmc_de_meas.ton, pcmc_de_meas.open, pcmc_de_cap, v_in_mv, v_out_mv,
+    /* The backstop from the larger of the last capture and the 1/4 tracker (as extra opening): one early COMP1
+     * trip otherwise set the next backstop from that pulse alone, the following PID cycles' pulses ended there
+     * (hits, which reopen it one margin per cycle), and V_out dipped 0.4-1 V every few ms (bench 2026-12-07,
+     * 12 V: an 812 ns capture among 1130 ns pulses, then ~20 pulses at 900-1020 ns).  The tracker leaves backstop
+     * hits out (pcmc_de_measure), so it cannot ratchet.  Q2's timing still follows the last capture. */
+    uint32_t de_open = pcmc_de_meas.open;
+    if (regulator_pcmc_de_bs_track)
+    {
+        const uint32_t bs_track = pcmc_ccm_backstop(pcmc_de_meas.track, pcmc_de_ecfg.margin);
+        const uint32_t bs_meas  = pcmc_ccm_backstop(pcmc_de_meas.ton, pcmc_de_ecfg.margin);
+        if (bs_track > bs_meas) { de_open += bs_track - bs_meas; }
+    }
+    pcmc_de_edges(&pcmc_de_ecfg, pcmc_de_meas.ton, de_open, pcmc_de_cap, v_in_mv, v_out_mv,
                   regulator_ccm_i_avg_ma, !regulator_pcmc_de_dcm, &e);
     const uint32_t shape = (e.dcm ? 1u : 0u) | ((e.q2_off != 0u) ? 2u : 0u) | ((e.t_on <= pcmc_de_leb_ticks) ? 4u : 0u);
     if (++pcmc_de_age >= PCMC_DE_REFRESH_CYCLES) { redo = true; }
@@ -3620,6 +3642,29 @@ void regulator_pid_tim7_isr(void)
             const uint32_t band_mv = regulator_pcmc_de_skip_active ? regulator_pcmc_de_skip_mv / 3u
                                                                    : regulator_pcmc_de_skip_mv;
             pcmc_de_skip = (float)v_out_mv > v_cmd_mv + (float)band_mv;
+        }
+        /* Mode 3 over v_cmd by the skip band, whatever the command (a load drop): see
+         * regulator_pcmc_de_ov_skip_enable. */
+        if (pcmc_ccm_run && pcmc_de && regulator_pcmc_de_ov_skip_enable && !pcmc_de_skip)
+        {
+            /* its own band, wider than mode 0's skip band: at that 1.5 % one PID cycle's ripple (+212 mV at 15 V)
+             * fired it, and the skipped cycle dropped V_out 3.3 V (2026-12-07) */
+            float ov_mv = (float)effective_setpoint_mv * (float)regulator_pcmc_de_ov_skip_permille * 1e-3f;
+            if (ov_mv < (float)PCMC_DE_OV_SKIP_MIN_MV) { ov_mv = (float)PCMC_DE_OV_SKIP_MIN_MV; }
+            const float band_mv = regulator_pcmc_de_skip_active ? 0.5f * ov_mv : ov_mv;
+            if ((float)v_out_mv > v_cmd_mv + band_mv)
+            {
+                /* and the PI down to what the load now takes (the entry seed: measured output current x the
+                 * learned ratio, at least the floor's): skipping alone lets the command come back unchanged,
+                 * and at no load on 50 uF its pulses overshoot again (2026-12-07: growing 2 V oscillation to
+                 * SW_OVP); straight to the floor undershot 3.4 V when the load came back.  Under the floor
+                 * the light-load skip above holds V_out. */
+                pcmc_de_skip = true;
+                float seed = ((i_lim_meas_ma > 0) ? (float)i_lim_meas_ma : 0.0f) * pcmc_de_k_at(v_out_mv);
+                if (seed < pcmc_de_ifl) { seed = pcmc_de_ifl; }
+                if (seed < pid_state.integrator) { pid_state.integrator = seed; }
+                regulator_pcmc_de_ov_skip_cycles++;
+            }
         }
         /* Mode 3 settled (past CCM_MIN_DWELL, off the clamps, V_out on its
          * setpoint, over 2 I_fl): learn command / measured for the seed. */
