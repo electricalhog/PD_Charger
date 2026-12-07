@@ -1952,6 +1952,118 @@ static void test_pcmc_ccm(void)
     CHECK(pcmc_ccm_backstop(2000u, 816u) == 2816u, "short pulse: the margin");
 }
 
+/* Mode 3 from the capture: prep + apply equals the one-shot command, a tail-refresh capture in Timer B's first
+ * period counts, and the edges follow the measured on-time (pcmc_de_edges). */
+static void test_pcmc_de_edges(void)
+{
+    PcmcCcmCmd a, b;
+    PcmcCcmPrep p;
+    pcmc_ccm_command(0.8f, 24.6f, 20.0f, 4.7e-6f, 360u, 3800u, 0u, 12.5f, 2082.0f, 124.0f, 78u, 0.8f, 3850u, &a);
+    pcmc_ccm_prep(24.6f, 20.0f, 4.7e-6f, 360u, 3800u, 0u, 12.5f, 2082.0f, 124.0f, 78u, 0.8f, 3850u, &p);
+    pcmc_ccm_apply(&p, 0.8f, &b);
+    CHECK(a.reset_counts == b.reset_counts && a.step_12p4 == b.step_12p4 && a.i_thr_a == b.i_thr_a,
+          "prep + apply = command (%u/%u, %u/%u)", (unsigned)a.reset_counts, (unsigned)b.reset_counts,
+          (unsigned)a.step_12p4, (unsigned)b.step_12p4);
+
+    const uint32_t per = 27200u, a4 = 1958u, bs = 15000u;
+    uint32_t t = 0u; bool hit = false;
+    CHECK(!pcmc_de_capture(5000u + 67u, per, 2u, false, a4, bs, &t, &hit), "refresh at the start: first period blind");
+    CHECK(pcmc_de_capture(5000u + 67u, per, 2u, true, a4, bs, &t, &hit) && t == 5000u - a4, "tail: first period (t %u)",
+          (unsigned)t);
+    CHECK(pcmc_de_capture(per + 5000u + 67u, per, 2u, true, a4, bs, &t, &hit) && t == 5000u - a4, "tail: second period");
+
+    /* 200 kHz, Q1 at 360 ns (1958), 20 ns dead time (108), margin 150 ns (816), SR 40 ns / 60 ns / 85 % */
+    const PcmcDeEdgeCfg c = { 27200u, 1958u, 2720u, 20000u, 816u, 108u, 217u, 326u, 85u, 0u, 0u };   /* volt-seconds only */
+    PcmcDeEdges e;
+    /* 12 V from 20 V, 3000-tick pulse: discharge 3000 x 8 / 12 = 2000 */
+    pcmc_de_edges(&c, 3000u, 0u, UINT32_MAX, 20000u, 12000u, 0, false, &e);
+    CHECK(e.t_on == 3000u && e.backstop == 1958u + 3000u + 816u, "backstop = measured + margin (%u)", (unsigned)e.backstop);
+    CHECK(e.dcm && e.zero == 1958u + 3000u + 2000u, "zero %u", (unsigned)e.zero);
+    CHECK(e.q2_off == 1958u + 3000u + 1700u - 217u, "Q2 off at 85 %% less the margin (%u)", (unsigned)e.q2_off);
+    /* a long pulse: track / 8 */
+    pcmc_de_edges(&c, 13000u, 0u, UINT32_MAX, 48000u, 20000u, 0, false, &e);
+    CHECK(e.backstop == 1958u + 13000u + 1625u, "long pulse: /8 (%u)", (unsigned)e.backstop);
+    /* the discharge past the period: CCM, no Q2 window */
+    pcmc_de_edges(&c, 15000u, 0u, UINT32_MAX, 20000u, 12000u, 0, false, &e);   /* zero 1958 + 15000 + 10000 */
+    CHECK(!e.dcm && e.q2_off == 0u, "CCM (zero %u)", (unsigned)e.zero);
+    /* a window too short for Q2: DCM, Q2 off */
+    pcmc_de_edges(&c, 2720u, 0u, UINT32_MAX, 6000u, 5000u, 0, false, &e);
+    CHECK(e.dcm && e.q2_off == 0u, "short discharge: no Q2 window (zero %u)", (unsigned)e.zero);
+    /* clamps: under min_on, and the backstop never past max_on */
+    pcmc_de_edges(&c, 100u, 0u, UINT32_MAX, 20000u, 5000u, 0, false, &e);
+    CHECK(e.t_on == 2720u, "min_on clamp");
+    pcmc_de_edges(&c, 19900u, 0u, UINT32_MAX, 48000u, 20000u, 0, false, &e);
+    CHECK(e.backstop == 1958u + 20000u, "backstop at max_on (%u)", (unsigned)e.backstop);
+    /* V_in at or under V_out, or no V_out: no discharge model, CCM edges */
+    pcmc_de_edges(&c, 3000u, 0u, UINT32_MAX, 12000u, 12000u, 0, false, &e);
+    CHECK(!e.dcm && e.zero == UINT32_MAX, "V_in = V_out: no model");
+}
+
+/* Mode 3's backstop (bench 2026-12-06, PPS 21 V from 24.58 V, 25.3 ohm): pulses the backstop ended were taken for
+ * COMP1's on-time, the backstop ratcheted 1/8 a capture to max_on, the period was classed CCM and Q2 ran
+ * synchronous into a DCM load (V_out 21.1 -> 19.2 V), then Q1 at max_on took V_out to 23.3 V (SW_OVP). */
+static void test_pcmc_de_backstop_bound(void)
+{
+    /* 200 kHz, Q1 at 360 ns, max_on 4560 ns (24806 ticks) */
+    const PcmcDeEdgeCfg c = { 27200u, 1958u, 2720u, 24806u, 816u, 108u, 217u, 326u, 85u, 0u, 0u };
+    PcmcDeEdges e;
+    /* the failure: a backstop-ended 4.45 us taken as the on-time classes the period CCM (Q2 synchronous) */
+    pcmc_de_edges(&c, 24200u, 0u, UINT32_MAX, 24582u, 21024u, 0, false, &e);
+    CHECK(!e.dcm, "the old reading: CCM at 24200 ticks (zero %u)", (unsigned)e.zero);
+
+    /* COMP1 ends a 20000-tick pulse: DCM */
+    PcmcDeMeas m = { 0u, 0u, 0u };
+    pcmc_de_measure(&m, 20000u, false, c.margin);
+    CHECK(m.ton == 20000u && m.open == 0u, "COMP1 capture sets the on-time");
+    pcmc_de_edges(&c, m.ton, m.open, UINT32_MAX, 24582u, 21024u, 0, false, &e);
+    CHECK(e.dcm && e.backstop == 1958u + 20000u + 2500u, "DCM, backstop at 1/8 (%u)", (unsigned)e.backstop);
+    /* then 40 pulses the backstop ends: the on-time and the class stand, the backstop opens a margin each, never past
+     * max_on, and never past the cap */
+    uint32_t last_bs = e.backstop;
+    for (int k = 0; k < 40; k++)
+    {
+        pcmc_de_measure(&m, e.backstop - c.a4, true, c.margin);
+        pcmc_de_edges(&c, m.ton, m.open, UINT32_MAX, 24582u, 21024u, 0, false, &e);
+        CHECK(m.ton == 20000u && e.t_on == 20000u && e.dcm, "hit %d: on-time %u, DCM %d", k, (unsigned)e.t_on, e.dcm);
+        CHECK(e.backstop <= last_bs + c.margin && e.backstop <= c.a4 + c.max_on, "hit %d: backstop %u", k,
+              (unsigned)e.backstop);
+        last_bs = e.backstop;
+    }
+    CHECK(e.backstop == c.a4 + c.max_on, "opened to max_on at most (%u)", (unsigned)e.backstop);
+    /* the cap from the command: 1.0 A + 0.4 A from 0 A over 3.5 V across 4.7 uH = 1.88 us = 10227 ticks */
+    const uint32_t cap = pcmc_de_cap_ticks(1.0f, 24500u, 21000u, 4.7e-6f, 0.4f);
+    CHECK(cap >= 10225u && cap <= 10229u, "cap %u", (unsigned)cap);
+    CHECK(pcmc_de_cap_ticks(0.0f, 24500u, 21000u, 4.7e-6f, 0.4f) == UINT32_MAX, "no threshold: no cap");
+    CHECK(pcmc_de_cap_ticks(1.0f, 21200u, 21000u, 4.7e-6f, 0.4f) == UINT32_MAX, "under 300 mV across L1: no cap");
+    /* under the cap the backstop, and the model's on-time with it (Q2's window then ends before L1's real zero) */
+    pcmc_de_edges(&c, m.ton, m.open, cap, 24582u, 21024u, 0, false, &e);
+    CHECK(e.backstop == c.a4 + cap && e.t_on == cap && e.dcm, "capped: backstop %u, on-time %u", (unsigned)e.backstop,
+          (unsigned)e.t_on);
+    CHECK(e.q2_off == 0u || e.q2_off < e.zero, "Q2 off before the zero");
+    /* Forced CCM (bench 2026-12-06, the ring before HW_FLT1): Q2 synchronous made the pulse 22292 ticks (4.10 us) at
+     * 20955 / 24548 mV and 821 mA; the volt-seconds say CCM, half the ripple is 1566 mA, so DCM, Q2 off in the period */
+    const PcmcDeEdgeCfg ci = { 27200u, 1958u, 2720u, 24806u, 816u, 108u, 217u, 326u, 85u, 4700u, 15u };
+    pcmc_de_edges(&ci, 22292u, 0u, UINT32_MAX, 24548u, 20955u, 821, true, &e);
+    CHECK(e.dcm && e.zero + 108u + 217u >= 27200u, "forced CCM at 821 mA: DCM (zero %u)", (unsigned)e.zero);
+    CHECK(e.q2_off == 0u || e.q2_off <= 27200u - 108u - 217u, "Q2 off inside the period (%u)", (unsigned)e.q2_off);
+    pcmc_de_edges(&ci, 22292u, 0u, UINT32_MAX, 24548u, 20955u, 2000, false, &e);
+    CHECK(!e.dcm, "2 A: CCM");
+    /* the band: 1566 mA x 0.85 = 1331 to stay CCM, x 1.15 = 1801 to go there */
+    pcmc_de_edges(&ci, 22292u, 0u, UINT32_MAX, 24548u, 20955u, 1700, false, &e);
+    CHECK(e.dcm, "1.7 A from DCM: stays DCM");
+    pcmc_de_edges(&ci, 22292u, 0u, UINT32_MAX, 24548u, 20955u, 1400, true, &e);
+    CHECK(!e.dcm, "1.4 A from CCM: stays CCM");
+    pcmc_de_edges(&ci, 22292u, 0u, UINT32_MAX, 24548u, 20955u, 1300, true, &e);
+    CHECK(e.dcm, "1.3 A from CCM: DCM");
+    /* inside the period by volt-seconds: DCM whatever the current */
+    pcmc_de_edges(&ci, 18000u, 0u, UINT32_MAX, 24548u, 20955u, 3000, true, &e);
+    CHECK(e.dcm, "short pulse: DCM at 3 A");
+
+    /* a COMP1 capture closes the opening */
+    pcmc_de_measure(&m, 21000u, false, c.margin);
+    CHECK(m.ton == 21000u && m.open == 0u && m.track != 0u, "COMP1 capture: open 0");
+}
+
 /* Mode 3's refresh in the DCM tail (pcmc_de_tail_refresh_ns): 200 kHz, Q1 on at 360 ns, 300 ns refresh, 20 ns
  * dead time, 1.7 us hold-off, 150 ns guard, 100 ns to move there. */
 static void test_pcmc_de_tail(void)
@@ -2006,6 +2118,8 @@ int main(int argc, char **argv)
     test_handover();
     test_exit_seed();
     test_pcmc_de_tail();
+    test_pcmc_de_edges();
+    test_pcmc_de_backstop_bound();
     test_boost();
     test_band();
     test_floor();

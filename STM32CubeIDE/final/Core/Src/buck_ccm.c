@@ -439,9 +439,9 @@ float buck_ccm_exit_seed_ma(float i_avg_ma, float i_newest_ma, bool handover, fl
 
 #define PCMC_RESET_HEADROOM_A 0.2f   /* pcmc_ccm_command: the ramp's start under DAC3's full scale */
 
-void pcmc_ccm_command(float i_cmd_a, float v_in_v, float v_out_v, float l_h, uint32_t t_q1_ns, uint32_t t_on_ns,
-                      uint32_t tau_ns, float i_thr_max_a, float zero_counts, float counts_per_a, uint32_t step_ns,
-                      float ma_min_frac, uint32_t t_ramp_ns, PcmcCcmCmd *out)
+void pcmc_ccm_prep(float v_in_v, float v_out_v, float l_h, uint32_t t_q1_ns, uint32_t t_on_ns, uint32_t tau_ns,
+                   float i_thr_max_a, float zero_counts, float counts_per_a, uint32_t step_ns, float ma_min_frac,
+                   uint32_t t_ramp_ns, PcmcCcmPrep *p)
 {
     const float m1 = (v_in_v > v_out_v) ? (v_in_v - v_out_v) / l_h : 0.0f;   /* A/s */
     const float m2 = (v_out_v > 0.0f) ? v_out_v / l_h : 0.0f;
@@ -450,23 +450,33 @@ void pcmc_ccm_command(float i_cmd_a, float v_in_v, float v_out_v, float l_h, uin
     if (m2 > m1) { ma = 1.25f * 0.5f * (m2 - m1); }
     if (d > 0.45f) { ma += 0.1f * m2; }
     if (ma < ma_min_frac * m2) { ma = ma_min_frac * m2; }
-    const float t_on = (float)t_on_ns * 1e-9f;
-    float i_thr = i_cmd_a + 0.5f * m1 * t_on - m1 * (float)tau_ns * 1e-9f;
-    if (i_thr > i_thr_max_a) { i_thr = i_thr_max_a; }
-    const float t_r = (float)t_q1_ns * 1e-9f + (float)t_ramp_ns * 1e-9f;
+    p->thr_add_a    = 0.5f * m1 * (float)t_on_ns * 1e-9f - m1 * (float)tau_ns * 1e-9f;
+    p->i_thr_max_a  = i_thr_max_a;
+    p->ma           = ma;
+    p->t_r          = (float)t_q1_ns * 1e-9f + (float)t_ramp_ns * 1e-9f;
+    p->reset_max_a  = (4095.0f - zero_counts) / counts_per_a - PCMC_RESET_HEADROOM_A;
+    p->zero_counts  = zero_counts;
+    p->counts_per_a = counts_per_a;
+    p->step_scale   = (float)step_ns * 1e-9f * counts_per_a * 16.0f;
+}
+
+void pcmc_ccm_apply(const PcmcCcmPrep *p, float i_cmd_a, PcmcCcmCmd *out)
+{
+    float i_thr = i_cmd_a + p->thr_add_a;
+    if (i_thr > p->i_thr_max_a) { i_thr = p->i_thr_max_a; }
     /* The ramp's start within DAC3's range: less slope rather than a clipped start, which would move the
      * threshold itself (bench 2026-11-22, 20 V at 200 kHz with 0.8 m2: reset 24 A, clipped at 16 A, and the
      * command wound up to its ceiling with V_out short) */
-    const float reset_max = (4095.0f - zero_counts) / counts_per_a - PCMC_RESET_HEADROOM_A;
-    if (ma > 0.0f && t_r > 0.0f && i_thr + ma * t_r > reset_max)
+    float ma = p->ma;
+    if (ma > 0.0f && p->t_r > 0.0f && i_thr + ma * p->t_r > p->reset_max_a)
     {
-        ma = (reset_max > i_thr) ? (reset_max - i_thr) / t_r : 0.0f;
+        ma = (p->reset_max_a > i_thr) ? (p->reset_max_a - i_thr) / p->t_r : 0.0f;
     }
-    const float reset = i_thr + ma * t_r;
-    float c = zero_counts + reset * counts_per_a + 0.5f;
+    const float reset = i_thr + ma * p->t_r;
+    float c = p->zero_counts + reset * p->counts_per_a + 0.5f;
     if (c < 0.0f)    { c = 0.0f; }
     if (c > 4095.0f) { c = 4095.0f; }
-    float s = ma * (float)step_ns * 1e-9f * counts_per_a * 16.0f + 0.5f;
+    float s = ma * p->step_scale + 0.5f;
     if (s < 0.0f)     { s = 0.0f; }
     if (s > 65535.0f) { s = 65535.0f; }
     out->i_thr_a      = i_thr;
@@ -474,6 +484,16 @@ void pcmc_ccm_command(float i_cmd_a, float v_in_v, float v_out_v, float l_h, uin
     out->reset_a      = reset;
     out->reset_counts = (uint32_t)c;
     out->step_12p4    = (uint32_t)s;
+}
+
+void pcmc_ccm_command(float i_cmd_a, float v_in_v, float v_out_v, float l_h, uint32_t t_q1_ns, uint32_t t_on_ns,
+                      uint32_t tau_ns, float i_thr_max_a, float zero_counts, float counts_per_a, uint32_t step_ns,
+                      float ma_min_frac, uint32_t t_ramp_ns, PcmcCcmCmd *out)
+{
+    PcmcCcmPrep p;
+    pcmc_ccm_prep(v_in_v, v_out_v, l_h, t_q1_ns, t_on_ns, tau_ns, i_thr_max_a, zero_counts, counts_per_a, step_ns,
+                  ma_min_frac, t_ramp_ns, &p);
+    pcmc_ccm_apply(&p, i_cmd_a, out);
 }
 
 #define PCMC_CAPTURE_GUARD_TICKS 64u   /* register-read skew and capture latency */
@@ -524,4 +544,74 @@ uint32_t pcmc_de_tail_refresh_ns(uint32_t period_ns, uint32_t q1_on_ns, uint32_t
     const uint32_t room = was_tail ? 0u : hyst_ns;
     if (latest < earliest + room) { return 0u; }
     return earliest + (latest - earliest) / 2u;
+}
+
+bool pcmc_de_capture(uint32_t cpt_b, uint32_t per, uint32_t n, bool first_clean, uint32_t a4, uint32_t bs,
+                     uint32_t *t_on_ticks, bool *at_backstop)
+{
+    if (first_clean && cpt_b < per) { cpt_b += per; }   /* the same phase in a period with no refresh */
+    return pcmc_ccm_capture(cpt_b, per, n, a4, bs, t_on_ticks, at_backstop);
+}
+
+void pcmc_de_measure(PcmcDeMeas *m, uint32_t meas_ticks, bool at_backstop, uint32_t step_ticks)
+{
+    if (!at_backstop)
+    {
+        m->ton   = meas_ticks;
+        m->track = pcmc_ccm_track(m->track, meas_ticks);
+        m->open  = 0u;
+    }
+    else if (m->open < 0xFFFFu)
+    {
+        m->open += step_ticks;   /* the cap and max_on bound the backstop itself (pcmc_de_edges) */
+    }
+}
+
+uint32_t pcmc_de_cap_ticks(float i_thr_a, uint32_t v_in_mv, uint32_t v_out_mv, float l_h, float allow_a)
+{
+    if (i_thr_a <= 0.0f || v_in_mv < v_out_mv + 300u) { return UINT32_MAX; }
+    const float t_s = (i_thr_a + allow_a) * l_h / ((float)(v_in_mv - v_out_mv) * 1e-3f);
+    const float ticks = t_s * (float)BUCK_CCM_TICKS_PER_US * 1e6f;
+    return (ticks >= 4294967040.0f) ? UINT32_MAX : (uint32_t)ticks;
+}
+
+void pcmc_de_edges(const PcmcDeEdgeCfg *c, uint32_t t_on_ticks, uint32_t open_ticks, uint32_t cap_ticks,
+                   uint32_t v_in_mv, uint32_t v_out_mv, int32_t i_avg_ma, bool was_ccm, PcmcDeEdges *e)
+{
+    if (t_on_ticks > c->max_on) { t_on_ticks = c->max_on; }
+    if (t_on_ticks < c->min_on) { t_on_ticks = c->min_on; }
+    uint32_t bs_on = pcmc_ccm_backstop(t_on_ticks, c->margin);
+    bs_on += open_ticks;                              /* both under 2^17 */
+    if (bs_on > cap_ticks)  { bs_on = cap_ticks; }
+    if (bs_on > c->max_on)  { bs_on = c->max_on; }
+    if (bs_on < c->min_on)  { bs_on = c->min_on; }
+    if (t_on_ticks > bs_on) { t_on_ticks = bs_on; }   /* the pulse ends at the backstop at the latest */
+    e->t_on     = t_on_ticks;
+    e->backstop = c->a4 + bs_on;
+    const uint32_t q1_off = c->a4 + t_on_ticks;
+    e->zero   = UINT32_MAX;
+    e->dcm    = false;
+    e->q2_off = 0u;
+    if (v_out_mv < 500u || v_in_mv <= v_out_mv || v_in_mv - v_out_mv > 0xFFFFu) { return; }
+    /* volt-seconds: L1 discharges in t_on (V_in - V_out) / V_out, from the peak the pulse really reached */
+    /* 32-bit: t_on <= 2^16 ticks (Timer A's period), V_in - V_out < 2^16 mV */
+    const uint32_t dis = (t_on_ticks * (v_in_mv - v_out_mv)) / v_out_mv;
+    e->zero = q1_off + dis;
+    const uint32_t q2_latest = c->per - c->dt - c->sr_margin;   /* Q2 off before the next period, at the latest */
+    if (e->zero >= q2_latest)
+    {
+        /* The discharge runs past the period: CCM, unless the load says otherwise.  CCM needs the average current
+         * over half the ripple, m1 t_on / 2 [mA = mV ns / nH]; a pulse lengthened by Q2's own negative current
+         * (forced CCM) meets the volt-seconds but not this.  c->hyst_pct either side of it, on was_ccm. */
+        if (c->l_nh == 0u) { return; }
+        const uint32_t half_ma = ((v_in_mv - v_out_mv) * ((t_on_ticks * 1000u) / BUCK_CCM_TICKS_PER_US)) / (2u * c->l_nh);
+        const int64_t  lhs     = (int64_t)i_avg_ma * 100;
+        const int64_t  rhs     = (int64_t)half_ma * (was_ccm ? (100 - (int64_t)c->hyst_pct) : (100 + (int64_t)c->hyst_pct));
+        if (lhs >= rhs) { return; }   /* CCM: the edges at the backstop stand */
+    }
+    e->dcm = true;
+    uint32_t off = q1_off + (dis * c->sr_frac_pct) / 100u;
+    off = (off > q1_off + c->sr_margin) ? off - c->sr_margin : q1_off;
+    if (off > q2_latest) { off = q2_latest; }
+    if (off >= e->backstop + c->dt + c->sr_window) { e->q2_off = off; }
 }

@@ -27,10 +27,10 @@ from .config import ToolError, out_file, rel
 
 PROTECTION = {
     "device": "ADM1270ACPZ (U5), latch-off mode (~FAULT not tied to ENABLE)",
-    "current_limit_a": 25.0,        # V_SENSECL 50 mV (ISET=VCAP 3.6 V > 2.65 V) / R25 2 mOhm
-    "current_trip_a": 24.5,         # V_CB = 50 mV - 1 mV offset: TIMER starts charging
-    "severe_overcurrent_a": 50.0,   # V_SENSEOC 100 mV, ~2 us response
-    "foldback_limit_at_vs0_a": 5.0,  # 10 mV at FLB = 0 V; FLB = VS * 33.3k/133.3k
+    "current_limit_a": 10.0,        # V_SENSECL 50 mV (ISET=VCAP 3.6 V > 2.65 V) / R25 5 mOhm (fitted; schematic says 2)
+    "current_trip_a": 9.8,          # V_CB = 50 mV - 1 mV offset: TIMER starts charging
+    "severe_overcurrent_a": 20.0,   # V_SENSEOC 100 mV, ~2 us response
+    "foldback_limit_at_vs0_a": 2.0,  # 10 mV at FLB = 0 V; FLB = VS * 33.3k/133.3k
     "foldback_inactive_above_vs_v": 4.4,  # FLB > 1.1 V
     "trip_delay_ms": 2.0,           # 2.0 V * C_TIMER 20 nF / 20 uA
     "cooldown_ms": 100.0,           # 2.0 V * C_TIMER_OFF 50 nF / 1 uA (firmware waits 150)
@@ -45,7 +45,7 @@ STATES = {0: "INIT", 1: "IDLE", 2: "RUNNING", 3: "FAULT"}
 FAULT_BITS = {
     0x01: ("HW_FLT1", "VS_GOOD low while the input path was on: VIN missing or low (VS < 4.6 V), "
                       "VIN over-voltage (> 57.7 V), or VS dragged down"),
-    0x02: ("HW_FLT2", "ADM1270 over-current trip: > 24.5 A for 2 ms, or > 50 A instantly"),
+    0x02: ("HW_FLT2", "ADM1270 over-current trip: > 9.8 A for 2 ms, or > 20 A instantly"),
     0x04: ("SW_OVP", "software output over-voltage"),
     0x08: ("SW_UVP", "software output under-voltage"),
     0x10: ("SW_VIN_RANGE", "V_in out of range for the selected mode"),

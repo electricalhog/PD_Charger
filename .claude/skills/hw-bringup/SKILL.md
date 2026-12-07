@@ -37,8 +37,8 @@ The analog input protection acts regardless of what the firmware does:
 
 | Condition | ADM1270 response |
 |---|---|
-| Input current > 24.5 A for 2 ms, or > 50 A (~2 µs) | FET off, **latched**; `IS_GOOD` low → HRTIM FLT2 → firmware FAULT |
-| Charging into VS near 0 V | current folds back to ~5 A |
+| Input current > 9.8 A for 2 ms, or > 20 A (~2 µs) (R25 5 mΩ) | FET off, **latched**; `IS_GOOD` low → HRTIM FLT2 → firmware FAULT |
+| Charging into VS near 0 V | current folds back to ~2 A |
 | VIN > 57.7 V | FET off while OV persists; `VS_GOOD` low → FLT1 |
 | VS < 4.46 V (falling) / > 4.60 V (rising) | `VS_GOOD` (PWRGD) low / high |
 

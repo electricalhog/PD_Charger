@@ -329,6 +329,24 @@ void pcmc_ccm_command(float i_cmd_a, float v_in_v, float v_out_v, float l_h, uin
                       uint32_t tau_ns, float i_thr_max_a, float zero_counts, float counts_per_a, uint32_t step_ns,
                       float ma_min_frac, uint32_t t_ramp_ns, PcmcCcmCmd *out);
 
+/** pcmc_ccm_command in two halves: what depends on V_in, V_out, the on-times and the tunables (prep, when they
+ *  move), and the per-cycle part from the command (apply).  pcmc_ccm_command is prep then apply. */
+typedef struct
+{
+    float thr_add_a;      /**< i_thr - i_cmd: m1 t_on / 2 - m1 tau          */
+    float i_thr_max_a;
+    float ma;             /**< compensation slope before the DAC-range cap [A/s] */
+    float t_r;            /**< t_q1 + t_ramp [s]                             */
+    float reset_max_a;    /**< the ramp's highest start                      */
+    float zero_counts;
+    float counts_per_a;
+    float step_scale;     /**< DAC 12.4 step per A/s of slope                */
+} PcmcCcmPrep;
+void pcmc_ccm_prep(float v_in_v, float v_out_v, float l_h, uint32_t t_q1_ns, uint32_t t_on_ns, uint32_t tau_ns,
+                   float i_thr_max_a, float zero_counts, float counts_per_a, uint32_t step_ns, float ma_min_frac,
+                   uint32_t t_ramp_ns, PcmcCcmPrep *p);
+void pcmc_ccm_apply(const PcmcCcmPrep *p, float i_cmd_a, PcmcCcmCmd *out);
+
 /** Q1's on-time from Timer B's CPT1 of TA1's reset (cpt_b).  Timer B's period is n per (n >= 2, Q4's refresh every
  *  n periods) and the refresh period is its first, so the count says which period the pulse was in, whenever it is
  *  read.  a4 is Q1's turn-on and bs the CMP2 backstop as Timer A compare values.  Returns true, with the on-time in
@@ -355,6 +373,63 @@ uint32_t pcmc_ccm_backstop(uint32_t track_ticks, uint32_t margin_ticks);
 uint32_t pcmc_de_tail_refresh_ns(uint32_t period_ns, uint32_t q1_on_ns, uint32_t zero_ns, uint32_t refresh_ns,
                                  uint32_t dt_ns, uint32_t holdoff_ns, uint32_t guard_ns, uint32_t hyst_ns,
                                  bool was_tail);
+
+/** Mode 3: pcmc_ccm_capture, and with first_clean (the refresh in the tail, so COMP1 ends the first period's
+ *  pulse too) a capture in Timer B's first period counts as well. */
+bool pcmc_de_capture(uint32_t cpt_b, uint32_t per, uint32_t n, bool first_clean, uint32_t a4, uint32_t bs,
+                     uint32_t *t_on_ticks, bool *at_backstop);
+
+/** Mode 3's measurement state (bench 2026-12-06, SW_OVP at 21 V: a pulse the CMP2 backstop ended was taken for the
+ *  on-time COMP1 measured, so the next backstop sat 1/8 past it, and so on up to the longest on-time; that on-time also
+ *  classed the period CCM, Q2 ran synchronous into a DCM load and V_out fell 2 V, then rose to 0.93 V_in).
+ *  ton: the on-time COMP1 last ended; track: pcmc_ccm_track of those (the blind period's pulse); open: how far the
+ *  backstop has opened past ton's margin on backstop-ended pulses since (so COMP1 can take a longer pulse after a load
+ *  step), one step per such pulse.  A COMP1 capture closes it again. */
+typedef struct
+{
+    uint32_t ton;
+    uint32_t track;
+    uint32_t open;
+} PcmcDeMeas;
+void pcmc_de_measure(PcmcDeMeas *m, uint32_t meas_ticks, bool at_backstop, uint32_t step_ticks);
+
+/** The longest on-time the command allows: L1 from 0 A to COMP1's threshold plus allow_a at the measured slope
+ *  (V_in - V_out) / L, in Timer A ticks.  From 0 A it bounds DCM's pulse and CCM's (whose valley is over 0) alike, so a
+ *  backstop under it keeps the pulse with the command whether COMP1 trips or not.  UINT32_MAX (no bound): no threshold
+ *  yet, or under 300 mV across L1. */
+uint32_t pcmc_de_cap_ticks(float i_thr_a, uint32_t v_in_mv, uint32_t v_out_mv, float l_h, float allow_a);
+
+/** Mode 3's edges from one measured on-time, all in Timer A ticks (fixed per run: PcmcDeEdgeCfg).  The CMP2
+ *  backstop is the measured on-time plus pcmc_ccm_backstop's margin plus `open` (PcmcDeMeas), at most cap_ticks
+ *  (pcmc_de_cap_ticks) and max_on.  The rest uses the shorter of the on-time and the backstop: a pulse is never
+ *  longer than its backstop, and a model pulse too long would end Q2's window after L1's current is back at 0.  L1's
+ *  current is back at 0 a volt-second discharge later, t_on (V_in - V_out) / V_out after Q1's turn-off; with that
+ *  and the switch's dead time and SR margin inside the period it is DCM (so is a discharge past it while
+ *  the average current is under half the ripple, l_nh / hyst_pct: bench 2026-12-06), and Q2's diode window ends at sr_frac_pct
+ *  of the discharge less sr_margin, if that leaves sr_window after Q2's turn-on (else 0: Q2 stays off). */
+typedef struct
+{
+    uint32_t per;          /**< switching period              */
+    uint32_t a4;           /**< Q1's turn-on                  */
+    uint32_t min_on, max_on;
+    uint32_t margin;       /**< backstop margin, least        */
+    uint32_t dt;
+    uint32_t sr_margin;
+    uint32_t sr_window;
+    uint32_t sr_frac_pct;
+    uint32_t l_nh;         /**< L1, for the CCM current test (0: volt-seconds only) */
+    uint32_t hyst_pct;     /**< the CCM current test's hysteresis, percent of half the ripple */
+} PcmcDeEdgeCfg;
+typedef struct
+{
+    uint32_t t_on;         /**< the on-time used: clamped to [min_on, max_on], at most the backstop's */
+    uint32_t backstop;     /**< Timer A CMP2                                  */
+    uint32_t zero;         /**< L1 at 0 A after the period start (UINT32_MAX: no discharge model) */
+    bool     dcm;
+    uint32_t q2_off;       /**< Timer C CMP3, 0 = no Q2 window                */
+} PcmcDeEdges;
+void pcmc_de_edges(const PcmcDeEdgeCfg *c, uint32_t t_on_ticks, uint32_t open_ticks, uint32_t cap_ticks,
+                   uint32_t v_in_mv, uint32_t v_out_mv, int32_t i_avg_ma, bool was_ccm, PcmcDeEdges *e);
 
 #ifdef __cplusplus
 }

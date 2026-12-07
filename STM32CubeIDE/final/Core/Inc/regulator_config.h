@@ -191,8 +191,8 @@ extern "C" {
  * MCU pin : PA15 / HRTIM1_FLT2  (power board J1.17)
  * Net     : IS_GOOD = ADM1270 (U5) ~FAULT, open-drain, R30 100k to +3V3
  * Physical: Pulled LOW when the ADM1270 shuts its FET off after an SOA
- *           over-current: > 24.5 A (49 mV across R25 2 mΩ, ISET=VCAP) for
- *           2 ms (C_TIMER 20 nF), or > 50 A instantly (severe OC, ~2 µs).
+ *           over-current: > 9.8 A (49 mV across R25 5 mΩ, ISET=VCAP) for
+ *           2 ms (C_TIMER 20 nF), or > 20 A instantly (severe OC, ~2 µs).
  *           Latch-off mode (~FAULT not tied to ENABLE): stays low until
  *           TIMER_OFF has recharged (ADM1270_COOLDOWN_MS) AND INPUT_EN is
  *           toggled low → high.
@@ -477,6 +477,20 @@ _Static_assert(HRTIM_PERIOD_COUNTS >= 5440u && HRTIM_PERIOD_COUNTS <= 54400u,
 #define PCMC_DE_SKIP_ENABLE_DEFAULT 1u
 #endif
 #define PCMC_DE_SKIP_MV 60u
+/** Mode 3 (peak_mode_de_cycle): the whole frame and the command's slow half are worked out again when V_in or
+ *  V_out moved more than PCMC_DE_V_DB_MV (V_out's ripple at the ADC is ~70 mV: 50 mV redid it every other
+ *  cycle, bench 2026-12-05), or PCMC_DE_REFRESH_CYCLES PID cycles went by (the bench tunables). */
+#define PCMC_DE_V_DB_MV        250u
+#define PCMC_DE_REFRESH_CYCLES 16u
+/* Mode 3's backstop bound (pcmc_de_cap_ticks): L1 from 0 A to PCMC_DE_CAP_PCT of COMP1's threshold plus
+ * PCMC_DE_CAP_ALLOW_MA at the measured slope.  COMP1 trips 0.1-0.5 A over its threshold, more at high V_out (bench
+ * 2026-11-30; 2.63 A for 2.12 A at 21 V on 2026-12-06): threshold + 400 mA alone ended 23 % of the pulses at 21 V. */
+#define PCMC_DE_CAP_PCT        125u
+#define PCMC_DE_CAP_ALLOW_MA   400u
+/* Mode 3's CCM shape (Q2 synchronous) needs the average current over half the ripple, +/- this percent
+ * (pcmc_de_edges).  Volt-seconds alone kept a forced-CCM state at 0.83 A / 21 V (half ripple 1.55 A), and the shape
+ * flipped CCM <-> DCM at the boundary until HW_FLT1 (bench 2026-12-06). */
+#define PCMC_DE_CCM_HYST_PCT   15u
 /** PCMC_CCM_LEB_MAX_NS — up to this tracked on-time, EEV4 keeps Q1's leading-edge
  *  blanking (TA CMP1) instead of the refresh-pulse mask (TB CMP1).  Bench test value. */
 #define PCMC_CCM_LEB_MAX_NS 0u
