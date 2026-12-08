@@ -1364,11 +1364,10 @@ _Static_assert(SYSCLK_HZ / 1000000UL * HRTIM_PRESCALER_MUL == 5440u,
 #define CCM_U0_MV                100u
 #define CCM_U0_BANDS             4u
 #define CCM_U0_BAND_MV           { 7000u, 12000u, 17500u }   /* 5 / 9 / 15 / 20 V and the PPS between */
-#if defined(BATTERY_LOAD) && (BATTERY_LOAD)
-#define CCM_OCP_MA_DEFAULT       CCM_OCP_MA_FULL_SCALE   /* battery load: ID_MON's full scale (2026-11-12) */
-#else
-#define CCM_OCP_MA_DEFAULT       5000u   /* on regulator_ccm_i_avg_ma (ID_MON by default), capped at full scale */
-#endif
+/* Both builds: ID_MON's full scale, regulator_ccm_ocp_fs_ma (about 5.3 A).  The battery load since
+ * 2026-11-12; the PD build since 2026-12-08, when the 28 V EPR PDO's 5 A became the current limit
+ * (pd_vbus.c fixed_ilim, user's call): 5000 mA would latch at the limit itself.  Until then 5000. */
+#define CCM_OCP_MA_DEFAULT       CCM_OCP_MA_FULL_SCALE
 #if defined(BATTERY_LOAD) && (BATTERY_LOAD)
 #define CCM_ILIM_MA_DEFAULT      500u    /* battery load: what the pack takes until `bu battery` sets it */
 #else

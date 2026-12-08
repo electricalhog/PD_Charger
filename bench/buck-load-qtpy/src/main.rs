@@ -49,6 +49,9 @@ pub struct Diag {
     /// Host commands accepted / rejected (unparsable).
     pub frames: u32,
     pub bad_frames: u32,
+    /// The last 8 control periods before the latest fault, oldest first:
+    /// (iout_ma, raw GPIO28 - zero [counts], stages that switched, vout_mv).
+    pub trip: [(i32, f32, u8, u32); 8],
 }
 
 pub struct Shared {
@@ -72,6 +75,7 @@ pub static SHARED: Mutex<CriticalSectionRawMutex, RefCell<Shared>> = Mutex::new(
         iout_ma: 0,
         pout_mw: 0,
         pvi_mw: 0,
+        psrc_mw: 0,
         duty_permille: 0,
         temp_mv: 0,
     },
@@ -85,13 +89,16 @@ pub static SHARED: Mutex<CriticalSectionRawMutex, RefCell<Shared>> = Mutex::new(
         enable: false,
         frames: 0,
         bad_frames: 0,
+        trip: [(0, 0.0, 0, 0); 8],
     },
 }));
 
 /// The RP2040 may reset (BOOTSEL, reflash) only while the low-side FETs it
 /// would turn on can do no harm: driver off, the higher tap under 4.5 V (no
 /// gate rail) and the lower one under 0.3 V (+OUT discharged).  Taken as
-/// higher/lower so it holds whichever tap is VIN (board.rs).
+/// higher/lower so it holds whichever tap is VIN (board.rs).  +OUT's fitted
+/// zero (board.rs) reads about 0.2 V low near 0 V, so its limit is a reading
+/// of 0.1 V: raw 33.5 counts, 0.30 V at the 2026-12-07 scale.
 pub fn bootsel_allowed(s: &Shared) -> Result<(), &'static str> {
     let (a, b) = (s.telemetry.vin_mv, s.telemetry.vout_mv);
     let (lo, hi) = if a < b { (a, b) } else { (b, a) };
@@ -101,7 +108,7 @@ pub fn bootsel_allowed(s: &Shared) -> Result<(), &'static str> {
         Err("load running")
     } else if hi > 4500 {
         Err("a tap is above 4.5 V: the gate rail may be live")
-    } else if lo > 300 {
+    } else if lo > 100 {
         Err("both taps above 0.3 V: +OUT may be charged")
     } else {
         Ok(())
@@ -182,6 +189,11 @@ async fn control_task(mut sense: Sense, mut stage: power::Stage) -> ! {
     let mut temp_raw = 0.0f32;
     let mut izero: Option<f32> = None;
     let mut off_ms: u32 = 0;
+    // Stages that switched while this period's current was sampled.
+    let mut run_stages: u8 = 0;
+    // Recent periods for the fault snapshot (Diag::trip).
+    let mut hist = [(0i32, 0f32, 0u8, 0u32); 8];
+    let mut was_fault = false;
     let mut tick: u32 = 0;
     loop {
         ticker.next().await;
@@ -208,7 +220,7 @@ async fn control_task(mut sense: Sense, mut stage: power::Stage) -> ! {
         let m = Measurement {
             vin_mv: board::vin_mv(vin),
             vout_mv: board::vout_mv(vout),
-            iout_ma: board::amps_ma(iout, zero),
+            iout_ma: board::amps_ma(iout, zero, run_stages),
         };
 
         let (cmd, age_ms) = SHARED.lock(|s| {
@@ -220,8 +232,13 @@ async fn control_task(mut sense: Sense, mut stage: power::Stage) -> ! {
             c.max_stages = c.stages_allowed().min(power::MAX_STAGES);
             c
         });
+        hist.rotate_left(1);
+        hist[7] = (m.iout_ma, iout - zero, run_stages, m.vout_mv);
         let out = ctrl.step(m, cmd.map(|c| (c, age_ms)), 1);
         stage.apply(out.stages, out.duty_permille);
+        run_stages = out.stages;
+        let new_fault = out.state == load_link::State::Fault && !was_fault;
+        was_fault = out.state == load_link::State::Fault;
 
         SHARED.lock(|s| {
             let mut s = s.borrow_mut();
@@ -236,6 +253,7 @@ async fn control_task(mut sense: Sense, mut stage: power::Stage) -> ! {
                 iout_ma: m.iout_ma.clamp(i16::MIN as i32, i16::MAX as i32) as i16,
                 pout_mw: out.pout_mw,
                 pvi_mw: out.pvi_mw,
+                psrc_mw: out.psrc_mw,
                 duty_permille: out.duty_permille,
                 temp_mv: board::pin_mv(temp_raw) as u16,
             };
@@ -247,6 +265,9 @@ async fn control_task(mut sense: Sense, mut stage: power::Stage) -> ! {
             d.raw29 = temp_raw;
             d.izero = zero;
             d.enable = stage.enabled();
+            if new_fault {
+                d.trip = hist;
+            }
         });
     }
 }

@@ -195,7 +195,7 @@ them against UM2505.
   class) ratings do not limit the contract. The EPR contracts to 48 V on 2026-10-12 ran this way.
   Don't wire VBUS to the shield: its divider and the TCPP02 are not rated for EPR.
 - **The electronic load:**
-  - with the 1 Ω (0.3.0 firmware): at most 70 W, 20 W on phase 2 alone; if a fixed resistor
+  - with the 1 Ω (0.4.0 firmware): at most 140 W (about 114 W at 28 V / 5 A, 137 W from the charger), 20 W on phase 2 alone; if a fixed resistor
     is back on VBUS, pass `--parallel-ohm R` so its current comes off `--limit-ma`;
   - never armed with nothing on +OUT (`buck-load-qtpy/README.md`);
   - it switches only with VIN at 12–15 V or more;

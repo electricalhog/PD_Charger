@@ -81,7 +81,7 @@ def exchange(cfg: dict, command: str, timeout: float = 2.0) -> dict:
     return {"ok": reply.get("kind") not in ("ERR",), "port": port, "reply": reply, "line": line}
 
 
-TEL_FIELDS = ("vin_mv", "vout_mv", "iout_ma", "pout_mw", "pvi_mw", "duty_pm", "stages", "temp_mv")
+TEL_FIELDS = ("vin_mv", "vout_mv", "iout_ma", "pout_mw", "pvi_mw", "psrc_mw", "duty_pm", "stages", "temp_mv")
 BALLASTS = (10, 1)
 
 
@@ -104,7 +104,7 @@ def load_limit_ma(contract_ma: int, contract_mv: int, parallel_ohm: float) -> in
 
     The bench's 25.3 Ω sits on VBUS beside the load (bench/README.md) and the load
     knows nothing of it: at 28 V it takes 1.1 A of a 3 A contract.  The firmware
-    caps its power at 0.8 · V_in · limit_ma, so pass it what is left.
+    caps its power at the contract (through its efficiency curve), so pass it what is left.
     """
     if parallel_ohm <= 0:
         return contract_ma
@@ -118,7 +118,7 @@ def load_limit_ma(contract_ma: int, contract_mv: int, parallel_ohm: float) -> in
 
 def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, contract_mv: int = 0,
              vin_min_mv: int = 0, clear: bool = False, period_s: float = 0.05, ballast: int = 10,
-             stages: int = 1, parallel_ohm: float = 0.0) -> dict:
+             stages: int = 1, parallel_ohm: float = 0.0, at_source: bool = False) -> dict:
     """Hold the load at each power target in ``p_mw`` for ``seconds``.
 
     Sends ``cmd`` every 50 ms (the firmware faults after 250 ms without one),
@@ -133,6 +133,10 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
     (1 = phase 2 alone, 4.5 A; 2 = phases 1+3, 9 A; 3 = all).  ``limit_ma`` is
     the contract current; with ``parallel_ohm`` the current of a fixed
     resistor on VBUS at ``contract_mv`` is taken off it first.
+
+    ``at_source``: each ``p_mw`` is the source's power (the charger's
+    output), which the load converts through its measured efficiency curve
+    (firmware 0.4.0+); ``psrc_mw`` in ``TEL`` is that estimate while it runs.
     """
     import json
 
@@ -148,6 +152,9 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
     if stages > caps["max_stages"]:
         raise ToolError(f"load firmware switches at most {caps['max_stages']} stage(s): {caps['line']}",
                         hint="stages > 1 needs the multi-phase build (bu load flash --multi-phase); ASK FIRST")
+    if at_source and tuple(int(x) for x in (caps["version"] or "0.0.0").split(".")[:2]) < (0, 4):
+        raise ToolError(f"load firmware has no source-power target: {caps['line']}",
+                        hint="flash buck-load-qtpy 0.4.0 or later (bu load flash --multi-phase)")
     load_ma = load_limit_ma(limit_ma, contract_mv, parallel_ohm)
     port = _port(cfg)
     try:
@@ -165,7 +172,7 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
         seq = (seq + 1) & 0xFF
         ser.write((f"cmd seq={seq} arm={int(arm)} clear={int(clear_fault)} p_mw={target if arm else 0} "
                    f"limit_ma={load_ma} contract_mv={contract_mv} vin_min_mv={vin_min_mv} "
-                   f"ballast={ballast} stages={stages}\n").encode())
+                   f"ballast={ballast} stages={stages}" + (" src=1" if at_source else "") + "\n").encode())
 
     def drain(armed: bool) -> None:
         nonlocal buf

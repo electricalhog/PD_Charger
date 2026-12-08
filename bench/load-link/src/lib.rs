@@ -15,7 +15,7 @@
 
 /// 7-bit I2C address of the load.
 pub const ADDRESS: u8 = 0x55;
-pub const VERSION: u8 = 2;
+pub const VERSION: u8 = 3;
 pub const REG_COMMAND: u8 = 0x10;
 pub const REG_TELEMETRY: u8 = 0x20;
 pub const COMMAND_PERIOD_MS: u64 = 20;
@@ -98,8 +98,11 @@ pub struct Command {
     pub ballast: Ballast,
     /// Most phase stages the load may switch (1..=3; 0 is taken as 1).
     pub max_stages: u8,
-    /// Power target into the ballast [mW].
+    /// Power target [mW]: into the ballast, or at the source when
+    /// `p_at_source` (the load converts it through its efficiency curve).
     pub p_mw: u32,
+    /// `p_mw` is the source's power (the charger's output), not the ballast's.
+    pub p_at_source: bool,
     /// Contract operating current the input must stay under [mA].
     pub limit_ma: u16,
     /// Contract voltage [mV].
@@ -123,7 +126,8 @@ impl Command {
         b[2] = (self.arm as u8)
             | ((self.clear_fault as u8) << 1)
             | ((self.ballast as u8 & 0x3) << 2)
-            | ((self.max_stages & 0x3) << 4);
+            | ((self.max_stages & 0x3) << 4)
+            | ((self.p_at_source as u8) << 6);
         b[3..7].copy_from_slice(&self.p_mw.to_le_bytes());
         b[7..9].copy_from_slice(&self.limit_ma.to_le_bytes());
         b[9..11].copy_from_slice(&self.contract_mv.to_le_bytes());
@@ -149,6 +153,7 @@ impl Command {
             clear_fault: b[2] & 2 != 0,
             ballast: Ballast::from_u8((b[2] >> 2) & 0x3).ok_or(FrameError::Field)?,
             max_stages: (b[2] >> 4) & 0x3,
+            p_at_source: b[2] & 0x40 != 0,
             p_mw: u32::from_le_bytes([b[3], b[4], b[5], b[6]]),
             limit_ma: u16_at(7),
             contract_mv: u16_at(9),
@@ -260,6 +265,9 @@ pub struct Telemetry {
     pub pout_mw: u32,
     /// Output power from V_out · I_out [mW], the cross-check on the resistor value.
     pub pvi_mw: u32,
+    /// Source power for `pout_mw` through the load's efficiency curve [mW]
+    /// (an estimate, 0 while not running).
+    pub psrc_mw: u32,
     /// Duty cycle [0.1 %].
     pub duty_permille: u16,
     /// NTC divider voltage [mV] (no conversion to temperature).
@@ -267,7 +275,7 @@ pub struct Telemetry {
 }
 
 impl Telemetry {
-    pub const LEN: usize = 24;
+    pub const LEN: usize = 28;
 
     pub fn encode(&self) -> [u8; Self::LEN] {
         let mut b = [0u8; Self::LEN];
@@ -283,7 +291,8 @@ impl Telemetry {
         b[18..20].copy_from_slice(&self.duty_permille.to_le_bytes());
         b[20..22].copy_from_slice(&self.temp_mv.to_le_bytes());
         b[22] = (self.stages & 0x3) | ((self.ballast as u8 & 0x3) << 4);
-        b[23] = crc8(&b[..23]);
+        b[23..27].copy_from_slice(&self.psrc_mw.to_le_bytes());
+        b[27] = crc8(&b[..27]);
         b
     }
 
@@ -291,7 +300,7 @@ impl Telemetry {
         if b.len() != Self::LEN {
             return Err(FrameError::Length);
         }
-        if crc8(&b[..23]) != b[23] {
+        if crc8(&b[..27]) != b[27] {
             return Err(FrameError::Crc);
         }
         if b[0] != VERSION {
@@ -312,6 +321,7 @@ impl Telemetry {
             pvi_mw: u32_at(14),
             duty_permille: u16_at(18),
             temp_mv: u16_at(20),
+            psrc_mw: u32_at(23),
         })
     }
 }
@@ -329,7 +339,7 @@ mod tests {
     #[test]
     fn command_round_trip() {
         let c = Command { seq: 7, arm: true, clear_fault: false, ballast: Ballast::R1, max_stages: 2,
-                          p_mw: 70_000, limit_ma: 2100, contract_mv: 28000, vin_min_mv: 25000 };
+                          p_mw: 70_000, p_at_source: true, limit_ma: 2100, contract_mv: 28000, vin_min_mv: 25000 };
         assert_eq!(Command::decode(&c.encode()), Ok(c));
     }
 
@@ -337,7 +347,7 @@ mod tests {
     fn telemetry_round_trip() {
         let t = Telemetry { seq: 9, state: State::Running, fault: Fault::BallastMismatch, ballast: Ballast::R1,
                             stages: 3, vin_mv: 27950, vout_mv: 8360, iout_ma: 8310, pout_mw: 69_890,
-                            pvi_mw: 69_470, duty_permille: 303, temp_mv: 1650 };
+                            pvi_mw: 69_470, psrc_mw: 84_100, duty_permille: 303, temp_mv: 1650 };
         assert_eq!(Telemetry::decode(&t.encode()), Ok(t));
     }
 
@@ -349,7 +359,7 @@ mod tests {
         assert_eq!(Telemetry::decode(&[0u8; 5]), Err(FrameError::Length));
         let mut t = Telemetry::default().encode();
         t[0] = 1;
-        t[23] = crc8(&t[..23]);
+        t[27] = crc8(&t[..27]);
         assert_eq!(Telemetry::decode(&t), Err(FrameError::Version));
         let mut c = Command::default().encode();
         c[2] |= 0x3 << 2; // ballast code 3

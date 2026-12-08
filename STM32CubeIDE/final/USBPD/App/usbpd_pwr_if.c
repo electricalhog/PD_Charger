@@ -166,11 +166,19 @@ USBPD_StatusTypeDef USBPD_PWR_IF_SetProfile(uint8_t PortNum)
       return USBPD_ERROR;
     }
   }
-  else if (BSP_ERROR_NONE != BSP_USBPD_PWR_VBUSSetVoltage_Fixed(PortNum, _mv,
-                                                                DPM_Ports[PortNum].DPM_RequestedCurrent,
-                                                                DPM_Ports[PortNum].DPM_RequestedCurrent))
+  else
   {
-    return USBPD_ERROR;
+    /* Fixed: MaxOperatingCurrent is the contracted PDO's current, the
+     * regulator's current limit (pd_vbus.c, 2026-12-08). */
+    uint32_t _pdo = 0u;
+    const uint32_t _pdo_ma = pd_policy_lookup(DPM_Ports[PortNum].DPM_RDOPosition, &_pdo)
+                             ? (_pdo & 0x3FFu) * 10u : 0u;
+    if (BSP_ERROR_NONE != BSP_USBPD_PWR_VBUSSetVoltage_Fixed(PortNum, _mv,
+                                                             DPM_Ports[PortNum].DPM_RequestedCurrent,
+                                                             _pdo_ma))
+    {
+      return USBPD_ERROR;
+    }
   }
 #if PD_OWNS_VBUS
   /* PS_RDY goes out when this returns USBPD_OK, so wait for VBUS to be in

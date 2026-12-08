@@ -10,8 +10,9 @@
 //! Two ballasts ([`Presets`]): the original 10 Ω / 10 W and, from 2026-12-07,
 //! 1 Ω / 100 W.  The host picks one with each command; the load takes it when
 //! it arms.  Neither preset can overload the other resistor: the 10 Ω preset
-//! trips at 1.5 A (2.3 W into 1 Ω), and the 1 Ω preset's 9.1 V over-voltage
-//! trip is 8.2 W into 10 Ω.
+//! trips at 1.5 A (2.3 W into 1 Ω), and the 1 Ω preset on the 10 Ω draws a
+//! tenth of the current it expects, which trips `BallastMismatch` within
+//! 50 ms of V_out passing 1 V.
 //!
 //! Phases are staged as the buck's own firmware did (`_20v_Buck_Converter.c`
 //! `write_pwm`): phase 2 alone, then phases 1+3 (the pin pair on GPIO4/5),
@@ -39,8 +40,15 @@ pub struct Params {
     /// Output over-current trip for this ballast [mA] (the active stage's
     /// trip in [`Stages`] applies too).
     pub iout_trip_ma: i32,
-    /// Efficiency assumed when converting output power to input current.
-    pub eta: f32,
+    /// Efficiency from the source (the charger's output) to the ballast, by
+    /// output power: (P_out [mW], efficiency [per mille]), rising P_out,
+    /// linear between points and flat past the ends.  It includes the cable
+    /// and contacts from the charger to the load.  [`Params::eta`].
+    pub eta_curve: &'static [(u32, u16)],
+    /// Share of the contract's power (contract_mv · limit_ma) the load plans
+    /// to draw through the efficiency curve [per mille]: headroom under the
+    /// source's current limit for the curve's error and the control ripple.
+    pub contract_use_permille: u32,
     /// Maximum duty cycle [0.1 %].
     pub duty_max_permille: u32,
     /// Setpoint slew up / down [mV per ms].  Down must stay slower than the
@@ -73,7 +81,9 @@ impl Params {
         p_ballast_max_mw: 7_000,
         vout_trip_margin_mv: 1_500,
         iout_trip_ma: 1_500,
-        eta: 0.80,
+        // Not measured for the 10 Ω: the 0.8 assumed until 2026-12-08.
+        eta_curve: &[(0, 800)],
+        contract_use_permille: 1000,
         duty_max_permille: 900,
         slew_up_mv_per_ms: 5.0,
         slew_down_mv_per_ms: 2.0,
@@ -99,18 +109,66 @@ impl Params {
         ..Params::BENCH_10R_10W
     };
 
-    /// 1 Ω / 100 W ballast (2026-12-07), derated to 70 W like the 10 Ω (8.37 V,
-    /// 8.4 A).  A 100 W power resistor of this kind is rated on a heat sink.
-    /// The over-voltage trip is 9.07 V (82 W), the current trip 10 A.  R·C_out is
-    /// 8.4 ms, far faster than the 2 V/s step-down.
+    /// 1 Ω / 100 W ballast (2026-12-07) on a large heat sink with good
+    /// convection: the user rates it for 140 W peak at an 8-in-10-minute duty
+    /// (2026-12-08); the duty is the host's job.  140 W is 11.83 V, 11.8 A
+    /// (stage 3).  The over-voltage trip is 12.62 V (157 W), the current trip
+    /// 14 A.  R·C_out is 8.4 ms, far faster than the 2 V/s step-down.
+    ///
+    /// Measured 2026-12-08 (bench/results/2026-12-08/load-cal): 1.0155 Ω hot
+    /// (scope on its terminals against the user's ammeter in its loop, 9-10.4 A;
+    /// 1.009 Ω at 70 W), and the efficiency from the charger's output (its own
+    /// V_out · I_out) to the resistor (CH1² / 1.0155 Ω), 28 V contract, 20 s
+    /// steps.  At 28 V / 5 A the contract caps P_out at about 114 W (137 W from
+    /// the charger, 4.9 A).
     pub const BENCH_1R_100W: Params = Params {
-        r_ballast_mohm: 1_000,
-        p_ballast_max_mw: 70_000,
+        r_ballast_mohm: 1_015,
+        eta_curve: &[
+            (6_900, 554),
+            (13_500, 679),
+            (18_500, 746),
+            (29_000, 766),
+            (48_200, 808),
+            (68_000, 830),
+            (83_600, 828),
+            (93_000, 827),
+            (102_300, 832),
+            (108_700, 834),
+        ],
+        contract_use_permille: 980,
+        p_ballast_max_mw: 140_000,
         vout_trip_margin_mv: 700,
-        iout_trip_ma: 10_000,
+        iout_trip_ma: 14_000,
         check_min_ma: 1_000,
         ..Params::BENCH_10R_10W
     };
+
+    /// Efficiency from the source to the ballast at `p_out_mw` (the curve).
+    pub fn eta(&self, p_out_mw: f32) -> f32 {
+        let c = self.eta_curve;
+        let (first, last) = (c[0], c[c.len() - 1]);
+        if p_out_mw <= first.0 as f32 {
+            return first.1 as f32 / 1000.0;
+        }
+        for w in c.windows(2) {
+            let ((p0, e0), (p1, e1)) = (w[0], w[1]);
+            if p_out_mw <= p1 as f32 {
+                let t = (p_out_mw - p0 as f32) / (p1 - p0) as f32;
+                return (e0 as f32 + t * (e1 as f32 - e0 as f32)) / 1000.0;
+            }
+        }
+        last.1 as f32 / 1000.0
+    }
+
+    /// The output power the source's `p_src_mw` gives through the curve:
+    /// P_out = eta(P_out) · P_src (fixed point, a few iterations).
+    pub fn p_out_for_source(&self, p_src_mw: f32) -> f32 {
+        let mut p = p_src_mw * self.eta(p_src_mw);
+        for _ in 0..4 {
+            p = p_src_mw * self.eta(p);
+        }
+        p
+    }
 
     /// Highest V_out the ballast allows: sqrt(P_max · R) [mV].
     pub fn vout_max_mv(&self) -> f32 {
@@ -184,6 +242,9 @@ pub struct Output {
     pub pout_mw: u32,
     /// V_out · I_out [mW] (0 for a negative current reading).
     pub pvi_mw: u32,
+    /// Source power the efficiency curve gives for `pout_mw` [mW] (0 while
+    /// not running).
+    pub psrc_mw: u32,
 }
 
 impl Output {
@@ -279,6 +340,9 @@ impl Controller {
         let pout_mw = (m.vout_mv as u64 * m.vout_mv as u64 / p.r_ballast_mohm as u64) as u32;
         let pvi_mw = (m.vout_mv as u64 * m.iout_ma.max(0) as u64 / 1000) as u32;
         let mut out = Output { state: self.state, fault: self.fault, ballast: self.ballast, pout_mw, pvi_mw, ..Default::default() };
+        if self.state == State::Running && pout_mw > 0 {
+            out.psrc_mw = (pout_mw as f32 / p.eta(pout_mw as f32)) as u32;
+        }
         if self.state != State::Running {
             self.integ = 0.0;
             self.stages = 0;
@@ -320,9 +384,11 @@ impl Controller {
         if self.check_ms > p.check_ms {
             return self.trip(Fault::BallastMismatch);
         }
-        // Input current estimated from output power.
+        // Source current estimated from output power through the curve, at
+        // the contract voltage (the source's side of the cable).
+        let v_src_mv = if c.contract_mv > 0 { c.contract_mv as f32 } else { m.vin_mv as f32 };
         let pout_mw = m.vout_mv as f32 * m.vout_mv as f32 / p.r_ballast_mohm as f32;
-        let iin_est_ma = pout_mw / (p.eta * m.vin_mv as f32) * 1000.0;
+        let iin_est_ma = pout_mw / (p.eta(pout_mw) * v_src_mv) * 1000.0;
         self.oc_ms = if iin_est_ma > c.limit_ma as f32 * 1.15 { self.oc_ms + dt_ms } else { 0 };
         if self.oc_ms > p.input_oc_ms {
             return self.trip(Fault::InputOverCurrent);
@@ -333,8 +399,11 @@ impl Controller {
         let max_stages = c.stages_allowed();
         let i_cap = st.imax_ma[(max_stages - 1) as usize] as f32;
         let p_stage_mw = i_cap * i_cap * p.r_ballast_mohm as f32 / 1e6;
-        let p_contract_mw = p.eta * m.vin_mv as f32 * c.limit_ma as f32 / 1000.0;
-        let p_allowed = (c.p_mw as f32)
+        let p_contract_mw =
+            p.p_out_for_source(v_src_mv * c.limit_ma as f32 / 1000.0 * p.contract_use_permille as f32 / 1000.0);
+        // The host's target is at the ballast, or at the source (`p_at_source`).
+        let p_target_mw = if c.p_at_source { p.p_out_for_source(c.p_mw as f32) } else { c.p_mw as f32 };
+        let p_allowed = p_target_mw
             .min(p.p_ballast_max_mw as f32)
             .min(p_contract_mw)
             .min(p_stage_mw)
@@ -372,13 +441,13 @@ mod tests {
     const P: Params = Params::BENCH_10R_10W;
 
     fn cmd(arm: bool, p_mw: u32) -> Command {
-        Command { seq: 1, arm, clear_fault: false, ballast: Ballast::R10, max_stages: 1, p_mw, limit_ma: 500,
+        Command { seq: 1, arm, clear_fault: false, ballast: Ballast::R10, max_stages: 1, p_mw, p_at_source: false, limit_ma: 500,
                   contract_mv: 9000, vin_min_mv: 8100 }
     }
 
     /// 1 Ω at a 28 V / 3 A contract with every stage allowed.
     fn cmd_1r(p_mw: u32, max_stages: u8) -> Command {
-        Command { seq: 1, arm: true, clear_fault: false, ballast: Ballast::R1, max_stages, p_mw, limit_ma: 3000,
+        Command { seq: 1, arm: true, clear_fault: false, ballast: Ballast::R1, max_stages, p_mw, p_at_source: false, limit_ma: 3000,
                   contract_mv: 28000, vin_min_mv: 25000 }
     }
 
@@ -495,16 +564,16 @@ mod tests {
     }
 
     #[test]
-    fn vout_limits_are_about_8_4_v_for_both_ballasts() {
+    fn vout_limits_are_8_4_v_and_11_9_v() {
         assert!((P.vout_max_mv() - 8366.6).abs() < 1.0);
-        assert!((Params::BENCH_1R_100W.vout_max_mv() - 8366.6).abs() < 1.0);
+        assert!((Params::BENCH_1R_100W.vout_max_mv() - 11920.6).abs() < 1.0);
     }
 
     #[test]
     fn one_ohm_stages_up_to_the_pair_and_reaches_30w() {
         let mut c = Controller::new(B, true);
         let mut vout = 0.0;
-        let o = sim_r(&mut c, cmd_1r(30_000, 2), 28_000, 4000, &mut vout, 1.0);
+        let o = sim_r(&mut c, cmd_1r(30_000, 2), 28_000, 4000, &mut vout, 1.015);
         assert_eq!((o.state, o.ballast, o.stages), (State::Running, Ballast::R1, 2));
         // sqrt(30 W · 1 Ω) = 5.48 V, 5.5 A: above the 4.5 A up-threshold.
         assert!((vout - 5477.0).abs() < 100.0, "vout {vout}");
@@ -516,38 +585,83 @@ mod tests {
     fn one_stage_caps_one_ohm_at_20w() {
         let mut c = Controller::new(B, true);
         let mut vout = 0.0;
-        let o = sim_r(&mut c, cmd_1r(30_000, 1), 28_000, 4000, &mut vout, 1.0);
+        let o = sim_r(&mut c, cmd_1r(30_000, 1), 28_000, 4000, &mut vout, 1.015);
         assert_eq!((o.state, o.stages), (State::Running, 1));
-        // 4.5 A² · 1 Ω = 20.25 W
-        assert!(o.pout_mw <= 20_400 && o.pout_mw >= 19_500, "pout {}", o.pout_mw);
+        // 4.5 A² · 1.015 Ω = 20.55 W
+        assert!(o.pout_mw <= 20_700 && o.pout_mw >= 19_800, "pout {}", o.pout_mw);
     }
 
     #[test]
     fn power_above_65_w_is_commanded_and_capped_at_70() {
         let mut c = Controller::new(B, true);
         let mut vout = 0.0;
-        let mut k = cmd_1r(90_000, 3);
-        k.limit_ma = 5000; // a 5 A contract: 0.8 · 28 V · 5 A = 112 W
-        let o = sim_r(&mut c, k, 28_000, 6000, &mut vout, 1.0);
+        let mut k = cmd_1r(70_000, 3);
+        k.limit_ma = 5000;
+        let o = sim_r(&mut c, k, 28_000, 6000, &mut vout, 1.015);
         assert_eq!((o.state, o.stages), (State::Running, 2)); // 8.4 A: under the 9 A step to three
         assert!(o.pout_mw <= 70_500 && o.pout_mw >= 68_000, "pout {}", o.pout_mw);
+    }
+
+    #[test]
+    fn one_ohm_runs_three_stages_and_the_contract_caps_it() {
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        let mut k = cmd_1r(140_000, 3);
+        k.limit_ma = 5000; // a 5 A contract: 0.834 · 0.98 · 28 V · 5 A = 114.4 W
+        let o = sim_r(&mut c, k, 28_000, 8000, &mut vout, 1.015);
+        assert_eq!((o.state, o.stages), (State::Running, 3)); // 10.6 A
+        assert!(o.pout_mw <= 114_800 && o.pout_mw >= 113_000, "pout {}", o.pout_mw);
+        // ... and the source side of that is the contract's 98 %.
+        assert!((o.psrc_mw as i32 - 137_200).abs() < 1_000, "psrc {}", o.psrc_mw);
+        // An uncapped contract stops at the ballast's 140 W.
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        let mut k = cmd_1r(200_000, 3);
+        k.limit_ma = 8000;
+        let o = sim_r(&mut c, k, 28_000, 8000, &mut vout, 1.015);
+        assert_eq!((o.state, o.stages), (State::Running, 3));
+        assert!(o.pout_mw <= 140_500 && o.pout_mw >= 137_000, "pout {}", o.pout_mw);
+    }
+
+    #[test]
+    fn efficiency_curve_interpolates_and_holds_its_ends() {
+        let p = Params::BENCH_1R_100W;
+        assert!((p.eta(1_000.0) - 0.554).abs() < 1e-4);
+        assert!((p.eta(200_000.0) - 0.834).abs() < 1e-4);
+        assert!((p.eta(23_750.0) - 0.756).abs() < 1e-3); // halfway 18.5 -> 29 W
+        // P_out = eta(P_out) · P_src
+        let po = p.p_out_for_source(120_000.0);
+        assert!((po - 120_000.0 * p.eta(po)).abs() < 10.0, "p_out {po}");
+    }
+
+    #[test]
+    fn a_source_target_is_converted_through_the_curve() {
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        let mut k = cmd_1r(120_000, 3);
+        k.limit_ma = 5000;
+        k.p_at_source = true;
+        let o = sim_r(&mut c, k, 28_000, 8000, &mut vout, 1.015);
+        // About 99.6 W at the ballast (eta 0.83) and 120 W at the source.
+        assert!((o.pout_mw as i32 - 99_600).abs() < 1_000, "pout {}", o.pout_mw);
+        assert!((o.psrc_mw as i32 - 120_000).abs() < 1_200, "psrc {}", o.psrc_mw);
     }
 
     #[test]
     fn stages_come_back_down_with_hysteresis() {
         let mut c = Controller::new(B, true);
         let mut vout = 0.0;
-        sim_r(&mut c, cmd_1r(30_000, 2), 28_000, 4000, &mut vout, 1.0);
+        sim_r(&mut c, cmd_1r(30_000, 2), 28_000, 4000, &mut vout, 1.015);
         // 16 W = 4.0 A: inside the 3.5..4.5 A band, stays on the pair.
-        let o = sim_r(&mut c, cmd_1r(16_000, 2), 28_000, 3000, &mut vout, 1.0);
+        let o = sim_r(&mut c, cmd_1r(16_000, 2), 28_000, 3000, &mut vout, 1.015);
         assert_eq!(o.stages, 2);
         // 9 W = 3.0 A: back to phase 2 alone.
-        let o = sim_r(&mut c, cmd_1r(9_000, 2), 28_000, 3000, &mut vout, 1.0);
+        let o = sim_r(&mut c, cmd_1r(9_000, 2), 28_000, 3000, &mut vout, 1.015);
         assert_eq!(o.stages, 1);
         // Lowering the cap while running drops the stages at once.
-        let o = sim_r(&mut c, cmd_1r(30_000, 2), 28_000, 4000, &mut vout, 1.0);
+        let o = sim_r(&mut c, cmd_1r(30_000, 2), 28_000, 4000, &mut vout, 1.015);
         assert_eq!(o.stages, 2);
-        let o = sim_r(&mut c, cmd_1r(30_000, 1), 28_000, 1, &mut vout, 1.0);
+        let o = sim_r(&mut c, cmd_1r(30_000, 1), 28_000, 1, &mut vout, 1.015);
         assert_eq!(o.stages, 1);
     }
 
@@ -567,7 +681,7 @@ mod tests {
         let mut k = cmd(true, 7_000);
         k.limit_ma = 3000;
         k.vin_min_mv = 25_000;
-        let o = sim_r(&mut c, k, 28_000, 4000, &mut vout, 1.0);
+        let o = sim_r(&mut c, k, 28_000, 4000, &mut vout, 1.015);
         assert_eq!((o.state, o.fault), (State::Fault, Fault::OutputOverCurrent));
         assert!(vout < 1700.0, "tripped at {vout} mV");
     }
@@ -576,7 +690,7 @@ mod tests {
     fn stage_one_current_trip_is_6_a() {
         let mut c = Controller::new(B, true);
         let mut vout = 0.0;
-        sim_r(&mut c, cmd_1r(9_000, 1), 28_000, 3000, &mut vout, 1.0);
+        sim_r(&mut c, cmd_1r(9_000, 1), 28_000, 3000, &mut vout, 1.015);
         let m = Measurement { vin_mv: 28_000, vout_mv: vout as u32, iout_ma: 6_100 };
         let o = c.step(m, Some((cmd_1r(9_000, 1), 0)), 1);
         assert_eq!(o.fault, Fault::OutputOverCurrent);

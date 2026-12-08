@@ -166,6 +166,13 @@
  * 5 A e-marked cable (above). */
 #define PD_EPR_28V_CURRENT_MA       5000u
 
+/* Fixed contracts: the regulator's current limit is the contracted PDO's
+ * current (pd_vbus.c fixed_ilim, 2026-12-08, user: "5 A, raise the latch"),
+ * at most this.  The SW_OCP latch (CCM_OCP_MA_DEFAULT) sits at ID_MON's full
+ * scale, about 5.3 A, so 5 A leaves about 0.3 A for transients.  The board
+ * was noted as a 100 W design (regulator_config.h, CCM_OCP_MA_DEFAULT). */
+#define PD_FIXED_ILIM_MAX_MA        5000u
+
 /**
  * PD_EPR_PDO_36V_ENABLE / PD_EPR_PDO_48V_ENABLE — 36 and 48 V fixed EPR PDOs
  * (the next object positions after 28 V), each behind its own bench option
@@ -321,6 +328,8 @@ _Static_assert(PD_SRC_MAX_CURRENT_MA >= 100u && PD_SRC_MAX_CURRENT_MA <= 3000u,
                "PD_SRC_MAX_CURRENT_MA: 100..3000 mA (above 3 A needs a 5 A e-marked cable)");
 _Static_assert(PD_EPR_28V_CURRENT_MA >= 100u && PD_EPR_28V_CURRENT_MA <= 5000u,
                "PD_EPR_28V_CURRENT_MA: 100..5000 mA");
+_Static_assert(PD_FIXED_ILIM_MAX_MA >= PD_EPR_28V_CURRENT_MA && PD_FIXED_ILIM_MAX_MA <= 5000u,
+               "PD_FIXED_ILIM_MAX_MA: the largest fixed PDO current .. 5000 mA (ID_MON full scale about 5.3 A)");
 /* PD_BENCH_15V / PD_BENCH_20V (bench options).  At the old 20 V/s up-slew
  * 15 and 20 V had to be reached in steps (5 -> 9 -> 15 -> 20 V); at 80 V/s
  * (2026-10-11) 5 -> 20 V takes 188 ms, so every SPR PDO is reachable

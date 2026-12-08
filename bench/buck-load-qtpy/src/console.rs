@@ -126,11 +126,19 @@ async fn handle(tx: &mut Sender<'static, UsbDriver>, line: &[u8]) {
                 });
                 let _ = write!(
                     out,
-                    "ERR usage: cmd seq=N arm=0|1 clear=0|1 p_mw=N limit_ma=N contract_mv=N vin_min_mv=N [ballast=10|1] [stages=1..3]"
+                    "ERR usage: cmd seq=N arm=0|1 clear=0|1 p_mw=N limit_ma=N contract_mv=N vin_min_mv=N [ballast=10|1] [stages=1..3] [src=0|1]"
                 );
             }
         },
         b"status" | b"?" => status(&mut out),
+        b"trip" => {
+            // The 8 control periods (1 ms) before the latest fault, oldest first.
+            let trip = SHARED.lock(|s| s.borrow().diag.trip);
+            let _ = write!(out, "TRIP");
+            for (ma, counts, st, mv) in trip {
+                let _ = write!(out, " {}/{:.1}/{}/{}", ma, counts, st, mv);
+            }
+        }
         b"bootsel" => return bootsel(tx).await,
         b"version" => {
             let _ = write!(
@@ -142,7 +150,7 @@ async fn handle(tx: &mut Sender<'static, UsbDriver>, line: &[u8]) {
             );
         }
         b"help" => {
-            let _ = write!(out, "HELP cmd ... | status | bootsel | version (1200 baud = bootsel)");
+            let _ = write!(out, "HELP cmd ... | status | trip | bootsel | version (1200 baud = bootsel)");
         }
         _ => {
             let _ = write!(out, "ERR unknown command");
@@ -166,6 +174,7 @@ fn parse_command(args: &[u8]) -> Option<Command> {
             b"clear" => c.clear_fault = n != 0,
             b"p_mw" => c.p_mw = n,
             b"ballast" => c.ballast = Ballast::from_ohms(n)?,
+            b"src" => c.p_at_source = n != 0,
             b"stages" => c.max_stages = u8::try_from(n).ok().filter(|s| (1..=load_link::MAX_STAGES).contains(s))?,
             b"limit_ma" => c.limit_ma = n16()?,
             b"contract_mv" => c.contract_mv = n16()?,
@@ -183,7 +192,7 @@ fn telemetry(out: &mut Line) {
     });
     let _ = write!(
         out,
-        "TEL seq={} state={} fault={} enable={} ballast={} stages={} vin_mv={} vout_mv={} iout_ma={} pout_mw={} pvi_mw={} \
+        "TEL seq={} state={} fault={} enable={} ballast={} stages={} vin_mv={} vout_mv={} iout_ma={} pout_mw={} pvi_mw={} psrc_mw={} \
          duty_pm={} temp_mv={}",
         t.seq,
         t.state.name(),
@@ -196,6 +205,7 @@ fn telemetry(out: &mut Line) {
         t.iout_ma,
         t.pout_mw,
         t.pvi_mw,
+        t.psrc_mw,
         t.duty_permille,
         t.temp_mv
     );
@@ -210,7 +220,7 @@ fn status(out: &mut Line) {
     let _ = write!(
         out,
         "STATUS state={} fault={} enable={} ballast={} stages={} vin_mv={} vout_mv={} iout_ma={} duty_pm={} pout_mw={} \
-         pvi_mw={} temp_mv={} \
+         pvi_mw={} psrc_mw={} temp_mv={} \
          raw26={:.1} raw27={:.1} raw28={:.1} raw29={:.1} izero={:.1} cmds={} bad_cmds={} seq={} cmd_age_ms=",
         t.state.name(),
         t.fault.name(),
@@ -223,6 +233,7 @@ fn status(out: &mut Line) {
         t.duty_permille,
         t.pout_mw,
         t.pvi_mw,
+        t.psrc_mw,
         t.temp_mv,
         d.raw26,
         d.raw27,

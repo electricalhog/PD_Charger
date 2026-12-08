@@ -68,24 +68,40 @@ pub const ADC_REF_MV: f32 = 3300.0;
 pub const ADC_FULL_SCALE: f32 = 4096.0;
 
 /// Voltage taps [ADC counts per volt, 12-bit].  The 3.3k/330 dividers are
-/// 11.0 nominal (124 counts/V); the port used 118.5 for both.  Recalibrated
-/// 2026-12-07 at a 20 V contract with the 1 ohm on +OUT
-/// (bench/results/2026-12-07/load-1r/):
-/// - VIN: against the charger's own V_out (19.95-19.99 V, 1-2.3 A, cable
-///   drop not removed): the port's scale read 1.0886 low.
-/// - +OUT: against the scope on the resistor's terminals (CH1, 4.1-6.3 V):
-///   1.056-1.075 low, mean 1.066.  So V_out is the resistor's voltage at
-///   about 4-6 A (lead drop folded into the gain), which is what V²/R needs.
+/// 11.0 nominal (124 counts/V); the port used 118.5 for both.
+/// - VIN: against the charger's own V_out at a 20 V contract (19.95-19.99 V,
+///   1-2.3 A, cable drop not removed), 2026-12-07: the port's scale read
+///   1.0886 low.  At 28 V on 2026-12-08 it read 27.73-27.76 V, steady, with
+///   the charger's own reading at 27.84-28.27 V: not changed.
+/// - +OUT: against the scope on the resistor's terminals (CH1, 2.6-8.3 V,
+///   1 ohm, stages 1 and 2), 2026-12-08, least squares: V = (raw - 24.4) /
+///   109.1, within 0.07 V.  V_out is the resistor's voltage: the lead drop
+///   scales with V here, so it sits in the gain.  The zero is above the ADC's
+///   own (12.5 counts at 0 V), so +OUT reads 0 below about 0.1 V.
+///   (2026-12-07: 111.2, no zero.)
 pub const VIN_COUNTS_PER_V: f32 = 108.9;
-pub const VOUT_COUNTS_PER_V: f32 = 111.2;
+pub const VOUT_COUNTS_PER_V: f32 = 109.1;
+pub const VOUT_ZERO_COUNTS: f32 = 24.4;
 
-/// Current sense [counts per amp].  The port's 36.5 read 0.718 of the current
-/// through the 1 ohm (CH1 / 1.00 ohm, 4.09 A) with phase 2 alone, 2026-12-07,
-/// so 26.2.  With phases 1+3 it read 0.49 of it instead (0.68 at this scale):
-/// the sense gain depends on the phases running, cause unknown (one shunt R6
-/// after all three inductors on the schematic).  The zero is measured at run
-/// time while every driver is disabled.
-pub const I_COUNTS_PER_A: f32 = 26.2;
+/// Current sense [counts per amp] for each phase stage (index = stages - 1).
+/// The sense gain depends on which phases run, cause unknown (one shunt R6
+/// after all three inductors on the schematic).  Against the current through
+/// the 1 ohm (scope CH1 / 1.00 ohm):
+/// - stage 1 (phase 2): 2026-12-07, the port's 36.5 read 0.718 of it at
+///   4.09 A, so 26.2.  2026-12-08: 26.2 reads 0.975-1.019 at 2.6-4.3 A.
+/// - stage 2 (phases 1+3): 2026-12-08, 16.8 read 0.917-0.934 of CH1 / 1 ohm
+///   at 5.4-8.3 A, so 15.5; then 15.5 read 0.989 of the user's ammeter in
+///   the resistor loop at 8.28 A, so 15.3.
+/// - stage 3 (all): 2026-12-08, the first two periods after the hand-over
+///   at 9.3 A (`trip` snapshot) read 212-218 counts (15.5 read 14 A there
+///   and tripped).  Steady steps at 23.0 against the user's ammeter in the
+///   resistor loop (9.07, 9.57, 10.04, 10.35 A) read 1.009, 1.033, 1.061,
+///   1.076: not proportional, so 24.0, the mean (within 3.5 % from 9 to
+///   10.4 A).
+/// The ammeter and CH1 put the hot 1 ohm at 1.0155 ohm (1.009 at 70 W), so
+/// CH1 / 1.00 ohm reads about 1.5 % high: stage 1 (26.2) is on that basis.
+/// The zero is measured at run time while every driver is disabled.
+pub const I_COUNTS_PER_A: [f32; 3] = [26.2, 15.3, 24.0];
 
 /// PWM period TOP + 1 = 285 counts at 125 MHz = 438.6 kHz, the port's
 /// MAX_DUTY (120000 / FREQUENCY 420).
@@ -106,11 +122,15 @@ pub fn vin_mv(raw: f32) -> u32 {
 }
 
 pub fn vout_mv(raw: f32) -> u32 {
-    (raw * 1000.0 / VOUT_COUNTS_PER_V) as u32
+    // A negative float casts to 0.
+    ((raw - VOUT_ZERO_COUNTS) * 1000.0 / VOUT_COUNTS_PER_V) as u32
 }
 
-pub fn amps_ma(raw: f32, zero: f32) -> i32 {
-    ((raw - zero) * 1000.0 / I_COUNTS_PER_A) as i32
+/// Output current with `stages` phase stages switching (0 = off: stage 1's
+/// scale, the current is zero anyway).
+pub fn amps_ma(raw: f32, zero: f32, stages: u8) -> i32 {
+    let k = I_COUNTS_PER_A[(stages.clamp(1, 3) - 1) as usize];
+    ((raw - zero) * 1000.0 / k) as i32
 }
 
 /// Duty [0.1 %] -> PWM compare value, first-order dithered across control

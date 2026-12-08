@@ -1,6 +1,6 @@
 [package]
 name = "buck-load-qtpy"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 description = "Buck converter as a power-target load, QT Py RP2040, commanded over its USB console"
 license = "MIT"

@@ -83,6 +83,18 @@ static void pps_enter(uint32_t cl_ma)
     pd_status.pps_cl_ma    = cl_ma;
 }
 
+/* Fixed contract: the current limit is the contracted PDO's current
+ * (usbpd_pwr_if.c passes it as MaxOperatingCurrent), so the 28 V EPR PDO at
+ * 5 A gets 5 A.  Until 2026-12-08 it was CCM_ILIM_MA_DEFAULT (3 A) for every
+ * fixed contract, which folded V_out at 3.1 A on a 5 A contract.  Anything
+ * outside 1..PD_FIXED_ILIM_MAX_MA falls back to the default.  Attach and
+ * vSafe5V (VBUSOn) and VBUS off restore the default. */
+static void fixed_ilim(uint32_t pdo_ma)
+{
+    regulator_ccm_ilim_ma = (pdo_ma >= 1u && pdo_ma <= PD_FIXED_ILIM_MAX_MA)
+                            ? (uint16_t)pdo_ma : (uint16_t)CCM_ILIM_MA_DEFAULT;
+}
+
 /* Back to the fixed-contract settings: a fixed request, VBUS off (detach,
  * Hard Reset). */
 static void pps_leave(void)
@@ -318,6 +330,7 @@ int32_t BSP_USBPD_PWR_VBUSOn(uint32_t Instance)
     }
 
     /* Attach or the end of a Hard Reset: vSafe5V. */
+    fixed_ilim(0u);
     pd_interface_notify_voltage_contract(5000u);
     if (regulator_get_state() == REGULATOR_STATE_IDLE)
     {
@@ -343,6 +356,7 @@ int32_t BSP_USBPD_PWR_VBUSOff(uint32_t Instance)
     }
     pd_interface_notify_disconnect();   /* target 0, regulator_stop(): switch open, OUTPUT_DIS on */
     pps_leave();
+    fixed_ilim(0u);
     vbus_off_tick = HAL_GetTick();
     vbus_seen_on  = false;
     return BSP_ERROR_NONE;
@@ -361,7 +375,6 @@ int32_t BSP_USBPD_PWR_VBUSSetVoltage_Fixed(uint32_t Instance,
                                            uint32_t MaxOperatingCurrent)
 {
     (void)OperatingCurrent;
-    (void)MaxOperatingCurrent;
     if (Instance >= USBPD_PWR_INSTANCES_NBR) { return BSP_ERROR_WRONG_PARAM; }
 
     /* Never set anything the PDO table does not offer. */
@@ -375,6 +388,7 @@ int32_t BSP_USBPD_PWR_VBUSSetVoltage_Fixed(uint32_t Instance,
         return BSP_ERROR_NONE;
     }
     pps_leave();
+    fixed_ilim(MaxOperatingCurrent);
     pd_interface_notify_voltage_contract(VbusTargetInmv);
     return BSP_ERROR_NONE;
 }

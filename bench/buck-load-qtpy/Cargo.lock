@@ -85,7 +85,7 @@ dependencies = [
 
 [[package]]
 name = "buck-load-qtpy"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cortex-m",
  "cortex-m-rt",
@@ -756,7 +756,7 @@ checksum = "11d3d7f243d5c5a8b9bb5d6dd2b1602c0cb0b9db1621bafc7ed66e35ff9fe092"
 
 [[package]]
 name = "load-control"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "libm",
  "load-link",
@@ -764,7 +764,7 @@ dependencies = [
 
 [[package]]
 name = "load-link"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "lock_api"
