@@ -2,19 +2,31 @@
 //! runs under `cargo test` on the host.
 //!
 //! The load is a synchronous buck into a ballast resistor R, so output power
-//! is set through the output voltage: V* = sqrt(P* · R).  The current sense
-//! on the buck is scaled for tens of amps and is only used as an over-current
-//! trip; power is computed from V_out.
+//! is set through the output voltage: V* = sqrt(P* · R).  The buck's current
+//! sense (total output current, scaled for tens of amps) trips over-current,
+//! checks that the resistor is the one selected, and stages the phases; power
+//! is computed from V_out.
+//!
+//! Two ballasts ([`Presets`]): the original 10 Ω / 10 W and, from 2026-12-07,
+//! 1 Ω / 100 W.  The host picks one with each command; the load takes it when
+//! it arms.  Neither preset can overload the other resistor: the 10 Ω preset
+//! trips at 1.5 A (2.3 W into 1 Ω), and the 1 Ω preset's 9.1 V over-voltage
+//! trip is 8.2 W into 10 Ω.
+//!
+//! Phases are staged as the buck's own firmware did (`_20v_Buck_Converter.c`
+//! `write_pwm`): phase 2 alone, then phases 1+3 (the pin pair on GPIO4/5),
+//! then all three, with hysteresis on the current the setpoint implies.  The
+//! host caps the stage count; the default (1) keeps phase 2 alone, as before.
 //!
 //! Every call to [`Controller::step`] gets fresh measurements, the latest
-//! command from the sink and its age, and returns the duty cycle and whether
-//! the gate drivers may switch.  Anything that is not `Running` returns
-//! `enable = false`, which the board maps to all DISABLE lines high (both
-//! FETs off): stopping by "0 % duty" would leave the low side switching and
-//! pull the output capacitor's energy back into VBUS.
+//! command and its age, and returns the duty cycle and which phases may
+//! switch.  Anything that is not `Running` returns `stages = 0`, which the
+//! board maps to all DISABLE lines high (both FETs off): stopping by "0 %
+//! duty" would leave the low side switching and pull the output capacitor's
+//! energy back into VBUS.
 #![no_std]
 
-use load_link::{Command, Fault, State};
+use load_link::{Ballast, Command, Fault, MAX_STAGES, State};
 
 #[derive(Clone, Copy, Debug)]
 pub struct Params {
@@ -24,7 +36,8 @@ pub struct Params {
     pub p_ballast_max_mw: u32,
     /// Output over-voltage trip above the ballast's voltage limit [mV].
     pub vout_trip_margin_mv: u32,
-    /// Output over-current trip [mA].
+    /// Output over-current trip for this ballast [mA] (the active stage's
+    /// trip in [`Stages`] applies too).
     pub iout_trip_ma: i32,
     /// Efficiency assumed when converting output power to input current.
     pub eta: f32,
@@ -46,6 +59,11 @@ pub struct Params {
     pub input_oc_ms: u32,
     /// Command age after which a running load faults [ms].
     pub watchdog_ms: u32,
+    /// Ballast check: once V_out / R is at least this [mA] (and V_out ≥ 1 V),
+    /// the measured current must be within a factor 2 of it ...
+    pub check_min_ma: u32,
+    /// ... or the load faults after this long [ms].
+    pub check_ms: u32,
 }
 
 impl Params {
@@ -65,6 +83,9 @@ impl Params {
         vin_sag_ms: 5,
         input_oc_ms: 20,
         watchdog_ms: load_link::WATCHDOG_MS as u32,
+        // V_out / 10 Ω reaches 1 A only above the 8.4 V limit: no check.
+        check_min_ma: 1_000,
+        check_ms: 50,
     };
 
     /// The 10 Ω / 10 W ballast overloaded to 25 W for short bench runs (Dan, 2026-10-19:
@@ -78,9 +99,67 @@ impl Params {
         ..Params::BENCH_10R_10W
     };
 
+    /// 1 Ω / 100 W ballast (2026-12-07), derated to 70 W like the 10 Ω (8.37 V,
+    /// 8.4 A).  A 100 W power resistor of this kind is rated on a heat sink.
+    /// The over-voltage trip is 9.07 V (82 W), the current trip 10 A.  R·C_out is
+    /// 8.4 ms, far faster than the 2 V/s step-down.
+    pub const BENCH_1R_100W: Params = Params {
+        r_ballast_mohm: 1_000,
+        p_ballast_max_mw: 70_000,
+        vout_trip_margin_mv: 700,
+        iout_trip_ma: 10_000,
+        check_min_ma: 1_000,
+        ..Params::BENCH_10R_10W
+    };
+
     /// Highest V_out the ballast allows: sqrt(P_max · R) [mV].
     pub fn vout_max_mv(&self) -> f32 {
         libm::sqrtf(self.p_ballast_max_mw as f32 * self.r_ballast_mohm as f32)
+    }
+}
+
+/// Phase staging of the three-phase buck, on the output current the setpoint
+/// implies (V_cmd / R).  Index 0 = stage 1 (phase 2 alone), 1 = stage 2
+/// (phases 1+3), 2 = stage 3 (all three).
+#[derive(Clone, Copy, Debug)]
+pub struct Stages {
+    /// Go up from stage n+1 above `up_ma[n]` ...
+    pub up_ma: [u32; 2],
+    /// ... and back down below `down_ma[n]`.
+    pub down_ma: [u32; 2],
+    /// Most output current with at most n+1 stages allowed [mA]; caps the power.
+    pub imax_ma: [u32; 3],
+    /// Output over-current trip while n+1 stages switch [mA].
+    pub trip_ma: [i32; 3],
+}
+
+impl Stages {
+    /// The buck firmware staged at 5 and 10 A of measured current, no
+    /// hysteresis; 4.5 / 9 A up and 3.5 / 8 A down here, 4.5 A per phase.
+    pub const BUCK: Stages = Stages {
+        up_ma: [4_500, 9_000],
+        down_ma: [3_500, 8_000],
+        imax_ma: [4_500, 9_000, 13_500],
+        trip_ma: [6_000, 11_000, 15_000],
+    };
+}
+
+/// The ballasts the load knows and the phase staging.
+#[derive(Clone, Copy, Debug)]
+pub struct Presets {
+    pub r10: Params,
+    pub r1: Params,
+    pub stages: Stages,
+}
+
+impl Presets {
+    pub const BENCH: Presets = Presets { r10: Params::BENCH_10R_10W, r1: Params::BENCH_1R_100W, stages: Stages::BUCK };
+
+    pub fn params(&self, b: Ballast) -> &Params {
+        match b {
+            Ballast::R10 => &self.r10,
+            Ballast::R1 => &self.r1,
+        }
     }
 }
 
@@ -95,39 +174,58 @@ pub struct Measurement {
 pub struct Output {
     pub state: State,
     pub fault: Fault,
-    /// Gate drivers may switch (DISABLE low on the active phase).
-    pub enable: bool,
+    /// The ballast whose limits apply.
+    pub ballast: Ballast,
+    /// Phase stages that may switch: 0 = every DISABLE high, 1 = phase 2,
+    /// 2 = phases 1+3, 3 = all three.
+    pub stages: u8,
     pub duty_permille: u16,
     /// V_out^2 / R [mW].
     pub pout_mw: u32,
+    /// V_out · I_out [mW] (0 for a negative current reading).
+    pub pvi_mw: u32,
+}
+
+impl Output {
+    /// Gate drivers may switch.
+    pub fn enable(&self) -> bool {
+        self.stages > 0
+    }
 }
 
 pub struct Controller {
-    params: Params,
+    presets: Presets,
+    ballast: Ballast,
     state: State,
     fault: Fault,
     v_cmd_mv: f32,
     integ: f32,
     sag_ms: u32,
     oc_ms: u32,
+    check_ms: u32,
+    stages: u8,
 }
 
 impl Controller {
     /// `power_stage` false: telemetry only, never arms (NoPowerStage).
-    pub fn new(params: Params, power_stage: bool) -> Self {
+    pub fn new(presets: Presets, power_stage: bool) -> Self {
         Self {
-            params,
+            presets,
+            ballast: Ballast::R10,
             state: if power_stage { State::Off } else { State::NoPowerStage },
             fault: Fault::None,
             v_cmd_mv: 0.0,
             integ: 0.0,
             sag_ms: 0,
             oc_ms: 0,
+            check_ms: 0,
+            stages: 0,
         }
     }
 
+    /// Limits of the ballast in force.
     pub fn params(&self) -> &Params {
-        &self.params
+        self.presets.params(self.ballast)
     }
 
     fn trip(&mut self, fault: Fault) {
@@ -138,9 +236,7 @@ impl Controller {
     /// One control period.  `cmd` is the latest valid command and its age in
     /// ms (None if none ever arrived).
     pub fn step(&mut self, m: Measurement, cmd: Option<(Command, u32)>, dt_ms: u32) -> Output {
-        let p = self.params;
-        let pout_mw = (m.vout_mv as u64 * m.vout_mv as u64 / p.r_ballast_mohm as u64) as u32;
-        let fresh = cmd.filter(|(_, age)| *age <= p.watchdog_ms).map(|(c, _)| c);
+        let fresh = cmd.filter(|(_, age)| *age <= self.params().watchdog_ms).map(|(c, _)| c);
 
         match self.state {
             State::NoPowerStage => {}
@@ -154,48 +250,53 @@ impl Controller {
                 }
             }
             State::Off => {
-                if let Some(c) = fresh
-                    && c.arm
-                    && c.limit_ma > 0
-                    && m.vin_mv >= p.vbus_lost_mv
-                    && m.vin_mv >= c.vin_min_mv as u32
-                {
-                    // Bumpless: start from whatever the output capacitor holds.
-                    self.v_cmd_mv = m.vout_mv as f32;
-                    self.integ = 0.0;
-                    self.sag_ms = 0;
-                    self.oc_ms = 0;
-                    self.state = State::Running;
+                if let Some(c) = fresh {
+                    // Report (and later arm with) the ballast the host names.
+                    self.ballast = c.ballast;
+                    if c.arm && c.limit_ma > 0 && m.vin_mv >= self.params().vbus_lost_mv && m.vin_mv >= c.vin_min_mv as u32
+                    {
+                        // Bumpless: start from whatever the output capacitor holds.
+                        self.v_cmd_mv = m.vout_mv as f32;
+                        self.integ = 0.0;
+                        self.sag_ms = 0;
+                        self.oc_ms = 0;
+                        self.check_ms = 0;
+                        self.stages = 1;
+                        self.state = State::Running;
+                    }
                 }
             }
             State::Running => match fresh {
                 None => self.trip(Fault::Watchdog),
                 Some(c) if !c.arm => self.state = State::Off,
-                Some(c) => self.run(m, c, dt_ms, pout_mw),
+                // A different resistor needs other limits: stop, re-arm next period.
+                Some(c) if c.ballast != self.ballast => self.state = State::Off,
+                Some(c) => self.run(m, c, dt_ms),
             },
         }
 
+        let p = *self.params();
+        let pout_mw = (m.vout_mv as u64 * m.vout_mv as u64 / p.r_ballast_mohm as u64) as u32;
+        let pvi_mw = (m.vout_mv as u64 * m.iout_ma.max(0) as u64 / 1000) as u32;
+        let mut out = Output { state: self.state, fault: self.fault, ballast: self.ballast, pout_mw, pvi_mw, ..Default::default() };
         if self.state != State::Running {
             self.integ = 0.0;
-            return Output { state: self.state, fault: self.fault, enable: false, duty_permille: 0, pout_mw };
+            self.stages = 0;
+            return out;
         }
         let duty = if m.vin_mv == 0 {
             0.0
         } else {
             self.v_cmd_mv * 1000.0 / m.vin_mv as f32 + self.integ
         };
-        let duty = duty.clamp(0.0, p.duty_max_permille as f32);
-        Output {
-            state: self.state,
-            fault: self.fault,
-            enable: true,
-            duty_permille: duty as u16,
-            pout_mw,
-        }
+        out.duty_permille = duty.clamp(0.0, p.duty_max_permille as f32) as u16;
+        out.stages = self.stages;
+        out
     }
 
-    fn run(&mut self, m: Measurement, c: Command, dt_ms: u32, pout_mw: u32) {
-        let p = self.params;
+    fn run(&mut self, m: Measurement, c: Command, dt_ms: u32) {
+        let p = *self.params();
+        let st = self.presets.stages;
         if m.vin_mv < p.vbus_lost_mv {
             return self.trip(Fault::VbusLost);
         }
@@ -203,22 +304,41 @@ impl Controller {
         if self.sag_ms > p.vin_sag_ms {
             return self.trip(Fault::VinSag);
         }
-        if m.iout_ma > p.iout_trip_ma {
+        let stage_idx = (self.stages.clamp(1, MAX_STAGES) - 1) as usize;
+        if m.iout_ma > p.iout_trip_ma.min(st.trip_ma[stage_idx]) {
             return self.trip(Fault::OutputOverCurrent);
         }
         if m.vout_mv as f32 > p.vout_max_mv() + p.vout_trip_margin_mv as f32 {
             return self.trip(Fault::OutputOverVoltage);
         }
+        // The resistor is the one selected: I_out ≈ V_out / R.
+        let i_expect_ma = m.vout_mv as f32 * 1000.0 / p.r_ballast_mohm as f32;
+        let off = m.vout_mv >= 1000
+            && i_expect_ma >= p.check_min_ma as f32
+            && !(0.5 * i_expect_ma..=2.0 * i_expect_ma).contains(&(m.iout_ma as f32));
+        self.check_ms = if off { self.check_ms + dt_ms } else { 0 };
+        if self.check_ms > p.check_ms {
+            return self.trip(Fault::BallastMismatch);
+        }
         // Input current estimated from output power.
-        let iin_est_ma = pout_mw as f32 / (p.eta * m.vin_mv as f32) * 1000.0;
+        let pout_mw = m.vout_mv as f32 * m.vout_mv as f32 / p.r_ballast_mohm as f32;
+        let iin_est_ma = pout_mw / (p.eta * m.vin_mv as f32) * 1000.0;
         self.oc_ms = if iin_est_ma > c.limit_ma as f32 * 1.15 { self.oc_ms + dt_ms } else { 0 };
         if self.oc_ms > p.input_oc_ms {
             return self.trip(Fault::InputOverCurrent);
         }
 
-        // Power the target may use: host target, ballast rating, contract.
+        // Power the target may use: host target, ballast rating, contract, and
+        // the current the allowed phase stages carry.
+        let max_stages = c.stages_allowed();
+        let i_cap = st.imax_ma[(max_stages - 1) as usize] as f32;
+        let p_stage_mw = i_cap * i_cap * p.r_ballast_mohm as f32 / 1e6;
         let p_contract_mw = p.eta * m.vin_mv as f32 * c.limit_ma as f32 / 1000.0;
-        let p_allowed = (c.p_mw as f32).min(p.p_ballast_max_mw as f32).min(p_contract_mw).max(0.0);
+        let p_allowed = (c.p_mw as f32)
+            .min(p.p_ballast_max_mw as f32)
+            .min(p_contract_mw)
+            .min(p_stage_mw)
+            .max(0.0);
         let v_target = libm::sqrtf(p_allowed * p.r_ballast_mohm as f32)
             .min(m.vin_mv as f32 * p.duty_max_permille as f32 / 1000.0)
             .min(p.vout_max_mv());
@@ -231,6 +351,16 @@ impl Controller {
         }
         self.integ = (self.integ + p.ki * (self.v_cmd_mv - m.vout_mv as f32) * dt)
             .clamp(-p.integ_limit_permille, p.integ_limit_permille);
+
+        // Phase staging on the current the setpoint implies.
+        let i_set = self.v_cmd_mv * 1000.0 / p.r_ballast_mohm as f32;
+        let mut s = self.stages.clamp(1, MAX_STAGES);
+        if s < max_stages && i_set > st.up_ma[(s - 1) as usize] as f32 {
+            s += 1;
+        } else if s > 1 && i_set < st.down_ma[(s - 2) as usize] as f32 {
+            s -= 1;
+        }
+        self.stages = s.min(max_stages);
     }
 }
 
@@ -238,38 +368,53 @@ impl Controller {
 mod tests {
     use super::*;
 
+    const B: Presets = Presets::BENCH;
     const P: Params = Params::BENCH_10R_10W;
 
-    fn cmd(arm: bool, p_mw: u16) -> Command {
-        Command { seq: 1, arm, clear_fault: false, p_mw, limit_ma: 500, contract_mv: 9000, vin_min_mv: 8100 }
+    fn cmd(arm: bool, p_mw: u32) -> Command {
+        Command { seq: 1, arm, clear_fault: false, ballast: Ballast::R10, max_stages: 1, p_mw, limit_ma: 500,
+                  contract_mv: 9000, vin_min_mv: 8100 }
     }
 
-    /// Ideal buck into R with a first-order output: V_out follows duty·V_in.
-    fn sim(ctrl: &mut Controller, c: Command, vin: u32, ms: u32, vout: &mut f32) -> Output {
+    /// 1 Ω at a 28 V / 3 A contract with every stage allowed.
+    fn cmd_1r(p_mw: u32, max_stages: u8) -> Command {
+        Command { seq: 1, arm: true, clear_fault: false, ballast: Ballast::R1, max_stages, p_mw, limit_ma: 3000,
+                  contract_mv: 28000, vin_min_mv: 25000 }
+    }
+
+    /// Ideal buck into `r_ohm` with a first-order output: V_out follows duty·V_in.
+    fn sim_r(ctrl: &mut Controller, c: Command, vin: u32, ms: u32, vout: &mut f32, r_ohm: f32) -> Output {
         let mut out = Output::default();
         for _ in 0..ms {
-            let m = Measurement { vin_mv: vin, vout_mv: *vout as u32, iout_ma: (*vout / 10.0) as i32 };
+            let m = Measurement { vin_mv: vin, vout_mv: *vout as u32, iout_ma: (*vout / r_ohm) as i32 };
             out = ctrl.step(m, Some((c, 0)), 1);
-            let target = if out.enable { out.duty_permille as f32 / 1000.0 * vin as f32 } else { 0.0 };
+            if out.state == State::Fault {
+                return out;
+            }
+            let target = if out.enable() { out.duty_permille as f32 / 1000.0 * vin as f32 } else { 0.0 };
             *vout += (target - *vout) * 0.05; // ~20 ms time constant
         }
         out
     }
 
+    fn sim(ctrl: &mut Controller, c: Command, vin: u32, ms: u32, vout: &mut f32) -> Output {
+        sim_r(ctrl, c, vin, ms, vout, 10.0)
+    }
+
     #[test]
     fn telemetry_only_build_never_arms() {
-        let mut c = Controller::new(P, false);
+        let mut c = Controller::new(B, false);
         let o = c.step(Measurement { vin_mv: 9000, ..Default::default() }, Some((cmd(true, 2000), 0)), 1);
         assert_eq!(o.state, State::NoPowerStage);
-        assert!(!o.enable);
+        assert!(!o.enable());
     }
 
     #[test]
     fn reaches_power_target_through_vout() {
-        let mut c = Controller::new(P, true);
+        let mut c = Controller::new(B, true);
         let mut vout = 0.0;
         let o = sim(&mut c, cmd(true, 2500), 9000, 3000, &mut vout);
-        assert_eq!(o.state, State::Running);
+        assert_eq!((o.state, o.stages), (State::Running, 1));
         // sqrt(2.5 W · 10 Ω) = 5.0 V
         assert!((vout - 5000.0).abs() < 100.0, "vout {vout}");
         assert!((o.pout_mw as i32 - 2500).abs() < 120, "pout {}", o.pout_mw);
@@ -278,7 +423,7 @@ mod tests {
     #[test]
     fn contract_current_caps_power() {
         // 9 V · 0.5 A · 0.8 = 3.6 W allowed although 6 W was asked.
-        let mut c = Controller::new(P, true);
+        let mut c = Controller::new(B, true);
         let mut vout = 0.0;
         let o = sim(&mut c, cmd(true, 6000), 9000, 3000, &mut vout);
         assert!(o.pout_mw <= 3700 && o.pout_mw >= 3400, "pout {}", o.pout_mw);
@@ -286,7 +431,7 @@ mod tests {
 
     #[test]
     fn ballast_rating_caps_power() {
-        let mut c = Controller::new(P, true);
+        let mut c = Controller::new(B, true);
         let mut vout = 0.0;
         let mut k = cmd(true, 20_000);
         k.limit_ma = 3000;
@@ -298,16 +443,16 @@ mod tests {
 
     #[test]
     fn disarm_disables_immediately_and_watchdog_latches() {
-        let mut c = Controller::new(P, true);
+        let mut c = Controller::new(B, true);
         let mut vout = 0.0;
         sim(&mut c, cmd(true, 1000), 9000, 200, &mut vout);
         let m = Measurement { vin_mv: 9000, vout_mv: vout as u32, iout_ma: 300 };
         let o = c.step(m, Some((cmd(false, 0), 0)), 1);
-        assert_eq!((o.state, o.enable), (State::Off, false));
+        assert_eq!((o.state, o.enable()), (State::Off, false));
 
         sim(&mut c, cmd(true, 1000), 9000, 200, &mut vout);
         let o = c.step(m, Some((cmd(true, 1000), P.watchdog_ms + 1)), 1);
-        assert_eq!((o.state, o.fault, o.enable), (State::Fault, Fault::Watchdog, false));
+        assert_eq!((o.state, o.fault, o.enable()), (State::Fault, Fault::Watchdog, false));
         // Clearing needs clear_fault with arm low.
         let mut clr = cmd(false, 0);
         clr.clear_fault = true;
@@ -317,13 +462,13 @@ mod tests {
 
     #[test]
     fn vin_sag_and_vbus_loss_trip() {
-        let mut c = Controller::new(P, true);
+        let mut c = Controller::new(B, true);
         let mut vout = 0.0;
         sim(&mut c, cmd(true, 1000), 9000, 200, &mut vout);
         let o = sim(&mut c, cmd(true, 1000), 7000, 10, &mut vout); // under 8.1 V for 10 ms
         assert_eq!(o.fault, Fault::VinSag);
 
-        let mut c = Controller::new(P, true);
+        let mut c = Controller::new(B, true);
         sim(&mut c, cmd(true, 1000), 9000, 200, &mut vout);
         let o = c.step(Measurement { vin_mv: 1000, vout_mv: 3000, iout_ma: 300 }, Some((cmd(true, 1000), 0)), 1);
         assert_eq!(o.fault, Fault::VbusLost);
@@ -331,7 +476,7 @@ mod tests {
 
     #[test]
     fn does_not_arm_without_contract_or_with_low_vin() {
-        let mut c = Controller::new(P, true);
+        let mut c = Controller::new(B, true);
         let mut k = cmd(true, 1000);
         k.limit_ma = 0;
         assert_eq!(c.step(Measurement { vin_mv: 9000, ..Default::default() }, Some((k, 0)), 1).state, State::Off);
@@ -340,7 +485,7 @@ mod tests {
 
     #[test]
     fn step_down_is_slew_limited() {
-        let mut c = Controller::new(P, true);
+        let mut c = Controller::new(B, true);
         let mut vout = 0.0;
         sim(&mut c, cmd(true, 3600), 9000, 3000, &mut vout); // ~6 V
         let before = c.v_cmd_mv;
@@ -350,7 +495,102 @@ mod tests {
     }
 
     #[test]
-    fn vout_limit_for_10w_10ohm_is_about_8_4_v() {
+    fn vout_limits_are_about_8_4_v_for_both_ballasts() {
         assert!((P.vout_max_mv() - 8366.6).abs() < 1.0);
+        assert!((Params::BENCH_1R_100W.vout_max_mv() - 8366.6).abs() < 1.0);
+    }
+
+    #[test]
+    fn one_ohm_stages_up_to_the_pair_and_reaches_30w() {
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        let o = sim_r(&mut c, cmd_1r(30_000, 2), 28_000, 4000, &mut vout, 1.0);
+        assert_eq!((o.state, o.ballast, o.stages), (State::Running, Ballast::R1, 2));
+        // sqrt(30 W · 1 Ω) = 5.48 V, 5.5 A: above the 4.5 A up-threshold.
+        assert!((vout - 5477.0).abs() < 100.0, "vout {vout}");
+        assert!((o.pout_mw as i32 - 30_000).abs() < 1_200, "pout {}", o.pout_mw);
+        assert!((o.pvi_mw as i32 - o.pout_mw as i32).abs() < 200, "pvi {} pout {}", o.pvi_mw, o.pout_mw);
+    }
+
+    #[test]
+    fn one_stage_caps_one_ohm_at_20w() {
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        let o = sim_r(&mut c, cmd_1r(30_000, 1), 28_000, 4000, &mut vout, 1.0);
+        assert_eq!((o.state, o.stages), (State::Running, 1));
+        // 4.5 A² · 1 Ω = 20.25 W
+        assert!(o.pout_mw <= 20_400 && o.pout_mw >= 19_500, "pout {}", o.pout_mw);
+    }
+
+    #[test]
+    fn power_above_65_w_is_commanded_and_capped_at_70() {
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        let mut k = cmd_1r(90_000, 3);
+        k.limit_ma = 5000; // a 5 A contract: 0.8 · 28 V · 5 A = 112 W
+        let o = sim_r(&mut c, k, 28_000, 6000, &mut vout, 1.0);
+        assert_eq!((o.state, o.stages), (State::Running, 2)); // 8.4 A: under the 9 A step to three
+        assert!(o.pout_mw <= 70_500 && o.pout_mw >= 68_000, "pout {}", o.pout_mw);
+    }
+
+    #[test]
+    fn stages_come_back_down_with_hysteresis() {
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        sim_r(&mut c, cmd_1r(30_000, 2), 28_000, 4000, &mut vout, 1.0);
+        // 16 W = 4.0 A: inside the 3.5..4.5 A band, stays on the pair.
+        let o = sim_r(&mut c, cmd_1r(16_000, 2), 28_000, 3000, &mut vout, 1.0);
+        assert_eq!(o.stages, 2);
+        // 9 W = 3.0 A: back to phase 2 alone.
+        let o = sim_r(&mut c, cmd_1r(9_000, 2), 28_000, 3000, &mut vout, 1.0);
+        assert_eq!(o.stages, 1);
+        // Lowering the cap while running drops the stages at once.
+        let o = sim_r(&mut c, cmd_1r(30_000, 2), 28_000, 4000, &mut vout, 1.0);
+        assert_eq!(o.stages, 2);
+        let o = sim_r(&mut c, cmd_1r(30_000, 1), 28_000, 1, &mut vout, 1.0);
+        assert_eq!(o.stages, 1);
+    }
+
+    #[test]
+    fn one_ohm_preset_on_the_ten_ohm_resistor_faults() {
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        let o = sim_r(&mut c, cmd_1r(10_000, 1), 28_000, 4000, &mut vout, 10.0);
+        assert_eq!((o.state, o.fault), (State::Fault, Fault::BallastMismatch));
+        assert!(vout < 1500.0, "caught at {vout} mV");
+    }
+
+    #[test]
+    fn ten_ohm_preset_on_the_one_ohm_resistor_trips_over_current() {
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        let mut k = cmd(true, 7_000);
+        k.limit_ma = 3000;
+        k.vin_min_mv = 25_000;
+        let o = sim_r(&mut c, k, 28_000, 4000, &mut vout, 1.0);
+        assert_eq!((o.state, o.fault), (State::Fault, Fault::OutputOverCurrent));
+        assert!(vout < 1700.0, "tripped at {vout} mV");
+    }
+
+    #[test]
+    fn stage_one_current_trip_is_6_a() {
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        sim_r(&mut c, cmd_1r(9_000, 1), 28_000, 3000, &mut vout, 1.0);
+        let m = Measurement { vin_mv: 28_000, vout_mv: vout as u32, iout_ma: 6_100 };
+        let o = c.step(m, Some((cmd_1r(9_000, 1), 0)), 1);
+        assert_eq!(o.fault, Fault::OutputOverCurrent);
+    }
+
+    #[test]
+    fn changing_the_ballast_while_running_disarms_then_rearms_with_it() {
+        let mut c = Controller::new(B, true);
+        let mut vout = 0.0;
+        sim(&mut c, cmd(true, 2000), 20_000, 500, &mut vout);
+        let m = Measurement { vin_mv: 28_000, vout_mv: vout as u32, iout_ma: (vout / 10.0) as i32 };
+        let o = c.step(m, Some((cmd_1r(2000, 1), 0)), 1);
+        assert_eq!((o.state, o.enable(), o.ballast), (State::Off, false, Ballast::R10));
+        let o = c.step(m, Some((cmd_1r(2000, 1), 0)), 1);
+        assert_eq!((o.state, o.ballast, o.stages), (State::Running, Ballast::R1, 1));
     }
 }

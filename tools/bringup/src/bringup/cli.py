@@ -413,8 +413,16 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--contract-mv", type=int, default=0)
     g.add_argument("--vin-min-mv", type=int, default=0, help="fault if VIN stays below this [mV]")
     g.add_argument("--clear", action="store_true", help="clear a latched fault first")
+    g.add_argument("--ballast", type=int, default=10, choices=(10, 1),
+                   help="resistor on the buck output [ohm]: 10 (10 W) or 1 (100 W); sets the firmware's limits")
+    g.add_argument("--stages", type=int, default=1, choices=(1, 2, 3),
+                   help="most phase stages: 1 = phase 2 (4.5 A), 2 = phases 1+3 (9 A), 3 = all; >1 needs --multi-phase firmware")
+    g.add_argument("--parallel-ohm", type=float, default=0.0,
+                   help="fixed resistor on VBUS beside the load (25.3 on the bench): its V/R comes off --limit-ma")
     g = lo.add_parser("flash", help="build, BOOTSEL, write the UF2, wait for the console")
     g.add_argument("--power-stage", action="store_true", help="build with the gate drivers live (phase 2)")
+    g.add_argument("--multi-phase", action="store_true",
+                   help="also switch phases 1+3 when a run allows --stages > 1 (implies --power-stage)")
     g.add_argument("--no-build", action="store_true", help="flash the existing ELF")
 
     # bench USB-PD sink (bench/pd-sink-g431)
@@ -647,10 +655,11 @@ def dispatch(cfg: dict, a) -> dict:
         return pd.status(cfg)
     if c == "load":
         if a.op == "flash":
-            return load.flash(cfg, a.power_stage, not a.no_build)
+            return load.flash(cfg, a.power_stage, not a.no_build, a.multi_phase)
         if a.op == "run":
             return load.run_load(cfg, [int(x) for x in a.p_mw.split(",")], a.seconds, a.limit_ma,
-                                 a.contract_mv, a.vin_min_mv, a.clear)
+                                 a.contract_mv, a.vin_min_mv, a.clear, ballast=a.ballast, stages=a.stages,
+                                 parallel_ohm=a.parallel_ohm)
         return load.exchange(cfg, a.op, timeout=10.0 if a.op == "sarscan" else 2.0)
     if c == "sink":
         return sink.exchange(cfg, " ".join(a.words), a.timeout, a.until, a.wait)

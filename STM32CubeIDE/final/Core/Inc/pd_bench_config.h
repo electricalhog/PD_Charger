@@ -160,7 +160,11 @@
 #else
 #define PD_EPR_PDO_28V_ENABLE       0u
 #endif
-#define PD_EPR_28V_CURRENT_MA       3000u
+/* 5 A from 2026-12-07 (user): the QT Py buck load with a 1 ohm / 100 W ballast
+ * is the only VBUS load (the 25 ohm is off); 3 A capped it at 67 W.  The
+ * charger delivered 76 W at 28 V / 2.7 A that day.  EPR entry already needs the
+ * 5 A e-marked cable (above). */
+#define PD_EPR_28V_CURRENT_MA       5000u
 
 /**
  * PD_EPR_PDO_36V_ENABLE / PD_EPR_PDO_48V_ENABLE — 36 and 48 V fixed EPR PDOs

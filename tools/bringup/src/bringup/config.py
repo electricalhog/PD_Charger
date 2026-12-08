@@ -127,11 +127,13 @@ def gdb_exe() -> str | None:
 
 
 def run(cmd: list[str], cwd: Path | None = None, timeout: float | None = None,
-        input: str | None = None) -> subprocess.CompletedProcess:
+        input: str | None = None, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+    """``env`` adds to (not replaces) this process's environment."""
     try:
         return subprocess.run(
             cmd, cwd=cwd, timeout=timeout, input=input,
             capture_output=True, text=True, errors="replace",
+            env={**os.environ, **env} if env else None,
         )
     except FileNotFoundError as e:
         raise ToolError(f"executable not found: {cmd[0]}") from e

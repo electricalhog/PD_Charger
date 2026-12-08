@@ -1,8 +1,8 @@
 [package]
 name = "buck-load-qtpy"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
-description = "Buck converter as a power-target load, QT Py RP2040, commanded by the bench PD sink over I2C"
+description = "Buck converter as a power-target load, QT Py RP2040, commanded over its USB console"
 license = "MIT"
 publish = false
 
@@ -33,9 +33,12 @@ load-control = { path = "../load-control" }
 [features]
 # Switch phase 2 of the buck (src/board.rs).  Without it every gate pin is
 # held off (DISABLE high, PWM low) for the life of the program and the load
-# reports no_power_stage; the I2C link, ADC telemetry and USB console work
-# either way.
+# reports no_power_stage; the ADC telemetry and USB console work either way.
 power-stage = []
+# Also switch phases 1+3 (the MI/RX pin pair) when the host allows more than
+# one stage (`stages=2|3`): above 4.5 A, i.e. above 20 W into the 1 ohm.
+# Without it the pair stays parked and the load runs phase 2 alone.
+multi-phase = ["power-stage"]
 
 [profile.release]
 codegen-units = 1

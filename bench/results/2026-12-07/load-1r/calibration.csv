@@ -1,0 +1,4 @@
+step_mw,stages,load_vin_mv,load_vout_mv,load_iout_ma,scope_ch1_vavg_v,charger_vout_mv,charger_iout_ma,note
+15000,1,18331,3870,2935,4.088,19955,1008,old scales 118.5 counts/V and 36.5 counts/A; charger and scope from separate runs of the same step
+25000,2,18363,4996,2612,5.372,20507,1697,
+35000,2,18362,5924,3086,6.322,19989,2313,

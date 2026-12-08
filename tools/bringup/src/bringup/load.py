@@ -1,8 +1,12 @@
 """The bench buck load's own USB console (bench/buck-load-qtpy, QT Py RP2040).
 
-The sink commands the load over I2C (``bu sink load ...``); this module talks
-to the QT Py directly over its USB CDC port for what the sink cannot do:
-raw ADC counts, the link-pin check, and reflashing.
+The load is commanded over this USB CDC port (the I2C link to the sink was
+dropped 2026-10-06): ``run_load`` streams ``cmd`` lines at 20 Hz, ``exchange``
+sends one console command (``status``, ``version``, ``bootsel``).
+
+Two ballasts (2026-12-07): the 10 Ω / 10 W (``ballast=10``, the firmware's
+default) and the 1 Ω / 100 W (``ballast=1``).  More than one phase stage
+(``stages`` 2-3, above 4.5 A) needs a ``multi-phase`` build.
 
 ``flash`` builds the firmware, asks it (or the pico-sdk port firmware it
 replaced) to reboot into BOOTSEL, and writes a UF2 to the RPI-RP2 drive.  The
@@ -77,11 +81,44 @@ def exchange(cfg: dict, command: str, timeout: float = 2.0) -> dict:
     return {"ok": reply.get("kind") not in ("ERR",), "port": port, "reply": reply, "line": line}
 
 
-TEL_FIELDS = ("vin_mv", "vout_mv", "iout_ma", "pout_mw", "duty_pm", "temp_mv")
+TEL_FIELDS = ("vin_mv", "vout_mv", "iout_ma", "pout_mw", "pvi_mw", "duty_pm", "stages", "temp_mv")
+BALLASTS = (10, 1)
+
+
+def firmware_caps(cfg: dict) -> dict:
+    """``version`` reply as {"version", "power_stage", "ballasts", "max_stages"}.
+
+    Firmware before 0.3.0 reports no ``ballasts=``: it rejects the ``ballast``
+    and ``stages`` keys, so ``run_load`` refuses to drive it.
+    """
+    v = exchange(cfg, "version")
+    r = v["reply"]
+    words = v["line"].split()
+    ballasts = [int(x) for x in str(r.get("ballasts", "")).split(",") if x]
+    return {"line": v["line"], "version": words[2] if len(words) > 2 else None,
+            "power_stage": r.get("power_stage"), "ballasts": ballasts, "max_stages": r.get("max_stages", 1)}
+
+
+def load_limit_ma(contract_ma: int, contract_mv: int, parallel_ohm: float) -> int:
+    """The share of the contract current the load may draw beside a fixed resistor on VBUS.
+
+    The bench's 25.3 Ω sits on VBUS beside the load (bench/README.md) and the load
+    knows nothing of it: at 28 V it takes 1.1 A of a 3 A contract.  The firmware
+    caps its power at 0.8 · V_in · limit_ma, so pass it what is left.
+    """
+    if parallel_ohm <= 0:
+        return contract_ma
+    if contract_mv <= 0:
+        raise ToolError("--parallel-ohm needs --contract-mv (the fixed resistor's current is V/R)")
+    left = contract_ma - int(round(contract_mv / parallel_ohm))
+    if left <= 0:
+        raise ToolError(f"the {parallel_ohm} ohm on VBUS takes the whole {contract_ma} mA at {contract_mv} mV")
+    return left
 
 
 def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, contract_mv: int = 0,
-             vin_min_mv: int = 0, clear: bool = False, period_s: float = 0.05) -> dict:
+             vin_min_mv: int = 0, clear: bool = False, period_s: float = 0.05, ballast: int = 10,
+             stages: int = 1, parallel_ohm: float = 0.0) -> dict:
     """Hold the load at each power target in ``p_mw`` for ``seconds``.
 
     Sends ``cmd`` every 50 ms (the firmware faults after 250 ms without one),
@@ -90,10 +127,28 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
     ``arm=0`` frames, on a fault or an exception too, so the load never waits
     on its watchdog.  Per-step stats cover the second half of each step,
     after the 5 mV/ms V_out ramp.
+
+    ``ballast`` is the resistor on the buck output in ohms (10 or 1); the
+    firmware applies that ballast's limits.  ``stages`` caps the phase stages
+    (1 = phase 2 alone, 4.5 A; 2 = phases 1+3, 9 A; 3 = all).  ``limit_ma`` is
+    the contract current; with ``parallel_ohm`` the current of a fixed
+    resistor on VBUS at ``contract_mv`` is taken off it first.
     """
     import json
 
     import serial
+    if ballast not in BALLASTS:
+        raise ToolError(f"ballast {ballast} ohm unknown", hint=f"one of {BALLASTS}")
+    if not 1 <= stages <= 3:
+        raise ToolError("stages is 1..3")
+    caps = firmware_caps(cfg)
+    if ballast not in caps["ballasts"]:
+        raise ToolError(f"load firmware does not know ballast selection: {caps['line']}",
+                        hint="flash buck-load-qtpy 0.3.0 or later (bu load flash --power-stage)")
+    if stages > caps["max_stages"]:
+        raise ToolError(f"load firmware switches at most {caps['max_stages']} stage(s): {caps['line']}",
+                        hint="stages > 1 needs the multi-phase build (bu load flash --multi-phase); ASK FIRST")
+    load_ma = load_limit_ma(limit_ma, contract_mv, parallel_ohm)
     port = _port(cfg)
     try:
         ser = serial.Serial(port, 115200, timeout=0, write_timeout=1.0)
@@ -109,7 +164,8 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
         nonlocal seq
         seq = (seq + 1) & 0xFF
         ser.write((f"cmd seq={seq} arm={int(arm)} clear={int(clear_fault)} p_mw={target if arm else 0} "
-                   f"limit_ma={limit_ma} contract_mv={contract_mv} vin_min_mv={vin_min_mv}\n").encode())
+                   f"limit_ma={load_ma} contract_mv={contract_mv} vin_min_mv={vin_min_mv} "
+                   f"ballast={ballast} stages={stages}\n").encode())
 
     def drain(armed: bool) -> None:
         nonlocal buf
@@ -147,7 +203,7 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
                 target = p_mw[min(int(el // seconds), len(p_mw) - 1)]
                 send(True)
                 drain(True)
-                if tel and tel[-1].get("state") == "fault":
+                if tel and (tel[-1].get("state") == "fault" or tel[-1].get("kind") == "ERR"):
                     break
                 next_t += period_s
                 try:
@@ -179,7 +235,10 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
                 st[k] = {"min": min(v), "max": max(v), "mean": round(sum(v) / len(v))}
         steps.append(st)
     faults = [r for r in frames if r.get("fault") not in (None, "none")]
-    return {"ok": not faults and all(s["frames"] for s in steps), "port": port, "frames": len(frames),
+    errors = [r for r in tel if r.get("kind") == "ERR"]
+    return {"ok": not faults and not errors and all(s["frames"] for s in steps), "port": port,
+            "ballast_ohm": ballast, "max_stages": stages, "limit_ma": load_ma, "contract_ma": limit_ma,
+            "firmware": caps["line"], "errors": errors[:3], "frames": len(frames),
             "t0_unix": round(t0_unix, 3), "stopped_early": stopped,
             "fault": faults[0] if faults else None, "last": frames[-1] if frames else None,
             "steps": steps, "other_lines": [r for r in tel if r.get("kind") != "TEL"][:5], "file": rel(f)}
@@ -246,21 +305,35 @@ def _wait_console(cfg: dict, wait_s: float = 15.0) -> dict:
     raise ToolError(f"{PRODUCT} console did not come back: {last}")
 
 
-def flash(cfg: dict, power_stage: bool = False, build: bool = True) -> dict:
+def flash(cfg: dict, power_stage: bool = False, build: bool = True, multi_phase: bool = False) -> dict:
+    """``multi_phase`` (implies ``power_stage``) also switches phases 1+3 when a run allows stages > 1.
+
+    ``[load].toolchain`` in bringup.toml / bringup.local.toml overrides the
+    crate's rust-toolchain.toml pin (RUSTUP_TOOLCHAIN), e.g. "stable" on a
+    machine without the pinned release.
+    """
     steps = {}
+    power_stage = power_stage or multi_phase
     if build:
-        cmd = ["cargo", "build", "--release"] + (["--features", "power-stage"] if power_stage else [])
-        r = run(cmd, cwd=FIRMWARE_DIR, timeout=900)
+        feature = "multi-phase" if multi_phase else "power-stage" if power_stage else None
+        cmd = ["cargo", "build", "--release"] + (["--features", feature] if feature else [])
+        toolchain = cfg.get("load", {}).get("toolchain")
+        env = {"RUSTUP_TOOLCHAIN": toolchain} if toolchain else None
+        r = run(cmd, cwd=FIRMWARE_DIR, timeout=1800, env=env)
         if r.returncode != 0:
             raise ToolError("cargo build failed", stderr_tail=tail(r.stderr))
-        steps["build"] = " ".join(cmd)
+        steps["build"] = " ".join(cmd) + (f" (RUSTUP_TOOLCHAIN={toolchain})" if toolchain else "")
     uf2 = uf2_from_segments(elf_flash_segments(ELF.read_bytes()))
 
     import serial
     already = run(["findmnt", "-rn", "-o", "TARGET", "-S", "LABEL=RPI-RP2"])
     if already.returncode == 0 and already.stdout.strip():
         steps["bootsel"] = "already in the bootloader (RPI-RP2 mounted)"
-        return _write_uf2(cfg, uf2, steps, power_stage)
+        return _write_uf2(cfg, uf2, steps, power_stage, multi_phase)
+    if Path("/dev/disk/by-label/RPI-RP2").exists():
+        # In the bootloader but not mounted, e.g. after an earlier flash failed past BOOTSEL.
+        steps["bootsel"] = "already in the bootloader (RPI-RP2 present)"
+        return _write_uf2(cfg, uf2, steps, power_stage, multi_phase)
     port = _port(cfg)
     try:
         boot = exchange(cfg, "bootsel", timeout=2.0)
@@ -275,10 +348,10 @@ def flash(cfg: dict, power_stage: bool = False, build: bool = True) -> dict:
         with serial.Serial(port, 1200):
             time.sleep(0.2)
         steps["bootsel"] = "1200-baud touch"
-    return _write_uf2(cfg, uf2, steps, power_stage)
+    return _write_uf2(cfg, uf2, steps, power_stage, multi_phase)
 
 
-def _write_uf2(cfg: dict, uf2: bytes, steps: dict, power_stage: bool) -> dict:
+def _write_uf2(cfg: dict, uf2: bytes, steps: dict, power_stage: bool, multi_phase: bool = False) -> dict:
     mount = _rpi_rp2_mount()
     target = mount / "firmware.uf2"
     with open(target, "wb") as f:
@@ -286,6 +359,7 @@ def _write_uf2(cfg: dict, uf2: bytes, steps: dict, power_stage: bool) -> dict:
         f.flush()
     steps["uf2"] = f"{len(uf2) // 512} blocks -> {target}"
     v = _wait_console(cfg)
-    return {"ok": True, "elf": rel(ELF), "power_stage": power_stage, "steps": steps, "version": v["line"]}
+    return {"ok": True, "elf": rel(ELF), "power_stage": power_stage, "multi_phase": multi_phase, "steps": steps,
+            "version": v["line"]}
 
 

@@ -1,9 +1,10 @@
 //! USB CDC console on the QT Py's own USB port: the load's command link.
 //!
 //! One command per line, one reply line each:
-//! - `cmd seq=N arm=0|1 clear=0|1 p_mw=N limit_ma=N contract_mv=N vin_min_mv=N`:
-//!   the host's load command (load_link::Command; missing keys are 0, which
-//!   never arms).  Reply: `TEL ...`, the telemetry of the last control period.
+//! - `cmd seq=N arm=0|1 clear=0|1 p_mw=N limit_ma=N contract_mv=N vin_min_mv=N
+//!   [ballast=10|1] [stages=1..3]`: the host's load command
+//!   (load_link::Command; missing keys are 0, which never arms; a missing
+//!   `ballast` is the 10 Ω, missing `stages` is 1, phase 2 alone).  Reply: `TEL ...`, the telemetry of the last control period.
 //!   The host repeats it at about 20 Hz; after 250 ms without one a running
 //!   load faults (load_control watchdog).
 //! - `status` / `?`: `STATUS ...` with telemetry, raw ADC counts per GPIO and
@@ -27,7 +28,7 @@ use embassy_usb::class::cdc_acm::{CdcAcmClass, ControlChanged, Receiver, Sender,
 use embassy_usb::{Builder, Config, UsbDevice};
 use static_cell::StaticCell;
 
-use load_link::Command;
+use load_link::{Ballast, Command};
 
 use crate::SHARED;
 
@@ -74,7 +75,7 @@ async fn console_task(
     mut rx: Receiver<'static, UsbDriver>,
     ctl: ControlChanged<'static>,
 ) -> ! {
-    let mut line = [0u8; 128];
+    let mut line = [0u8; 192];
     let mut n = 0usize;
     let mut packet = [0u8; 64];
     loop {
@@ -123,7 +124,10 @@ async fn handle(tx: &mut Sender<'static, UsbDriver>, line: &[u8]) {
                     let mut s = s.borrow_mut();
                     s.diag.bad_frames = s.diag.bad_frames.wrapping_add(1);
                 });
-                let _ = write!(out, "ERR usage: cmd seq=N arm=0|1 clear=0|1 p_mw=N limit_ma=N contract_mv=N vin_min_mv=N");
+                let _ = write!(
+                    out,
+                    "ERR usage: cmd seq=N arm=0|1 clear=0|1 p_mw=N limit_ma=N contract_mv=N vin_min_mv=N [ballast=10|1] [stages=1..3]"
+                );
             }
         },
         b"status" | b"?" => status(&mut out),
@@ -131,9 +135,10 @@ async fn handle(tx: &mut Sender<'static, UsbDriver>, line: &[u8]) {
         b"version" => {
             let _ = write!(
                 out,
-                "VERSION buck-load-qtpy {} power_stage={}",
+                "VERSION buck-load-qtpy {} power_stage={} ballasts=10,1 max_stages={}",
                 env!("CARGO_PKG_VERSION"),
-                crate::power::PRESENT as u8
+                crate::power::PRESENT as u8,
+                crate::power::MAX_STAGES
             );
         }
         b"help" => {
@@ -149,7 +154,7 @@ async fn handle(tx: &mut Sender<'static, UsbDriver>, line: &[u8]) {
 /// `key=value` words into a Command.  Unknown keys or bad numbers reject the
 /// whole line; missing keys stay 0 (arm=0 never arms, limit_ma=0 never arms).
 fn parse_command(args: &[u8]) -> Option<Command> {
-    let mut c = Command { seq: 0, arm: false, clear_fault: false, p_mw: 0, limit_ma: 0, contract_mv: 0, vin_min_mv: 0 };
+    let mut c = Command { max_stages: 1, ..Command::default() };
     for word in args.split(|b| *b == b' ').filter(|w| !w.is_empty()) {
         let eq = word.iter().position(|b| *b == b'=')?;
         let (key, val) = (&word[..eq], &word[eq + 1..]);
@@ -159,7 +164,9 @@ fn parse_command(args: &[u8]) -> Option<Command> {
             b"seq" => c.seq = u8::try_from(n).ok()?,
             b"arm" => c.arm = n != 0,
             b"clear" => c.clear_fault = n != 0,
-            b"p_mw" => c.p_mw = n16()?,
+            b"p_mw" => c.p_mw = n,
+            b"ballast" => c.ballast = Ballast::from_ohms(n)?,
+            b"stages" => c.max_stages = u8::try_from(n).ok().filter(|s| (1..=load_link::MAX_STAGES).contains(s))?,
             b"limit_ma" => c.limit_ma = n16()?,
             b"contract_mv" => c.contract_mv = n16()?,
             b"vin_min_mv" => c.vin_min_mv = n16()?,
@@ -176,15 +183,19 @@ fn telemetry(out: &mut Line) {
     });
     let _ = write!(
         out,
-        "TEL seq={} state={} fault={} enable={} vin_mv={} vout_mv={} iout_ma={} pout_mw={} duty_pm={} temp_mv={}",
+        "TEL seq={} state={} fault={} enable={} ballast={} stages={} vin_mv={} vout_mv={} iout_ma={} pout_mw={} pvi_mw={} \
+         duty_pm={} temp_mv={}",
         t.seq,
         t.state.name(),
         t.fault.name(),
         d.enable as u8,
+        t.ballast.ohms(),
+        t.stages,
         t.vin_mv,
         t.vout_mv,
         t.iout_ma,
         t.pout_mw,
+        t.pvi_mw,
         t.duty_permille,
         t.temp_mv
     );
@@ -198,16 +209,20 @@ fn status(out: &mut Line) {
     });
     let _ = write!(
         out,
-        "STATUS state={} fault={} enable={} vin_mv={} vout_mv={} iout_ma={} duty_pm={} pout_mw={} temp_mv={} \
+        "STATUS state={} fault={} enable={} ballast={} stages={} vin_mv={} vout_mv={} iout_ma={} duty_pm={} pout_mw={} \
+         pvi_mw={} temp_mv={} \
          raw26={:.1} raw27={:.1} raw28={:.1} raw29={:.1} izero={:.1} cmds={} bad_cmds={} seq={} cmd_age_ms=",
         t.state.name(),
         t.fault.name(),
         d.enable as u8,
+        t.ballast.ohms(),
+        t.stages,
         t.vin_mv,
         t.vout_mv,
         t.iout_ma,
         t.duty_permille,
         t.pout_mw,
+        t.pvi_mw,
         t.temp_mv,
         d.raw26,
         d.raw27,
@@ -262,13 +277,13 @@ async fn send(tx: &mut Sender<'static, UsbDriver>, line: &Line) {
 
 /// Fixed-size line buffer; output past the end is dropped.
 struct Line {
-    buf: [u8; 384],
+    buf: [u8; 512],
     len: usize,
 }
 
 impl Line {
     fn new() -> Self {
-        Self { buf: [0; 384], len: 0 }
+        Self { buf: [0; 512], len: 0 }
     }
 
     fn as_bytes(&self) -> &[u8] {

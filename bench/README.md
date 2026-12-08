@@ -5,8 +5,8 @@ As built (updated 2026-10-15):
 ```
  24 V supply ─> PD_Charger power board (G474, SWD: bu pd / bu regulator)
                    │ VBUS (TP2)
-                   ├──> 25 Ω / 25 W on a heat sink, fixed (since 2026-10-15; scope CH1)
-                   └──> buck load VIN ── buck VOUT (+OUT, 8.4 mF) ──> 11 Ω / 10 W ballast
+                   └──> buck load VIN ── buck VOUT (+OUT, 8.4 mF) ──> ballast: 11 Ω / 10 W, or 1 Ω / 100 W (from 2026-12-07)
+                   (the fixed 25 Ω on VBUS, 2026-10-15 to 2026-12-07, is off: the buck is the only VBUS load)
                          QT Py RP2040 on the buck (bench/buck-load-qtpy), USB console: bu load
  G474 CC1/CC2 + VCONN ──Apple 240 W cable──> SRC1M1 receptacle on the NUCLEO-G431 sink
                                              (bench/pd-sink-g431, VCP: bu sink); CC only, no VBUS
@@ -100,11 +100,13 @@ This replaced the original plan (the sink's receptacle feeding the load) on 2026
 ## The electronic load
 
 **Hardware.**
-- The 20 V three-phase buck board. The firmware switches phase 2 only, at 438.6 kHz; phases 1
-  and 3 stay parked.
+- The 20 V three-phase buck board. The firmware switches phase 2 at 438.6 kHz; the
+  `multi-phase` build (0.3.0) also switches phases 1+3 above 4.5 A when the host allows it.
 - The board ran as a boost in its old electronic-load life (load resistor on the HV side). Here
   it runs as a buck, from VBUS on VIN into +OUT.
-- +OUT carries an 8.4 mF bank and an **11 Ω / 10 W** ballast.
+- +OUT carries an 8.4 mF bank and a ballast: the **11 Ω / 10 W**, or from 2026-12-07 a
+  **1 Ω / 100 W** for higher power (`bu load run --ballast 1`; see
+  `buck-load-qtpy/README.md`, "Ballasts").
 - The QT Py is wired straight to the buck's controller footprint (`buck-load-qtpy/src/board.rs`).
 - **12–15 V on VIN is needed to switch.** The gate rail comes from VIN through IC8 (L6983, about
   11.9 V out), so it cannot switch at 5 or 9 V.
@@ -193,10 +195,13 @@ them against UM2505.
   class) ratings do not limit the contract. The EPR contracts to 48 V on 2026-10-12 ran this way.
   Don't wire VBUS to the shield: its divider and the TCPP02 are not rated for EPR.
 - **The electronic load:**
+  - with the 1 Ω (0.3.0 firmware): at most 70 W, 20 W on phase 2 alone; if a fixed resistor
+    is back on VBUS, pass `--parallel-ohm R` so its current comes off `--limit-ma`;
+  - never armed with nothing on +OUT (`buck-load-qtpy/README.md`);
   - it switches only with VIN at 12–15 V or more;
   - it blinds above about 34.6 V;
   - it is over its parts' ratings at 36 and 48 V (see "The electronic load");
-  - its power is at most about 6.4 W real into 11 Ω (7 W at the firmware's 10 Ω);
+  - with the 11 Ω, its power is at most about 6.4 W real (7 W at the firmware's 10 Ω);
   - it also stays under 0.8 · V · the `--limit-ma` you pass. Pass the PDO current, 3 A since
     2026-10-15.
 - **The fixed 25 Ω:** its V²/25 at every contract, under the heat budget above.

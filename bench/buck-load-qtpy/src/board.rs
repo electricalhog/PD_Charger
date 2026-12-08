@@ -29,6 +29,13 @@
 //! enable together.  The taps were checked on the bench (VIN back-fed to
 //! 2.65 V read on GPIO26, +OUT at 0.1 V on GPIO27).
 //!
+//! **Phase stages** (load_control::Stages, the port's `write_pwm`): stage 1 =
+//! phase 2 alone (port: below 5 A), stage 2 = phases 1+3, the MI/RX pair
+//! (port: 5-10 A, `0b101`), stage 3 = all three (port: above 10 A).  Only the
+//! `multi-phase` build switches the pair; slice 2 (the pair) runs half a
+//! period behind slice 3 (phase 2).  The port's current sense on GPIO28 is
+//! the total output current (it staged and tripped at 80 A on it).
+//!
 //! **Gate drivers.** Each phase has a TI dual driver: channel A (high side,
 //! referenced to the phase node) takes PWM, channel B (low side) takes PWM
 //! through an inverter.  PWM high = high side on, PWM low = low side on.
@@ -60,14 +67,25 @@ const _: () = assert!(
 pub const ADC_REF_MV: f32 = 3300.0;
 pub const ADC_FULL_SCALE: f32 = 4096.0;
 
-/// Both voltage taps: 118.5 counts per volt on the 12-bit ADC (the port's
-/// VOLTAGE_SCALE, tuned on this board; the 3.3k/330 dividers are 11.0 nominal,
-/// 124 counts/V).
-pub const V_COUNTS_PER_V: f32 = 118.5;
+/// Voltage taps [ADC counts per volt, 12-bit].  The 3.3k/330 dividers are
+/// 11.0 nominal (124 counts/V); the port used 118.5 for both.  Recalibrated
+/// 2026-12-07 at a 20 V contract with the 1 ohm on +OUT
+/// (bench/results/2026-12-07/load-1r/):
+/// - VIN: against the charger's own V_out (19.95-19.99 V, 1-2.3 A, cable
+///   drop not removed): the port's scale read 1.0886 low.
+/// - +OUT: against the scope on the resistor's terminals (CH1, 4.1-6.3 V):
+///   1.056-1.075 low, mean 1.066.  So V_out is the resistor's voltage at
+///   about 4-6 A (lead drop folded into the gain), which is what V²/R needs.
+pub const VIN_COUNTS_PER_V: f32 = 108.9;
+pub const VOUT_COUNTS_PER_V: f32 = 111.2;
 
-/// Current sense: 36.5 counts per amp (the port's CURRENT_SCALE).  The zero
-/// is measured at run time while every driver is disabled.
-pub const I_COUNTS_PER_A: f32 = 36.5;
+/// Current sense [counts per amp].  The port's 36.5 read 0.718 of the current
+/// through the 1 ohm (CH1 / 1.00 ohm, 4.09 A) with phase 2 alone, 2026-12-07,
+/// so 26.2.  With phases 1+3 it read 0.49 of it instead (0.68 at this scale):
+/// the sense gain depends on the phases running, cause unknown (one shunt R6
+/// after all three inductors on the schematic).  The zero is measured at run
+/// time while every driver is disabled.
+pub const I_COUNTS_PER_A: f32 = 26.2;
 
 /// PWM period TOP + 1 = 285 counts at 125 MHz = 438.6 kHz, the port's
 /// MAX_DUTY (120000 / FREQUENCY 420).
@@ -83,16 +101,30 @@ pub fn pin_mv(raw: f32) -> f32 {
     raw * ADC_REF_MV / ADC_FULL_SCALE
 }
 
-pub fn volts_mv(raw: f32) -> u32 {
-    (raw * 1000.0 / V_COUNTS_PER_V) as u32
+pub fn vin_mv(raw: f32) -> u32 {
+    (raw * 1000.0 / VIN_COUNTS_PER_V) as u32
+}
+
+pub fn vout_mv(raw: f32) -> u32 {
+    (raw * 1000.0 / VOUT_COUNTS_PER_V) as u32
 }
 
 pub fn amps_ma(raw: f32, zero: f32) -> i32 {
     ((raw - zero) * 1000.0 / I_COUNTS_PER_A) as i32
 }
 
-/// Duty [0.1 %] -> PWM compare value.
+/// Duty [0.1 %] -> PWM compare value, first-order dithered across control
+/// periods.  One compare count is 1/285 of the period (74 mV of V_out at
+/// 21 V in, 0.74 W at 5 V into 1 Ω); alternating between neighbouring counts
+/// gives the 0.1 % duty on average, filtered by R·C_out (8.4 ms at 1 Ω).
 #[cfg_attr(not(feature = "power-stage"), allow(dead_code))]
-pub fn compare(duty_permille: u16) -> u16 {
-    ((duty_permille as u32 * (PWM_TOP as u32 + 1)) / 1000) as u16
+pub fn compare_dithered(duty_permille: u16, acc: &mut f32) -> u16 {
+    let exact = duty_permille as f32 * (PWM_TOP as f32 + 1.0) / 1000.0;
+    let mut whole = exact as u16;
+    *acc += exact - whole as f32;
+    if *acc >= 1.0 {
+        *acc -= 1.0;
+        whole += 1;
+    }
+    whole.min(PWM_TOP + 1)
 }

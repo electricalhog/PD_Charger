@@ -201,7 +201,10 @@ symbols, and set it back before real VBUS work.
 bu load status            # state, VIN/+OUT taps (GPIO26/27), current, raw ADC, I2C link counters
 bu load flash             # build, BOOTSEL, UF2, wait for the console (no gate drivers)
 bu load flash --power-stage   # ASK FIRST: phase 2 of the buck switches when `load run` arms it
+bu load flash --multi-phase   # ASK FIRST: phases 1+3 too, when a run passes --stages 2|3
 bu load run --p 500,2000,3000 --seconds 4 --limit-ma 500 --vin-min-mv 11500
+bu load run --ballast 1 --stages 2 --p 10000,30000 --seconds 4 --limit-ma 3000 \
+            --contract-mv 28000 --vin-min-mv 25000   # ASK FIRST; the 1 ohm must be on +OUT
                           # ASK FIRST: runs the buck; needs a 12-15 V contract on VIN
 ```
 - **Reset hazard.** The buck's TI gate drivers enable when DISABLE floats or is low, and a
@@ -211,6 +214,11 @@ bu load run --p 500,2000,3000 --seconds 4 --limit-ma 500 --vin-min-mv 11500
   - The firmware refuses `bootsel` unless the higher tap reads < 4.5 V and the lower < 0.3 V.
     Never work around that.
 - Console diagnostics block the QT Py's executor, so they refuse while the driver is enabled.
+- **Ballast (0.3.0):** `--ballast` must name the resistor on +OUT: 10 (10 W, default) or 1
+  (100 W, 70 W cap, 20 W on phase 2 alone). A wrong value trips (`output_over_current` or
+  `ballast_mismatch`) rather than overloading, but check the wiring before a run.
+  Never arm with nothing on +OUT (the buck would run backwards into VBUS on a step down).
+  `--parallel-ohm R` takes a fixed VBUS resistor's current off `--limit-ma` (none since 2026-12-07).
 - Any I2C1 reconfiguration must go through `i2c1_disable` (main.rs). A disable that waits
   while a controller is reading leaves SCL stretched low until the QT Py is reset.
 
