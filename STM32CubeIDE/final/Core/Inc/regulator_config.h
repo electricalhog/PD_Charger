@@ -58,12 +58,30 @@ extern "C" {
  * MCU pin : PA1 / ADC1_IN2 (shared with COMP1_INP)
  * Net     : IL_MON (dc-dc.kicad_sch)
  * Physical: U7 output; 5 mΩ shunt (R5).  Was INA281A2 (50 V/V); AD8410A
- *           on an adapter since 2026-11-22 (IL_MON_GAIN_VV, IL_MON_ZERO_MV)
+ *           on an adapter since 2026-11-22 (IL_MON_GAIN_VV, IL_MON_ZERO_MV);
+ *           MCP6C02T-020 test part since 2026-12-08 (IL_SENSE_DIFF)
  * Dir     : Analog input (also COMP1 non-inverting input)
  */
 #define PIN_IL_MON_PORT GPIOA
 #define PIN_IL_MON_PIN GPIO_PIN_1
 #define ADC_CHANNEL_IL_MON ADC_CHANNEL_2
+
+/**
+ * IL_MON_ADC / IL_REF — differential inductor-current sense (IL_SENSE_DIFF)
+ * PB12 / ADC1_IN11 : IL_MON again (the amplifier output, wired to PA1 too)
+ * PB1  / OPAMP3_VOUT = ADC1_INP12 = ADC1_INN11 : IL_REF, to the amp's REF pin
+ * ADC1 channel 11 in differential mode converts PB12 - PB1: VINN[i] is the
+ * pin of ADCx_INP[i+1] (RM0440 Table 163).  PA1's own pair (channel 2) would
+ * need PA2 (LPUART1_TX), and OPAMP1/2's outputs (PA2, PA6) are taken.
+ */
+#define PIN_IL_ADC_PORT GPIOB
+#define PIN_IL_ADC_PIN GPIO_PIN_12
+#define PIN_IL_REF_PORT GPIOB
+#define PIN_IL_REF_PIN GPIO_PIN_1
+/** PB2 / OPAMP3_VINM0: OPAMP3's feedback, wired to the REF node after the
+ *  isolation resistor (il_sense.c), with a small cap from PB1. */
+#define PIN_IL_FB_PORT GPIOB
+#define PIN_IL_FB_PIN GPIO_PIN_2
 
 /**
  * VS_MON_A4 — Input voltage sense (V_in)
@@ -1976,12 +1994,52 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  *                    with the board's 3V3 fed from the Nucleo.  (Earlier the
  *                    board's 3V3 rail was down and IL_MON idled at 0.53 V.)
  * Old part: -DIL_MON_GAIN_VV=50 -DIL_MON_ZERO_MV=0 (DAC_COUNTS_PER_AMP 310).
+ *
+ * 2026-12-08: test part MCP6C02T-020 in the AD8410A's place (IL_SENSE_DIFF).
+ * Its 0 A output is its REF pin, which the MCU drives (il_sense.c): DAC3 CH2
+ * -> OPAMP3 (PB1 out, PB2 feedback from the REF node after an isolation
+ * resistor) -> REF.  IL_MON_ZERO_MV is then IL_REF_MV.
+ * AD8410A again: -DIL_SENSE_DIFF=0.
+ * From DS20006129B (rev B, 2018-2019, a third-party mirror copy): G_DM 20 V/V
+ * for -020 (Table 1-2); REF range 0 to VDD - 1.25 V; REF needs a low-impedance
+ * source (RWR <= 1 ohm, op-amp buffer >= 1 MHz, 5.1.6): OPAMP3's GBW is
+ * 13 MHz typ.  Not checked on the bench:
+ *   - VIP (R5's common mode is SW2) must stay at 3.0-65 V (HV POR off below
+ *     1.7-1.95 V) and slew under +-25 V/us.  SW2 goes to 0 V at each output
+ *     bootstrap refresh and in boost, with fast GaN edges.
+ *   - BW 500 kHz, chopping at 25 kHz: slow against a 200 kHz ramp.
+ * G474 OPAMP: CLOAD <= 50 pF, ILOAD <= 500 uA (DS12288 Table 80), so no
+ * large bypass capacitor directly on PB1.
  */
+/** IL_SENSE_DIFF — 1: MCP6C02T-020 with MCU-driven REF and a differential
+ *  ADC1 conversion of IL_MON against that REF (il_sense.h).  0: AD8410A. */
+#ifndef IL_SENSE_DIFF
+#define IL_SENSE_DIFF 1u
+#endif
+/** IL_REF_MV — the REF level (0 A output).  Mid-supply: the G4's differential
+ *  ADC wants both inputs near VREF+/2 (RM0440 21.4.7), and it leaves equal
+ *  swing for current in both directions. */
+#ifndef IL_REF_MV
+#define IL_REF_MV 1650u
+#endif
+/** IL_AMP_VDD_MV — the MCP6C02T's VDD (assumed the 3V3 rail).  Its REF range
+ *  ends at VDD - 1.25 V (DS20006129B Table 1-2, VRH): 2050 mV at 3.3 V. */
+#ifndef IL_AMP_VDD_MV
+#define IL_AMP_VDD_MV 3300u
+#endif
+#define IL_REF_MAX_MV (IL_AMP_VDD_MV - 1250u)
+#if IL_SENSE_DIFF && (IL_REF_MV > IL_REF_MAX_MV)
+#error "IL_REF_MV is above the MCP6C02's REF range (VDD - 1.25 V)"
+#endif
 #ifndef IL_MON_GAIN_VV
 #define IL_MON_GAIN_VV 20u
 #endif
 #ifndef IL_MON_ZERO_MV
+#if IL_SENSE_DIFF
+#define IL_MON_ZERO_MV IL_REF_MV
+#else
 #define IL_MON_ZERO_MV 1636u
+#endif
 #endif
 
 /** IL_MON_ZERO_DAC_COUNTS — DAC3 code at IL_MON's 0 A level (3.3 V ref). */

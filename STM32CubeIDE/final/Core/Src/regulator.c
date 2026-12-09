@@ -64,6 +64,7 @@
 #include "buck_ccm.h"
 #include "slope_comp.h"
 #include "adc_monitor.h"
+#include "il_sense.h"
 #include "pd_interface.h"
 #include "debug_log.h"
 #include "main.h"           /* hhrtim1, hdac3, htim6, htim7, hcomp1 handles */
@@ -1658,6 +1659,7 @@ void regulator_init(void)
     DWT->CTRL  |= DWT_CTRL_CYCCNTENA_Msk;
 
     /* --- Step 5: Initialise ADC subsystem --- */
+    il_sense_ref_init();                       /* IL amp REF up first (IL_SENSE_DIFF) */
     adc_monitor_init();
     adc_monitor_awd_init();                    /* interrupt armed by regulator_start */
     adc_monitor_start_adc1_dma();              /* waits for HRTIM ADC trigger 1 */
@@ -1742,13 +1744,16 @@ void regulator_init(void)
  * back.  Bench 2026-11-22: 2083 against IL_MON_ZERO_DAC_COUNTS 2031, i.e.
  * COMP1 saw 0.42 A more than flowed and peak current mode ran its average
  * that much under the command.  Each code: 4 us to settle, 8 reads, majority.
+ * Only CH1's half of DAC3_CR is touched: CH2 is the IL amp's REF (il_sense.h),
+ * and switching it off would move the 0 A level being searched for.
  */
+#define DAC3_CR_CH2_HALF 0xFFFF0000u
 static uint32_t il_zero_measure(void)
 {
     const uint32_t cr = DAC3->CR;
     const uint32_t us = SYSCLK_HZ / 1000000u;
-    DAC3->CR = 0u;
-    DAC3->CR = DAC_CR_EN1;
+    DAC3->CR = cr & DAC3_CR_CH2_HALF;
+    DAC3->CR = (cr & DAC3_CR_CH2_HALF) | DAC_CR_EN1;
     uint32_t lo = IL_MON_ZERO_DAC_COUNTS - IL_ZERO_SEARCH_COUNTS;   /* COMP1 high here (expected) */
     uint32_t hi = IL_MON_ZERO_DAC_COUNTS + IL_ZERO_SEARCH_COUNTS;   /* and low here */
     uint32_t result = 0u;
@@ -1773,8 +1778,8 @@ static uint32_t il_zero_measure(void)
         }
         result = hi;
     }
-    DAC3->CR = 0u;
-    DAC3->CR = cr & ~(DAC_CR_EN1 | DAC_CR_EN2);
+    DAC3->CR = cr & DAC3_CR_CH2_HALF;
+    DAC3->CR = cr & ~DAC_CR_EN1;
     DAC3->CR = cr;
     return result;
 }

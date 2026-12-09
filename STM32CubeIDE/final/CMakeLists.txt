@@ -50,6 +50,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/pid_controller.c
     Core/Src/slope_comp.c
     Core/Src/adc_monitor.c
+    Core/Src/il_sense.c
     Core/Src/buck_ccm.c
     Core/Src/debug_log.c
     Core/Src/pd_interface.c

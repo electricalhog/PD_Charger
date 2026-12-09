@@ -97,6 +97,12 @@ extern "C" {
  *  The ADC1 sample (one per period in the quiet phase) misses the input
  *  pulse in buck DCM: 31 mA for about 0.4 A at 15 V / 8.9 W (2026-11-04). */
 #define IS_MON_ADC3_MEAN                1u
+/** ADC1's current rank: IS_MON (ADC1_IN15), or with IL_SENSE_DIFF the
+ *  differential IL conversion (ADC1_IN11 - ADC1_INN11, il_sense.h), which
+ *  needs i_in_ma from ADC3. */
+#if IL_SENSE_DIFF && !IS_MON_ADC3_MEAN
+#error "IL_SENSE_DIFF takes ADC1's IS_MON rank: it needs IS_MON_ADC3_MEAN"
+#endif
 /** VD_MON samples the trimmed mean may use. */
 #define ADC1_AVG_SCANS                  20u
 
@@ -129,6 +135,8 @@ typedef struct
     uint32_t i_out_ma;       /**< ID_MON, mean of ADC_SYNC_AVG_SCANS synchronized [mA] */
     uint32_t i_in_ma;        /**< IS_MON, the same [mA]                               */
     uint32_t i_out_lim_ma;   /**< ID_MON, mean of ADC_ID_LIMIT_SCANS (the limit)  [mA] */
+    int32_t  i_l_diff_ma;    /**< IL, ADC1 differential PB12 - PB1 (IL_SENSE_DIFF), mean of
+                                  ADC_SYNC_AVG_SCANS, signed; 0 when IL_SENSE_DIFF is 0 [mA] */
 } AdcMeasurements;
 
 /* =========================================================================

@@ -18,7 +18,8 @@
  */
 
 #include "adc_monitor.h"
-#include "main.h"           /* hadc1, hadc2, DMA handles */
+#include "il_sense.h"
+#include "main.h"          /* hadc1, hadc2, DMA handles */
 #include "stm32g4xx_hal.h"
 
 /* External peripheral handles declared in main.c */
@@ -98,6 +99,11 @@ void adc_monitor_init(void)
     {
         /* TODO(hardware): same as above */
     }
+#if IL_SENSE_DIFF
+    /* Differential channels use their own calibration factor (CALFACT_D,
+     * RM0440 21.4.8). */
+    (void)HAL_ADCEx_Calibration_Start(&hadc1, ADC_DIFFERENTIAL_ENDED);
+#endif
 
     /* Both ADCs, one scan per HRTIM ADC trigger 1 (adc_monitor.h).  Written
      * here with ADSTART = 0 and the ADCs disabled (final.ioc has ADC1 as one
@@ -114,7 +120,14 @@ void adc_monitor_init(void)
      * cycles (576 ns) settle the 100k/5.82k (5.5 kohm) source. */
     ADC_TypeDef *const adcs[2] = { ADC1, ADC2 };
     const uint32_t v_ch[2] = { LL_ADC_CHANNEL_1, LL_ADC_CHANNEL_17 };
+#if IL_SENSE_DIFF
+    /* ADC1's current rank converts IL differentially (il_sense.h); IS_MON is
+     * ADC3's.  DIFSEL is written with ADEN = 0, as here (RM0440 21.4.7). */
+    const uint32_t i_ch[2] = { LL_ADC_CHANNEL_11, LL_ADC_CHANNEL_7 };
+    LL_ADC_SetChannelSingleDiff(ADC1, LL_ADC_CHANNEL_11, LL_ADC_DIFFERENTIAL_ENDED);
+#else
     const uint32_t i_ch[2] = { LL_ADC_CHANNEL_15, LL_ADC_CHANNEL_7 };
+#endif
     for (uint32_t k = 0u; k < 2u; k++)
     {
         ADC_TypeDef *a = adcs[k];
@@ -248,6 +261,10 @@ void adc_monitor_update_slow(void)
                                                                         ADC_SYNC_AVG_SCANS));
 #endif
     adc_measurements.i_inductor_ma = 0u;   /* IL_MON is not converted (adc_monitor_init) */
+#if IL_SENSE_DIFF
+    adc_measurements.i_l_diff_ma = il_sense_diff_to_ma(ring_mean(adc1_dma_buffer, ADC1_DMA_SCANS, s1, ADC_SYNC_RANK_I,
+                                                                 ADC_SYNC_AVG_SCANS));
+#endif
 }
 
 uint16_t adc_monitor_vd_median_raw(uint32_t n)
