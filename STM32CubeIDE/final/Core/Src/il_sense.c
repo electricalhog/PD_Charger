@@ -12,6 +12,9 @@
 
 extern DAC_HandleTypeDef hdac3;
 
+volatile int16_t il_sense_zero_counts = (int16_t)(IL_DIFF_ZERO_COUNTS + IL_DIFF_TRIM_COUNTS);
+_Static_assert(IL_DIFF_TRIM_COUNTS == -10 || IL_ZERO_TRIM_MV != -16, "trim conversion");
+
 /* OPAMP3_CSR (RM0440 25.5.3): VM_SEL = 00, inverting input on the VINM0 pin
  * (PB2, RM0440 Table 204), VP_SEL = 11 DAC3_CH2, OPAINTOEN = 0 (output on
  * the PB1 pin), normal speed, factory trim.

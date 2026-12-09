@@ -137,6 +137,7 @@ typedef struct
     uint32_t i_out_lim_ma;   /**< ID_MON, mean of ADC_ID_LIMIT_SCANS (the limit)  [mA] */
     int32_t  i_l_diff_ma;    /**< IL, ADC1 differential PB12 - PB1 (IL_SENSE_DIFF), mean of
                                   ADC_SYNC_AVG_SCANS, signed; 0 when IL_SENSE_DIFF is 0 [mA] */
+    uint16_t i_l_diff_raw;   /**< the same mean as a raw differential code (bench: zero, trim) */
 } AdcMeasurements;
 
 /* =========================================================================

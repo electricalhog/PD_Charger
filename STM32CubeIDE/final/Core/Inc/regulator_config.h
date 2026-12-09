@@ -522,9 +522,6 @@ _Static_assert(HRTIM_PERIOD_COUNTS >= 5440u && HRTIM_PERIOD_COUNTS <= 54400u,
 /** PCMC_CCM_LEB_MAX_NS — up to this tracked on-time, EEV4 keeps Q1's leading-edge
  *  blanking (TA CMP1) instead of the refresh-pulse mask (TB CMP1).  Bench test value. */
 #define PCMC_CCM_LEB_MAX_NS 0u
-/** IL_ZERO_SEARCH_COUNTS — il_zero_measure's window either side of
- *  IL_MON_ZERO_DAC_COUNTS (+-1.6 A at 124 counts/A). */
-#define IL_ZERO_SEARCH_COUNTS 200u
 /** PCMC_CCM_SLOPE_PM — buck CCM peak mode's slope compensation, at least this
  *  many permille of m2 = V_out / L (regulator_pcmc_ccm_slope_pm).  Bench
  *  2026-11-22, 12 V from 24.5 V at 400 kHz, refresh every 2nd period: with
@@ -2034,9 +2031,19 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
 #ifndef IL_MON_GAIN_VV
 #define IL_MON_GAIN_VV 20u
 #endif
+/** IL_ZERO_TRIM_MV — the MCP6C02's 0 A output against REF [mV, signed]
+ *  (IL_SENSE_DIFF).  Bench 2026-12-08, SW2 biased to 4.8 V, no switching: the
+ *  differential ADC read 2038 against 2048 (-10 counts, 1.611 mV each), i.e.
+ *  -16 mV / -160 mA, steady to +-6 mA over three reads.  Applied to the ADC's
+ *  zero (il_sense_zero_counts) and to COMP1's (IL_MON_ZERO_MV); the split
+ *  between the amp's offset, OPAMP3's and the ADC's own differential offset
+ *  was not measured, so the two can differ by the ADC's share. */
+#ifndef IL_ZERO_TRIM_MV
+#define IL_ZERO_TRIM_MV (-16)
+#endif
 #ifndef IL_MON_ZERO_MV
 #if IL_SENSE_DIFF
-#define IL_MON_ZERO_MV IL_REF_MV
+#define IL_MON_ZERO_MV ((uint32_t)((int32_t)IL_REF_MV + (IL_ZERO_TRIM_MV)))
 #else
 #define IL_MON_ZERO_MV 1636u
 #endif
@@ -2044,6 +2051,18 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
 
 /** IL_MON_ZERO_DAC_COUNTS — DAC3 code at IL_MON's 0 A level (3.3 V ref). */
 #define IL_MON_ZERO_DAC_COUNTS ((IL_MON_ZERO_MV * DAC_FULL_SCALE_COUNTS + 1650u) / 3300u)
+
+/** IL_ZERO_SEARCH_COUNTS — il_zero_measure's window either side of
+ *  IL_MON_ZERO_DAC_COUNTS (+-1.6 A at 124 counts/A).  With the MCP6C02
+ *  (IL_SENSE_DIFF) +-40 (+-0.32 A): at a start SW2, the amp's VIP, is under its
+ *  3 V minimum (HV POR below 1.7-1.95 V) and IL_MON sits 0.2-0.4 V under REF
+ *  (bench 2026-12-08), so a wide search would latch that as the zero; the
+ *  narrow one fails and IL_MON_ZERO_DAC_COUNTS (with IL_ZERO_TRIM_MV) stands. */
+#if IL_SENSE_DIFF
+#define IL_ZERO_SEARCH_COUNTS 40u
+#else
+#define IL_ZERO_SEARCH_COUNTS 200u
+#endif
 
 /**
  * DAC_COUNTS_PER_AMP — DAC counts per ampere of peak inductor current.

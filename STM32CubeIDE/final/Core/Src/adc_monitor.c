@@ -262,8 +262,11 @@ void adc_monitor_update_slow(void)
 #endif
     adc_measurements.i_inductor_ma = 0u;   /* IL_MON is not converted (adc_monitor_init) */
 #if IL_SENSE_DIFF
-    adc_measurements.i_l_diff_ma = il_sense_diff_to_ma(ring_mean(adc1_dma_buffer, ADC1_DMA_SCANS, s1, ADC_SYNC_RANK_I,
-                                                                 ADC_SYNC_AVG_SCANS));
+    {
+        const uint32_t raw = ring_mean(adc1_dma_buffer, ADC1_DMA_SCANS, s1, ADC_SYNC_RANK_I, ADC_SYNC_AVG_SCANS);
+        adc_measurements.i_l_diff_raw = (uint16_t)raw;
+        adc_measurements.i_l_diff_ma  = il_sense_diff_to_ma(raw);
+    }
 #endif
 }
 

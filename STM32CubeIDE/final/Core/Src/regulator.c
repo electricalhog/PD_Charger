@@ -1776,7 +1776,11 @@ static uint32_t il_zero_measure(void)
             uint32_t n = 0u; for (uint32_t k = 0u; k < 8u; k++) { n += (COMP1->CSR >> COMP_CSR_VALUE_Pos) & 1u; }
             if (n >= 5u) { lo = c; } else { hi = c; }
         }
-        result = hi;
+        /* A crossing at the window's edge is the edge, not a zero: with the MCP6C02
+         * the unpowered-VIP level lands there (bench 2026-12-08, 1989 of 1988..2068). */
+        const bool at_edge = (hi <= IL_MON_ZERO_DAC_COUNTS - IL_ZERO_SEARCH_COUNTS + 1u) ||
+                             (lo >= IL_MON_ZERO_DAC_COUNTS + IL_ZERO_SEARCH_COUNTS - 1u);
+        result = at_edge ? 0u : hi;
     }
     DAC3->CR = cr & DAC3_CR_CH2_HALF;
     DAC3->CR = cr & ~DAC_CR_EN1;

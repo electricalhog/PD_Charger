@@ -48,8 +48,15 @@ extern "C" {
 #define IL_DIFF_MA_PER_4096 \
     ((2u * VREF_MV * 1000u) / (INDUCTOR_SHUNT_R5_MOHM * IL_MON_GAIN_VV))
 
-/** Code for 0 A (VINP = VINN). */
+/** Code for VINP = VINN. */
 #define IL_DIFF_ZERO_COUNTS 2048
+/** IL_ZERO_TRIM_MV in differential counts (2 x VREF_MV per 4096), rounded. */
+#define IL_DIFF_TRIM_COUNTS \
+    (((IL_ZERO_TRIM_MV) * 4096 + ((IL_ZERO_TRIM_MV) < 0 ? -(int32_t)VREF_MV : (int32_t)VREF_MV)) / (2 * (int32_t)VREF_MV))
+
+/** The code read at 0 A: IL_DIFF_ZERO_COUNTS + IL_DIFF_TRIM_COUNTS at boot
+ *  (2038).  Runtime so the bench can re-trim it (bu mem write). */
+extern volatile int16_t il_sense_zero_counts;
 
 /** DAC3 CH2 to IL_REF_DAC_COUNTS, OPAMP3 as its follower onto PB1, PB1 and
  *  PB12 analog.  After MX_DAC3_Init, before adc_monitor_init and
@@ -63,7 +70,7 @@ void il_sense_set_ref_mv(uint32_t mv);
 /** Signed inductor current [mA] from one differential ADC1 result. */
 static inline int32_t il_sense_diff_to_ma(uint32_t raw)
 {
-    return (((int32_t)raw - IL_DIFF_ZERO_COUNTS) * (int32_t)IL_DIFF_MA_PER_4096) / 4096;
+    return (((int32_t)raw - (int32_t)il_sense_zero_counts) * (int32_t)IL_DIFF_MA_PER_4096) / 4096;
 }
 
 #ifdef __cplusplus
