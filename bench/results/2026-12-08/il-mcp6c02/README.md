@@ -61,3 +61,65 @@ conduction, about 1.4 V below SW2. That path does not go through R5.
 At CH4 0.5 V/div, offset −1.5 V, `bu scope capture` returned CH4 mean 0.005 V with no clipping
 warning; VBUS was off the top of the screen (4.87 V at 2 V/div). Screen-data captures of an
 off-screen trace can read as ~0 V.
+
+## Zero trim and loaded tests (later on 2026-12-08)
+
+Firmware (not committed yet): `IL_ZERO_TRIM_MV` −16 (regulator_config.h) from the −10-count zero above.
+- **ADC zero:** `il_sense_zero_counts`, 2038 at boot, writable over SWD.
+- **COMP1 zero:** `IL_MON_ZERO_MV` 1634, DAC 2028.
+- **Raw readout:** `adc_measurements.i_l_diff_raw`.
+- **`il_zero_measure` window:** ±40 DAC counts with this part (was ±200), and a result at the window's edge
+  counts as failed.
+  - Why: at a start, SW2 is under VIP's 3 V minimum and the first image latched 1829 (1.47 V, −1.6 A) as
+    COMP1's zero; the next one, still with the wrong `#if` order, hit the window's edge at 1989.
+  - Now the search fails and the trimmed 2028 stands (`regulator_il_zero_meas` 0).
+
+The loaded runs below used 20 V fixed / 3 A, mode 0 (the duty law), the buck load into the 1 Ω, and the
+scope on CH1 IL_MON, CH2 SW1, CH3 SW2, CH4 VBUS. The refresh settings were changed at runtime
+(`regulator_ccm_refresh_interval_ns`, `regulator_ccm_refresh_ns`; `ccm/point.sh`) and set back to
+5000 / 300 afterwards. Plots: `ccm/*.png` (`ccm/plot.py`), one panel per channel, 1 µs grid.
+Expected IL_MON in CCM: 1.634 V + 0.1 V/A, rising about 0.1 V/µs during Q1 at 24.5 → 20 V.
+
+| Capture | State | I_out (charger) | ADC IL (5 reads, mA) | CH1 mean → A |
+|---|---|---|---|---|
+| `dcm_20V_noload` | DCM, all FETs off between pulses | 0.04 A | −3657 … +4608 | — |
+| `ccm_20V_iv5000_rf300_20W` | CCM, refresh every period (default) | 1.29 A | −16548, −15887, −16242 | −5.3 |
+| `ccm_20V_iv5k_rf300` (15 W) | same | 0.98 A | −17.6 … −18.7 A | −8.8 |
+| `ccm_20V_iv10k_rf300` (20 W) | CCM, refresh every 2nd period | 1.29 A | −6.8 … −7.8 A | −1.2 |
+| `ccm_20V_iv10k_rf300b` (15 W) | same | 0.97 A | −10.3 … −11.0 A | −4.6 |
+| `ccm_20V_iv10k_rf150` (15 W) | 150 ns every 2nd period | 1.11 A | −9.6 … −10.3 A | −6.5 |
+
+- **DCM:** SW1 and SW2 ring 0–22 V between pulses, and IL_MON follows the ringing from 0 V to the 3.3 V rail.
+- **DCM → CCM on a load ramp** (`dcm_ramp_sag_screen.png`, 5 ms/div):
+  - VBUS sagged to about 17 V, then oscillated about 15–22 V for about 15 ms until CCM took over.
+  - Three load runs stopped on vin_sag there, one at 10 W (VIN 15.8 V).
+  - Suspected cause, not proven: IL_MON's rail excursions cross COMP1's PEAK_PROTECT level (9 A, about 2.53 V)
+    and end Q1's pulses early. The same ramps ran to 137 W with the AD8410A.
+- **CCM, refresh every period:**
+  - At each Q4 refresh IL_MON spikes to about 3.4 V.
+  - It then falls about 0.6 V through Q1's on-time while L1's current rises.
+  - It rises again around Q1's turn-off.
+  - Nowhere in the period is it the inductor current.
+- **CCM, refresh every 2nd period (10 µs, the longest Timer B allows at 200 kHz):**
+  - After the refresh IL_MON spikes to the rail, then sags about 0.7 V over 3.5 µs.
+  - About 4 µs after the refresh it jumps about 0.6 V near SW1's fall.
+  - In the period without a refresh it rises about 71 mV/µs during Q1 (about 100 expected), but sits 2–4 A low.
+  - The mean is off by −1.2 to −4.6 A between two runs at the same setting.
+- **150 ns refresh:** Q3 lost its gate drive (SW2 rang free for several µs), so it is ruled out regardless.
+- **9 V:** no CCM data. The load stopped on its own output over-current while VBUS sagged in DCM.
+
+## Verdict
+
+The MCP6C02T-020 is not usable for peak current control at R5.
+- **Why:**
+  - VIP is SW2, which Q4's refresh pulls from V_out to 0 V in nanoseconds (hundreds of V/µs, against a
+    ±25 V/µs limit and below the 3 V minimum).
+  - The amp needs longer than the 10 µs between refreshes to recover.
+  - Q3's bootstrap droop sets the longest refresh interval (2.9–3.6 V gate before a refresh at 5 µs,
+    2026-11-02), so it cannot be stretched far enough.
+- **Timer B limit:** it caps the interval at about 12 µs anyway (0xFFDF ticks at ×32).
+- **Not tested:** moving the refresh to just after Q1's turn-off (most time before the next on-time).
+  - The recovery seen here is longer than a whole period, so it would not help.
+  - It also needs edge-program changes that move gate timing.
+- **What would work here:** a part built for PWM common mode, e.g. INA240/INA241 or the AD8410A this part replaced.
+  Otherwise the shunt has to move to a node whose common mode does not switch.
