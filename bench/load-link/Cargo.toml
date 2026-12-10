@@ -1,0 +1,9 @@
+[package]
+name = "load-link"
+version = "0.3.0"
+edition = "2024"
+description = "Command and telemetry of the bench buck load (QT Py RP2040)"
+license = "MIT"
+publish = false
+
+[dependencies]

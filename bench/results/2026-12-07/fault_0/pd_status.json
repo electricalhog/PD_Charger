@@ -1,0 +1,308 @@
+{
+ "ok": true,
+ "library_has_epr": true,
+ "epr_mode_capable_offered": true,
+ "spr_pdos": [
+  {
+   "position": 1,
+   "raw": "0x0081912c",
+   "type": "FIXED",
+   "mv": 5000,
+   "ma": 3000,
+   "flags": [
+    "EPR_MODE_CAPABLE"
+   ]
+  },
+  {
+   "position": 2,
+   "raw": "0x0002d12c",
+   "type": "FIXED",
+   "mv": 9000,
+   "ma": 3000
+  },
+  {
+   "position": 3,
+   "raw": "0x0004b12c",
+   "type": "FIXED",
+   "mv": 15000,
+   "ma": 3000
+  },
+  {
+   "position": 4,
+   "raw": "0x0006412c",
+   "type": "FIXED",
+   "mv": 20000,
+   "ma": 3000
+  },
+  {
+   "position": 5,
+   "raw": "0xc1a4323c",
+   "type": "PPS",
+   "min_mv": 5000,
+   "max_mv": 21000,
+   "ma": 3000,
+   "power_limited": false
+  }
+ ],
+ "epr_pdos": [
+  {
+   "position": 8,
+   "raw": "0x0008c12c",
+   "type": "FIXED",
+   "mv": 28000,
+   "ma": 3000
+  },
+  {
+   "position": 9,
+   "raw": "0x000b412c",
+   "type": "FIXED",
+   "mv": 36000,
+   "ma": 3000
+  },
+  {
+   "position": 10,
+   "raw": "0x000f012c",
+   "type": "FIXED",
+   "mv": 48000,
+   "ma": 3000
+  }
+ ],
+ "counters": {
+  "attach_count": 11,
+  "detach_count": 10,
+  "hard_reset_count": 10,
+  "contract_count": 673,
+  "transition_timeouts": 9,
+  "vbus_on_failures": 16,
+  "fault_hard_resets": 1
+ },
+ "contract": null,
+ "pps": {
+  "position": 5,
+  "shutdown_hard_resets": 0
+ },
+ "last_rdo": {
+  "raw": "0x5144b00a",
+  "position": 5,
+  "type": "PPS",
+  "capability_mismatch": false,
+  "epr_mode_capable": true,
+  "mv": 12000,
+  "operating_ma": 500,
+  "result": "ACCEPT"
+ },
+ "epr": {
+  "in_epr_mode": false,
+  "enter_acknowledged": 0,
+  "enter_succeeded": 0,
+  "enter_failed": 0,
+  "exits": 0,
+  "dpm_enter_replies": 0
+ },
+ "events": [
+  {
+   "seq": 3498,
+   "age_ms": 1330,
+   "event": "POWER_NOT_READY"
+  },
+  {
+   "seq": 3499,
+   "age_ms": 1329,
+   "event": "CAD_DETACHED"
+  },
+  {
+   "seq": 3500,
+   "age_ms": 1329,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 3501,
+   "age_ms": 1179,
+   "event": "USBSTACK_START"
+  },
+  {
+   "seq": 3502,
+   "age_ms": 1179,
+   "event": "CAD_ATTEMC"
+  },
+  {
+   "seq": 3503,
+   "age_ms": 1179,
+   "event": "VBUS_ON_FAILED"
+  },
+  {
+   "seq": 3504,
+   "age_ms": 1179,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 3505,
+   "age_ms": 1172,
+   "event": "VDM_IDENTIFY_RECEIVED"
+  },
+  {
+   "seq": 3506,
+   "age_ms": 1170,
+   "event": "SRCCAP_SENT"
+  },
+  {
+   "seq": 3507,
+   "age_ms": 1131,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 3508,
+   "age_ms": 1131,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 3509,
+   "age_ms": 1131,
+   "event": "TRANSITION_TIMEOUT"
+  },
+  {
+   "seq": 3510,
+   "age_ms": 1131,
+   "event": "SETUP_POWER_ERR"
+  },
+  {
+   "seq": 3511,
+   "age_ms": 1131,
+   "event": "HARDRESET_TX"
+  },
+  {
+   "seq": 3512,
+   "age_ms": 1131,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 3513,
+   "age_ms": 1104,
+   "event": "POWER_NOT_READY"
+  },
+  {
+   "seq": 3514,
+   "age_ms": 204,
+   "event": "VBUS_ON_FAILED"
+  },
+  {
+   "seq": 3515,
+   "age_ms": 204,
+   "event": "POWER_NOT_READY"
+  },
+  {
+   "seq": 3516,
+   "age_ms": 203,
+   "event": "CAD_DETACHED"
+  },
+  {
+   "seq": 3517,
+   "age_ms": 203,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 3518,
+   "age_ms": 55,
+   "event": "USBSTACK_START"
+  },
+  {
+   "seq": 3519,
+   "age_ms": 55,
+   "event": "CAD_ATTEMC"
+  },
+  {
+   "seq": 3520,
+   "age_ms": 55,
+   "event": "VBUS_ON_FAILED"
+  },
+  {
+   "seq": 3521,
+   "age_ms": 55,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 3522,
+   "age_ms": 48,
+   "event": "VDM_IDENTIFY_RECEIVED"
+  },
+  {
+   "seq": 3523,
+   "age_ms": 46,
+   "event": "SRCCAP_SENT"
+  },
+  {
+   "seq": 3524,
+   "age_ms": 7,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 3525,
+   "age_ms": 7,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 3526,
+   "age_ms": 7,
+   "event": "TRANSITION_TIMEOUT"
+  },
+  {
+   "seq": 3527,
+   "age_ms": 7,
+   "event": "SETUP_POWER_ERR"
+  },
+  {
+   "seq": 3528,
+   "age_ms": 7,
+   "event": "HARDRESET_TX"
+  },
+  {
+   "seq": 3529,
+   "age_ms": 7,
+   "event": "USBSTACK_STOP"
+  }
+ ],
+ "diagnosis": [
+  "16 attach(es) with the regulator unable to start: run `bu regulator status`.",
+  "9 voltage transition(s) did not reach +/-5 % in tPSTransition; the sink saw no PS_RDY and Hard Reset. Check the regulator slew and load.",
+  "The regulator faulted during a contract and the firmware sent a Hard Reset; the FAULT stays latched until `bu regulator clear-fault`.",
+  "PD watchdog tripped 402x since power-on (5 MCU reboot(s), 397 held back); last: HARD_RESET_STREAK at 4367641 ms uptime. The stack got stuck: see watchdog.last.events."
+ ],
+ "watchdog": {
+  "valid": true,
+  "enabled": true,
+  "trips": 402,
+  "reboots": 5,
+  "held": 397,
+  "reboots_since_contract": 0,
+  "last": {
+   "reason": "HARD_RESET_STREAK",
+   "uptime_ms": 4367641,
+   "regulator_state": "FAULT",
+   "events": [
+    "POWER_NOT_READY",
+    "VBUS_ON_FAILED",
+    "POWER_NOT_READY",
+    "CAD_DETACHED",
+    "USBSTACK_STOP",
+    "USBSTACK_START",
+    "CAD_ATTEMC",
+    "VBUS_ON_FAILED",
+    "POWER_STATE_CHANGE",
+    "VDM_IDENTIFY_RECEIVED",
+    "SRCCAP_SENT",
+    "POWER_STATE_CHANGE",
+    "SETUP_POWER",
+    "TRANSITION_TIMEOUT",
+    "SETUP_POWER_ERR",
+    "HARDRESET_TX"
+   ]
+  }
+ },
+ "regulator_state": "FAULT",
+ "v_out_mv": 13211,
+ "dry_run": false,
+ "vconn_switch": {
+  "cc1_pa7": 0,
+  "cc2_pb5": 1
+ }
+}

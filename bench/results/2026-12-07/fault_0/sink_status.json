@@ -1,0 +1,36 @@
+{
+ "ok": true,
+ "port": "/dev/ttyACM0",
+ "command": "status",
+ "reply": [
+  {
+   "kind": "STATUS",
+   "attached": "CC2",
+   "epr_mode": 0,
+   "target_mv": 12000,
+   "target_ma": 500,
+   "target_pps": 1,
+   "contract_pos": 0,
+   "contract_mv": 0,
+   "contract_ma": 0,
+   "contract_pps": 0,
+   "contracts": 1228,
+   "hard_resets": 2109,
+   "epr_failures": 0,
+   "vbus_mv": 0,
+   "vbus_sat": 0,
+   "tcpp_ok": 0,
+   "tcpp_fault": 1,
+   "tcpp_flags": "0x00",
+   "tcpp_ack": "0x18",
+   "hold": 1
+  }
+ ],
+ "events": [
+  {
+   "kind": "EVT",
+   "event": "detach"
+  }
+ ],
+ "seconds": 0.05
+}

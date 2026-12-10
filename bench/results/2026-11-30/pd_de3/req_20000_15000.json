@@ -1,0 +1,22 @@
+{
+ "ok": true,
+ "port": "/dev/ttyACM0",
+ "command": "req 15000",
+ "reply": [
+  {
+   "kind": "OK"
+  }
+ ],
+ "events": [
+  {
+   "kind": "EVT",
+   "pos": 3,
+   "mv": 15000,
+   "ma": 500,
+   "epr_request": 0,
+   "pps": 0,
+   "event": "request"
+  }
+ ],
+ "seconds": 0.05
+}

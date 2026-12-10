@@ -1,0 +1,15 @@
+# systemd user unit for bringup-mcp on the bench host. setup.sh fills @MCP@ / @HOME@ and installs
+# it to ~/.config/systemd/user/. Listens on 127.0.0.1 only; `tailscale serve` publishes it to the tailnet.
+[Unit]
+Description=bringup-mcp (PD_Charger bench tools over MCP)
+After=network-online.target
+
+[Service]
+WorkingDirectory=@MCP@
+Environment=PATH=@HOME@/.local/bin:@HOME@/.cargo/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@HOME@/.local/bin/uv run bringup-mcp serve --transport http
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

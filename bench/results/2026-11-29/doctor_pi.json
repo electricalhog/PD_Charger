@@ -1,0 +1,141 @@
+{
+ "ok": false,
+ "checks": {
+  "project": {
+   "ok": true,
+   "dir": "STM32CubeIDE/final",
+   "ioc": "STM32CubeIDE/final/final.ioc",
+   "build_system": "cmake",
+   "elf": "STM32CubeIDE/final/build/Battery/final.elf",
+   "elf_exists": true,
+   "keep_user_code": "true"
+  },
+  "host": {
+   "ok": true,
+   "machine": "aarch64",
+   "system": "Linux",
+   "python": "3.13.5",
+   "x86_64": false,
+   "model": "Raspberry Pi 3 Model B Rev 1.2",
+   "raspberry_pi": true,
+   "mem_total_mb": 905,
+   "swap_total_mb": 904,
+   "probe_backend": "openocd"
+  },
+  "cubemx": {
+   "ok": true,
+   "skipped": "STM32CubeMX is x86-64 only; not available on aarch64",
+   "hint": "regenerate from the .ioc on an x86 machine and commit; this host builds and flashes"
+  },
+  "arm_gcc": {
+   "ok": true,
+   "path": "/usr/bin/arm-none-eabi-gcc",
+   "version": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119"
+  },
+  "cmake": {
+   "ok": true,
+   "path": "/usr/bin/cmake",
+   "version": "cmake version 3.31.6"
+  },
+  "ninja": {
+   "ok": true,
+   "path": "/usr/bin/ninja",
+   "version": "1.12.1"
+  },
+  "gdb": {
+   "ok": true,
+   "path": "/usr/bin/gdb-multiarch"
+  },
+  "stm32_programmer": {
+   "ok": true,
+   "skipped": "STM32_Programmer_CLI not used: [probe] backend = \"openocd\""
+  },
+  "openocd": {
+   "ok": true,
+   "path": "/usr/bin/openocd",
+   "version": "Open On-Chip Debugger 0.12.0+dev-snapshot (2026-02-16-16:07)"
+  },
+  "pi_power": {
+   "ok": true,
+   "throttled": "0x0",
+   "now": [],
+   "since_boot": []
+  },
+  "rust": {
+   "ok": false,
+   "error": "cargo not found: install Rust from https://rustup.rs (needed for bench/ firmware)"
+  },
+  "stlink_probes": {
+   "ok": true,
+   "count": 2,
+   "probes": [
+    {
+     "st_link_sn": "001E002E3532510831333430",
+     "product": "STLINK-V3",
+     "usb_pid": "374e",
+     "usb_path": "1-1.2",
+     "index": 0
+    },
+    {
+     "st_link_sn": "002F00343234510836303532",
+     "product": "STLINK-V3",
+     "usb_pid": "374e",
+     "usb_path": "1-1.3",
+     "index": 1
+    }
+   ],
+   "source": "sysfs"
+  },
+  "serial_ports": {
+   "ok": true,
+   "ports": [
+    {
+     "device": "/dev/ttyACM1",
+     "vid": "0483",
+     "pid": "374e",
+     "serial": "002F00343234510836303532",
+     "description": "STLINK-V3 - ST-Link VCP Ctrl",
+     "stlink": true
+    },
+    {
+     "device": "/dev/ttyACM0",
+     "vid": "0483",
+     "pid": "374e",
+     "serial": "001E002E3532510831333430",
+     "description": "STLINK-V3 - ST-Link VCP Ctrl",
+     "stlink": true
+    }
+   ]
+  },
+  "bench_devices": {
+   "ok": true,
+   "stlinks": [
+    {
+     "device": "/dev/ttyACM1",
+     "serial": "002F00343234510836303532",
+     "role": "source (G474)"
+    },
+    {
+     "device": "/dev/ttyACM0",
+     "serial": "001E002E3532510831333430",
+     "role": "sink (G431)"
+    }
+   ]
+  },
+  "sigrok": {
+   "ok": true,
+   "devices": [
+    "demo - Demo device with 13 channels: D0 D1 D2 D3 D4 D5 D6 D7 A0 A1 A2 A3 A4",
+    "rigol-ds - Rigol DS1104Z 00.04.04.SP3 [S/N: DS1ZA203916691] with 4 channels: CH1 CH2 CH3 CH4"
+   ],
+   "stderr": "sr: scpi_usbtmc: USBTMC bulk in transfer error: LIBUSB_ERROR_TIMEOUT.\nsr: scpi_usbtmc: USBTMC bulk in transfer error: LIBUSB_ERROR_TIMEOUT."
+  },
+  "scope": {
+   "ok": true,
+   "idn": "RIGOL TECHNOLOGIES,DS1104Z,DS1ZA203916691,00.04.04.SP3",
+   "model": "DS1104Z",
+   "serial": "DS1ZA203916691",
+   "firmware": "00.04.04.SP3"
+  }
+ }
+}

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="380" font-family="system-ui,sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="60" y="22" font-size="14" font-weight="600" fill="#191919">Efficiency vs PPS voltage, 25.3 Ω, V_in 24.5 V (board sensors)</text>
+<line x1="60" x2="590" y1="330.0" y2="330.0" stroke="#e6e6e6"/>
+<text x="54" y="334.0" text-anchor="end" fill="#666666">50 %</text>
+<line x1="60" x2="590" y1="301.0" y2="301.0" stroke="#e6e6e6"/>
+<text x="54" y="305.0" text-anchor="end" fill="#666666">55 %</text>
+<line x1="60" x2="590" y1="272.0" y2="272.0" stroke="#e6e6e6"/>
+<text x="54" y="276.0" text-anchor="end" fill="#666666">60 %</text>
+<line x1="60" x2="590" y1="243.0" y2="243.0" stroke="#e6e6e6"/>
+<text x="54" y="247.0" text-anchor="end" fill="#666666">65 %</text>
+<line x1="60" x2="590" y1="214.0" y2="214.0" stroke="#e6e6e6"/>
+<text x="54" y="218.0" text-anchor="end" fill="#666666">70 %</text>
+<line x1="60" x2="590" y1="185.0" y2="185.0" stroke="#e6e6e6"/>
+<text x="54" y="189.0" text-anchor="end" fill="#666666">75 %</text>
+<line x1="60" x2="590" y1="156.0" y2="156.0" stroke="#e6e6e6"/>
+<text x="54" y="160.0" text-anchor="end" fill="#666666">80 %</text>
+<line x1="60" x2="590" y1="127.0" y2="127.0" stroke="#e6e6e6"/>
+<text x="54" y="131.0" text-anchor="end" fill="#666666">85 %</text>
+<line x1="60" x2="590" y1="98.0" y2="98.0" stroke="#e6e6e6"/>
+<text x="54" y="102.0" text-anchor="end" fill="#666666">90 %</text>
+<line x1="60" x2="590" y1="69.0" y2="69.0" stroke="#e6e6e6"/>
+<text x="54" y="73.0" text-anchor="end" fill="#666666">95 %</text>
+<line x1="60" x2="590" y1="40.0" y2="40.0" stroke="#e6e6e6"/>
+<text x="54" y="44.0" text-anchor="end" fill="#666666">100 %</text>
+<text x="60.0" y="348" text-anchor="middle" fill="#666666">5 V</text>
+<text x="159.4" y="348" text-anchor="middle" fill="#666666">8 V</text>
+<text x="291.9" y="348" text-anchor="middle" fill="#666666">12 V</text>
+<text x="391.2" y="348" text-anchor="middle" fill="#666666">15 V</text>
+<text x="490.6" y="348" text-anchor="middle" fill="#666666">18 V</text>
+<text x="590.0" y="348" text-anchor="middle" fill="#666666">21 V</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2" points="60.0,325.6 93.1,286.7 159.4,236.6 225.6,201.5 291.9,174.9 391.2,142.6 490.6,116.3 590.0,95.6"/>
+<circle cx="60.0" cy="325.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>mode 0, SR off (default), 5 V: 50.8 %</title></circle>
+<circle cx="93.1" cy="286.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>mode 0, SR off (default), 6 V: 57.5 %</title></circle>
+<circle cx="159.4" cy="236.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>mode 0, SR off (default), 8 V: 66.1 %</title></circle>
+<circle cx="225.6" cy="201.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>mode 0, SR off (default), 10 V: 72.2 %</title></circle>
+<circle cx="291.9" cy="174.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>mode 0, SR off (default), 12 V: 76.7 %</title></circle>
+<circle cx="391.2" cy="142.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>mode 0, SR off (default), 15 V: 82.3 %</title></circle>
+<circle cx="490.6" cy="116.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>mode 0, SR off (default), 18 V: 86.8 %</title></circle>
+<circle cx="590.0" cy="95.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>mode 0, SR off (default), 21 V: 90.4 %</title></circle>
+<text x="598.0" y="99.6" fill="#191919">mode 0 SR off</text>
+<rect x="60" y="362" width="10" height="10" fill="#257de0"/><text x="74" y="371" fill="#191919">mode 0, SR off (default)</text>
+<polyline fill="none" stroke="#00b894" stroke-width="2" points="60.0,196.4 291.9,90.0 590.0,58.6"/>
+<circle cx="60.0" cy="196.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>mode 0, SR on, 5 V: 73.0 %</title></circle>
+<circle cx="291.9" cy="90.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>mode 0, SR on, 12 V: 91.4 %</title></circle>
+<circle cx="590.0" cy="58.6" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>mode 0, SR on, 21 V: 96.8 %</title></circle>
+<text x="598.0" y="74.6" fill="#191919">mode 0 SR on</text>
+<rect x="250" y="362" width="10" height="10" fill="#00b894"/><text x="264" y="371" fill="#191919">mode 0, SR on</text>
+<polyline fill="none" stroke="#f47230" stroke-width="2" points="225.6,109.9 291.9,102.0 391.2,91.7 490.6,80.2 590.0,66.5"/>
+<circle cx="225.6" cy="109.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>mode 3 (Q2 as diode), 10 V: 87.9 %</title></circle>
+<circle cx="291.9" cy="102.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>mode 3 (Q2 as diode), 12 V: 89.3 %</title></circle>
+<circle cx="391.2" cy="91.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>mode 3 (Q2 as diode), 15 V: 91.1 %</title></circle>
+<circle cx="490.6" cy="80.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>mode 3 (Q2 as diode), 18 V: 93.1 %</title></circle>
+<circle cx="590.0" cy="66.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>mode 3 (Q2 as diode), 21 V: 95.4 %</title></circle>
+<text x="598.0" y="58.5" fill="#191919">mode 3</text>
+<rect x="440" y="362" width="10" height="10" fill="#f47230"/><text x="454" y="371" fill="#191919">mode 3 (Q2 as diode)</text>
+</svg>

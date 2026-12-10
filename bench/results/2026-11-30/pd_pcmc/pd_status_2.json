@@ -1,0 +1,240 @@
+{
+ "ok": true,
+ "library_has_epr": true,
+ "epr_mode_capable_offered": true,
+ "spr_pdos": [
+  {
+   "position": 1,
+   "raw": "0x0081912c",
+   "type": "FIXED",
+   "mv": 5000,
+   "ma": 3000,
+   "flags": [
+    "EPR_MODE_CAPABLE"
+   ]
+  },
+  {
+   "position": 2,
+   "raw": "0x0002d12c",
+   "type": "FIXED",
+   "mv": 9000,
+   "ma": 3000
+  },
+  {
+   "position": 3,
+   "raw": "0x0004b12c",
+   "type": "FIXED",
+   "mv": 15000,
+   "ma": 3000
+  },
+  {
+   "position": 4,
+   "raw": "0x0006412c",
+   "type": "FIXED",
+   "mv": 20000,
+   "ma": 3000
+  }
+ ],
+ "epr_pdos": [],
+ "counters": {
+  "attach_count": 97,
+  "detach_count": 96,
+  "hard_reset_count": 97,
+  "contract_count": 0,
+  "transition_timeouts": 96,
+  "vbus_on_failures": 189,
+  "fault_hard_resets": 0
+ },
+ "contract": null,
+ "pps": null,
+ "last_rdo": {
+  "raw": "0x1140c832",
+  "position": 1,
+  "capability_mismatch": false,
+  "epr_mode_capable": true,
+  "operating_ma": 500,
+  "max_ma": 500,
+  "result": "ACCEPT"
+ },
+ "epr": {
+  "in_epr_mode": false,
+  "enter_acknowledged": 0,
+  "enter_succeeded": 0,
+  "enter_failed": 0,
+  "exits": 0,
+  "dpm_enter_replies": 0
+ },
+ "events": [
+  {
+   "seq": 1506,
+   "age_ms": 1988,
+   "event": "VBUS_ON_FAILED"
+  },
+  {
+   "seq": 1507,
+   "age_ms": 1988,
+   "event": "POWER_NOT_READY"
+  },
+  {
+   "seq": 1508,
+   "age_ms": 1987,
+   "event": "CAD_DETACHED"
+  },
+  {
+   "seq": 1509,
+   "age_ms": 1987,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 1510,
+   "age_ms": 1839,
+   "event": "USBSTACK_START"
+  },
+  {
+   "seq": 1511,
+   "age_ms": 1839,
+   "event": "CAD_ATTEMC"
+  },
+  {
+   "seq": 1512,
+   "age_ms": 1839,
+   "event": "VBUS_ON_FAILED"
+  },
+  {
+   "seq": 1513,
+   "age_ms": 1839,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 1514,
+   "age_ms": 1836,
+   "event": "SRCCAP_SENT"
+  },
+  {
+   "seq": 1515,
+   "age_ms": 1798,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 1516,
+   "age_ms": 1798,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 1517,
+   "age_ms": 1798,
+   "event": "TRANSITION_TIMEOUT"
+  },
+  {
+   "seq": 1518,
+   "age_ms": 1798,
+   "event": "SETUP_POWER_ERR"
+  },
+  {
+   "seq": 1519,
+   "age_ms": 1798,
+   "event": "HARDRESET_TX"
+  },
+  {
+   "seq": 1520,
+   "age_ms": 1798,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 1521,
+   "age_ms": 1771,
+   "event": "POWER_NOT_READY"
+  },
+  {
+   "seq": 1522,
+   "age_ms": 871,
+   "event": "VBUS_ON_FAILED"
+  },
+  {
+   "seq": 1523,
+   "age_ms": 871,
+   "event": "POWER_NOT_READY"
+  },
+  {
+   "seq": 1524,
+   "age_ms": 870,
+   "event": "CAD_DETACHED"
+  },
+  {
+   "seq": 1525,
+   "age_ms": 870,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 1526,
+   "age_ms": 722,
+   "event": "USBSTACK_START"
+  },
+  {
+   "seq": 1527,
+   "age_ms": 722,
+   "event": "CAD_ATTEMC"
+  },
+  {
+   "seq": 1528,
+   "age_ms": 722,
+   "event": "VBUS_ON_FAILED"
+  },
+  {
+   "seq": 1529,
+   "age_ms": 722,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 1530,
+   "age_ms": 719,
+   "event": "SRCCAP_SENT"
+  },
+  {
+   "seq": 1531,
+   "age_ms": 681,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 1532,
+   "age_ms": 681,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 1533,
+   "age_ms": 681,
+   "event": "TRANSITION_TIMEOUT"
+  },
+  {
+   "seq": 1534,
+   "age_ms": 681,
+   "event": "SETUP_POWER_ERR"
+  },
+  {
+   "seq": 1535,
+   "age_ms": 681,
+   "event": "HARDRESET_TX"
+  },
+  {
+   "seq": 1536,
+   "age_ms": 681,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 1537,
+   "age_ms": 654,
+   "event": "POWER_NOT_READY"
+  }
+ ],
+ "diagnosis": [
+  "189 attach(es) with the regulator unable to start: run `bu regulator status`.",
+  "96 voltage transition(s) did not reach +/-5 % in tPSTransition; the sink saw no PS_RDY and Hard Reset. Check the regulator slew and load."
+ ],
+ "regulator_state": "FAULT",
+ "v_out_mv": 6053,
+ "dry_run": false,
+ "vconn_switch": {
+  "cc1_pa7": 0,
+  "cc2_pb5": 0
+ }
+}

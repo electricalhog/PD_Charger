@@ -1,0 +1,242 @@
+{
+ "ok": true,
+ "library_has_epr": true,
+ "epr_mode_capable_offered": true,
+ "spr_pdos": [
+  {
+   "position": 1,
+   "raw": "0x0081912c",
+   "type": "FIXED",
+   "mv": 5000,
+   "ma": 3000,
+   "flags": [
+    "EPR_MODE_CAPABLE"
+   ]
+  },
+  {
+   "position": 2,
+   "raw": "0x0002d12c",
+   "type": "FIXED",
+   "mv": 9000,
+   "ma": 3000
+  },
+  {
+   "position": 3,
+   "raw": "0x0004b12c",
+   "type": "FIXED",
+   "mv": 15000,
+   "ma": 3000
+  },
+  {
+   "position": 4,
+   "raw": "0x0006412c",
+   "type": "FIXED",
+   "mv": 20000,
+   "ma": 3000
+  }
+ ],
+ "epr_pdos": [],
+ "counters": {
+  "attach_count": 1,
+  "detach_count": 0,
+  "hard_reset_count": 0,
+  "contract_count": 9,
+  "transition_timeouts": 0,
+  "vbus_on_failures": 0,
+  "fault_hard_resets": 0
+ },
+ "contract": {
+  "mv": 5000,
+  "ma": 500,
+  "position": 1,
+  "last_transition_ms": 70
+ },
+ "pps": null,
+ "last_rdo": {
+  "raw": "0x1140c832",
+  "position": 1,
+  "capability_mismatch": false,
+  "epr_mode_capable": true,
+  "operating_ma": 500,
+  "max_ma": 500,
+  "result": "ACCEPT"
+ },
+ "epr": {
+  "in_epr_mode": false,
+  "enter_acknowledged": 0,
+  "enter_succeeded": 0,
+  "enter_failed": 0,
+  "exits": 0,
+  "dpm_enter_replies": 0
+ },
+ "events": [
+  {
+   "seq": 17,
+   "age_ms": 167837,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 18,
+   "age_ms": 167835,
+   "event": "STATE_SRC_READY"
+  },
+  {
+   "seq": 19,
+   "age_ms": 140247,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 20,
+   "age_ms": 140247,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 21,
+   "age_ms": 140172,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 22,
+   "age_ms": 140172,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 23,
+   "age_ms": 140170,
+   "event": "STATE_SRC_READY"
+  },
+  {
+   "seq": 24,
+   "age_ms": 112452,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 25,
+   "age_ms": 112452,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 26,
+   "age_ms": 112377,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 27,
+   "age_ms": 112377,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 28,
+   "age_ms": 112375,
+   "event": "STATE_SRC_READY"
+  },
+  {
+   "seq": 29,
+   "age_ms": 84572,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 30,
+   "age_ms": 84572,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 31,
+   "age_ms": 84485,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 32,
+   "age_ms": 84485,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 33,
+   "age_ms": 84483,
+   "event": "STATE_SRC_READY"
+  },
+  {
+   "seq": 34,
+   "age_ms": 56707,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 35,
+   "age_ms": 56707,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 36,
+   "age_ms": 56644,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 37,
+   "age_ms": 56644,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 38,
+   "age_ms": 56642,
+   "event": "STATE_SRC_READY"
+  },
+  {
+   "seq": 39,
+   "age_ms": 28453,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 40,
+   "age_ms": 28453,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 41,
+   "age_ms": 28390,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 42,
+   "age_ms": 28390,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 43,
+   "age_ms": 28388,
+   "event": "STATE_SRC_READY"
+  },
+  {
+   "seq": 44,
+   "age_ms": 12136,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 45,
+   "age_ms": 12136,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 46,
+   "age_ms": 12063,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 47,
+   "age_ms": 12063,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 48,
+   "age_ms": 12061,
+   "event": "STATE_SRC_READY"
+  }
+ ],
+ "diagnosis": [],
+ "regulator_state": "RUNNING",
+ "v_out_mv": 5018,
+ "dry_run": false,
+ "vconn_switch": {
+  "cc1_pa7": 0,
+  "cc2_pb5": 0
+ }
+}

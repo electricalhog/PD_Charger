@@ -1,0 +1,32 @@
+# Raspberry Pi bench host (arm64). Copy to bringup.local.toml on the Pi; see tools/bench-host/README.md.
+# tools/bench-host/setup.sh does the copy when no bringup.local.toml exists yet.
+#
+# What differs from the laptop: STM32_Programmer_CLI and STM32CubeMX are x86-64 only, so the
+# probe backend is OpenOCD, and CubeMX regeneration stays on an x86 machine (commit, pull here).
+
+[probe]
+backend = "openocd"
+# G474 PD_Charger (source) ST-LINK-V3. Copy st_link_sn from `bu probe list` (or the laptop's local file).
+serial = ""
+openocd_target = "target/stm32g4x.cfg"
+
+[sink]
+# G431 sink ST-LINK: its VCP carries `bu sink` / `bu bench`.
+stlink_serial = ""
+port = ""
+
+[scope]
+# DS1054Z on the Pi's own Ethernet port (point-to-point link set up by setup.sh --scope-link).
+# Set the scope to IP 192.168.50.2 / 255.255.255.0, DHCP off (Utility > IO > LAN).
+resource = "tcp://192.168.50.2:5555"
+timeout_s = 15
+
+[logic]
+# fx2lafw on the Pi 3B shares one USB 2.0 bus with Ethernet and the other boards:
+# `bu la` defaults to 4 MHz; check for dropped samples before going higher.
+driver = "fx2lafw"
+
+[project]
+# Must name the image that is actually flashed (bu ELF must match the flash).
+cmake_preset = "Battery"
+elf_cmake = "build/Battery/final.elf"

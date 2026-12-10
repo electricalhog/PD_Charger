@@ -1,0 +1,24 @@
+{
+ "ok": true,
+ "state": "DONE",
+ "trigger": "ccm",
+ "post": 1000,
+ "threshold_mv": 0,
+ "samples": 1001,
+ "count": 1001,
+ "remaining": 0,
+ "trigger_sample": 0,
+ "file": "bringup_out/20261130-161920_regulator_trace.csv",
+ "v_out_mv": {
+  "min": 14522,
+  "max": 15125,
+  "first": 14953,
+  "last": 14953
+ },
+ "i_cmd_ma_max": 570,
+ "at_limit_samples": 0,
+ "skipping_samples": 0,
+ "ccm_samples": 1001,
+ "ilim_samples": 0,
+ "switch_edges_ms": []
+}

@@ -1,0 +1,245 @@
+{
+ "ok": true,
+ "library_has_epr": true,
+ "epr_mode_capable_offered": true,
+ "spr_pdos": [
+  {
+   "position": 1,
+   "raw": "0x0081912c",
+   "type": "FIXED",
+   "mv": 5000,
+   "ma": 3000,
+   "flags": [
+    "EPR_MODE_CAPABLE"
+   ]
+  },
+  {
+   "position": 2,
+   "raw": "0x0002d12c",
+   "type": "FIXED",
+   "mv": 9000,
+   "ma": 3000
+  },
+  {
+   "position": 3,
+   "raw": "0x0004b12c",
+   "type": "FIXED",
+   "mv": 15000,
+   "ma": 3000
+  },
+  {
+   "position": 4,
+   "raw": "0x0006412c",
+   "type": "FIXED",
+   "mv": 20000,
+   "ma": 3000
+  }
+ ],
+ "epr_pdos": [],
+ "counters": {
+  "attach_count": 94,
+  "detach_count": 93,
+  "hard_reset_count": 93,
+  "contract_count": 1,
+  "transition_timeouts": 93,
+  "vbus_on_failures": 182,
+  "fault_hard_resets": 0
+ },
+ "contract": {
+  "mv": 5000,
+  "ma": 500,
+  "position": 1,
+  "last_transition_ms": 8
+ },
+ "pps": null,
+ "last_rdo": {
+  "raw": "0x1140c832",
+  "position": 1,
+  "capability_mismatch": false,
+  "epr_mode_capable": true,
+  "operating_ma": 500,
+  "max_ma": 500,
+  "result": "ACCEPT"
+ },
+ "epr": {
+  "in_epr_mode": false,
+  "enter_acknowledged": 0,
+  "enter_succeeded": 0,
+  "enter_failed": 0,
+  "exits": 0,
+  "dpm_enter_replies": 0
+ },
+ "events": [
+  {
+   "seq": 1458,
+   "age_ms": 6882,
+   "event": "TRANSITION_TIMEOUT"
+  },
+  {
+   "seq": 1459,
+   "age_ms": 6882,
+   "event": "SETUP_POWER_ERR"
+  },
+  {
+   "seq": 1460,
+   "age_ms": 6882,
+   "event": "HARDRESET_TX"
+  },
+  {
+   "seq": 1461,
+   "age_ms": 6882,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 1462,
+   "age_ms": 6855,
+   "event": "POWER_NOT_READY"
+  },
+  {
+   "seq": 1463,
+   "age_ms": 5955,
+   "event": "VBUS_ON_FAILED"
+  },
+  {
+   "seq": 1464,
+   "age_ms": 5955,
+   "event": "POWER_NOT_READY"
+  },
+  {
+   "seq": 1465,
+   "age_ms": 5954,
+   "event": "CAD_DETACHED"
+  },
+  {
+   "seq": 1466,
+   "age_ms": 5954,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 1467,
+   "age_ms": 5806,
+   "event": "USBSTACK_START"
+  },
+  {
+   "seq": 1468,
+   "age_ms": 5806,
+   "event": "CAD_ATTEMC"
+  },
+  {
+   "seq": 1469,
+   "age_ms": 5806,
+   "event": "VBUS_ON_FAILED"
+  },
+  {
+   "seq": 1470,
+   "age_ms": 5806,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 1471,
+   "age_ms": 5803,
+   "event": "SRCCAP_SENT"
+  },
+  {
+   "seq": 1472,
+   "age_ms": 5765,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 1473,
+   "age_ms": 5765,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 1474,
+   "age_ms": 5765,
+   "event": "TRANSITION_TIMEOUT"
+  },
+  {
+   "seq": 1475,
+   "age_ms": 5765,
+   "event": "SETUP_POWER_ERR"
+  },
+  {
+   "seq": 1476,
+   "age_ms": 5765,
+   "event": "HARDRESET_TX"
+  },
+  {
+   "seq": 1477,
+   "age_ms": 5765,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 1478,
+   "age_ms": 5738,
+   "event": "POWER_NOT_READY"
+  },
+  {
+   "seq": 1479,
+   "age_ms": 4832,
+   "event": "CAD_DETACHED"
+  },
+  {
+   "seq": 1480,
+   "age_ms": 4832,
+   "event": "USBSTACK_STOP"
+  },
+  {
+   "seq": 1481,
+   "age_ms": 4684,
+   "event": "USBSTACK_START"
+  },
+  {
+   "seq": 1482,
+   "age_ms": 4684,
+   "event": "CAD_ATTEMC"
+  },
+  {
+   "seq": 1483,
+   "age_ms": 4679,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 1484,
+   "age_ms": 4676,
+   "event": "SRCCAP_SENT"
+  },
+  {
+   "seq": 1485,
+   "age_ms": 4638,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 1486,
+   "age_ms": 4638,
+   "event": "SETUP_POWER"
+  },
+  {
+   "seq": 1487,
+   "age_ms": 4627,
+   "event": "POWER_STATE_CHANGE"
+  },
+  {
+   "seq": 1488,
+   "age_ms": 4627,
+   "event": "POWER_EXPLICIT_CONTRACT"
+  },
+  {
+   "seq": 1489,
+   "age_ms": 4625,
+   "event": "STATE_SRC_READY"
+  }
+ ],
+ "diagnosis": [
+  "182 attach(es) with the regulator unable to start: run `bu regulator status`.",
+  "93 voltage transition(s) did not reach +/-5 % in tPSTransition; the sink saw no PS_RDY and Hard Reset. Check the regulator slew and load."
+ ],
+ "regulator_state": "RUNNING",
+ "v_out_mv": 5018,
+ "dry_run": false,
+ "vconn_switch": {
+  "cc1_pa7": 0,
+  "cc2_pb5": 0
+ }
+}
