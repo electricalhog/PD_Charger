@@ -1750,6 +1750,9 @@ void regulator_init(void)
 #define DAC3_CR_CH2_HALF 0xFFFF0000u
 static uint32_t il_zero_measure(void)
 {
+    /* A part with its 0 A output at 0 V (INA293A1) has no window under its
+     * zero, and its output floor is not a trip level to search for. */
+    if (IL_MON_ZERO_DAC_COUNTS < IL_ZERO_SEARCH_COUNTS) { return 0u; }
     const uint32_t cr = DAC3->CR;
     const uint32_t us = SYSCLK_HZ / 1000000u;
     DAC3->CR = cr & DAC3_CR_CH2_HALF;

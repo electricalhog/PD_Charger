@@ -1991,6 +1991,8 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  *                    with the board's 3V3 fed from the Nucleo.  (Earlier the
  *                    board's 3V3 rail was down and IL_MON idled at 0.53 V.)
  * Old part: -DIL_MON_GAIN_VV=50 -DIL_MON_ZERO_MV=0 (DAC_COUNTS_PER_AMP 310).
+ * 2026-12-09: INA293A1 (20 V/V, 0 V at 0 A, one direction only): the
+ * defaults, IL_SENSE_DIFF 0, gain 20, zero 0 (DAC_COUNTS_PER_AMP 124).
  *
  * 2026-12-08: test part MCP6C02T-020 in the AD8410A's place (IL_SENSE_DIFF).
  * Its 0 A output is its REF pin, which the MCU drives (il_sense.c): DAC3 CH2
@@ -2009,9 +2011,11 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  * large bypass capacitor directly on PB1.
  */
 /** IL_SENSE_DIFF — 1: MCP6C02T-020 with MCU-driven REF and a differential
- *  ADC1 conversion of IL_MON against that REF (il_sense.h).  0: AD8410A. */
+ *  ADC1 conversion of IL_MON against that REF (il_sense.h).  0: single-ended
+ *  IL_MON (COMP1 only), the INA293A1 since 2026-12-09.  The MCP6C02 was not
+ *  viable on R5 (bench/results/2026-12-08/il-mcp6c02). */
 #ifndef IL_SENSE_DIFF
-#define IL_SENSE_DIFF 1u
+#define IL_SENSE_DIFF 0u
 #endif
 /** IL_REF_MV — the REF level (0 A output).  Mid-supply: the G4's differential
  *  ADC wants both inputs near VREF+/2 (RM0440 21.4.7), and it leaves equal
@@ -2045,7 +2049,8 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
 #if IL_SENSE_DIFF
 #define IL_MON_ZERO_MV ((uint32_t)((int32_t)IL_REF_MV + (IL_ZERO_TRIM_MV)))
 #else
-#define IL_MON_ZERO_MV 1636u
+/* INA293A1 (20 V/V, unidirectional, 0 V at 0 A); 1636 for the AD8410A. */
+#define IL_MON_ZERO_MV 0u
 #endif
 #endif
 
