@@ -1,0 +1,136 @@
+{
+ "ok": true,
+ "port": "/dev/ttyACM1",
+ "ballast_ohm": 1,
+ "max_stages": 3,
+ "limit_ma": 2500,
+ "contract_ma": 2500,
+ "firmware": "VERSION buck-load-qtpy 0.4.0 power_stage=1 ballasts=10,1 max_stages=3",
+ "errors": [],
+ "error_count": 0,
+ "frames": 246,
+ "t0_unix": 1797051982.267,
+ "stopped_early": false,
+ "fault": null,
+ "last": {
+  "kind": "TEL",
+  "seq": 245,
+  "state": "off",
+  "fault": "none",
+  "enable": 0,
+  "ballast": 1,
+  "stages": 0,
+  "vin_mv": 14797,
+  "vout_mv": 0,
+  "iout_ma": 33,
+  "pout_mw": 0,
+  "pvi_mw": 0,
+  "psrc_mw": 0,
+  "duty_pm": 0,
+  "temp_mv": 1796,
+  "t_s": 12.156,
+  "p_target": 0
+ },
+ "steps": [
+  {
+   "p_mw": 3000,
+   "frames": 60,
+   "vin_mv": {
+    "min": 14595,
+    "max": 14997,
+    "mean": 14821
+   },
+   "vout_mv": {
+    "min": 1233,
+    "max": 1368,
+    "mean": 1296
+   },
+   "iout_ma": {
+    "min": 711,
+    "max": 2361,
+    "mean": 1533
+   },
+   "pout_mw": {
+    "min": 1497,
+    "max": 1843,
+    "mean": 1656
+   },
+   "pvi_mw": {
+    "min": 914,
+    "max": 3099,
+    "mean": 1987
+   },
+   "psrc_mw": {
+    "min": 2702,
+    "max": 3326,
+    "mean": 2988
+   },
+   "duty_pm": {
+    "min": 132,
+    "max": 135,
+    "mean": 133
+   },
+   "stages": {
+    "min": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "temp_mv": {
+    "min": 1776,
+    "max": 1807,
+    "mean": 1797
+   }
+  },
+  {
+   "p_mw": 8000,
+   "frames": 60,
+   "vin_mv": {
+    "min": 14414,
+    "max": 15027,
+    "mean": 14838
+   },
+   "vout_mv": {
+    "min": 2026,
+    "max": 2200,
+    "mean": 2121
+   },
+   "iout_ma": {
+    "min": 1722,
+    "max": 3232,
+    "mean": 2289
+   },
+   "pout_mw": {
+    "min": 4044,
+    "max": 4768,
+    "mean": 4434
+   },
+   "pvi_mw": {
+    "min": 3647,
+    "max": 6919,
+    "mean": 4853
+   },
+   "psrc_mw": {
+    "min": 7299,
+    "max": 8606,
+    "mean": 8003
+   },
+   "duty_pm": {
+    "min": 190,
+    "max": 196,
+    "mean": 191
+   },
+   "stages": {
+    "min": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "temp_mv": {
+    "min": 1751,
+    "max": 1810,
+    "mean": 1795
+   }
+  }
+ ],
+ "other_lines": [],
+ "file": "bringup_out/20261212-000634_load_run.json"
+}

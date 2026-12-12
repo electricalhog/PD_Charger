@@ -1,0 +1,3 @@
+515951 ticks, mean 20.0 us (no section split)
+slowest tick: 23.7 us
+tick length histogram (5 us bins): 15:348669 20:144641

@@ -1,0 +1,56 @@
+290432 samples, 2.5 % in CCM code
+CCM functions (% of all samples):
+   1.68 %  regulator_pid_tim7_isr
+   0.20 %  adc_monitor_vd_median_raw
+   0.11 %  regulator_adc1_awd_isr
+   0.08 %  adc_monitor_update
+   0.06 %  ADC1_2_IRQHandler
+   0.06 %  adc_monitor_vd_recent
+   0.06 %  ccm_timing_cfg
+   0.05 %  adc_monitor_update_slow
+   0.05 %  TIM7_DAC_IRQHandler
+   0.04 %  pid_update
+   0.04 %  debug_log_record
+   0.03 %  adc_sync_place
+   0.02 %  buck_ccm_limit
+   0.01 %  slope_comp_set_ramp
+regulator_pid_tim7_isr body by section (us per 50 us tick = % x 0.5):
+  PCP( 0)   0.08 %   0.04 us  entry
+  PCP( 1)   0.05 %   0.02 us  
+  PCP( 2)   0.12 %   0.06 us  
+  PCP( 3)   0.09 %   0.05 us  4a. Setpoint slew and the relative-OVP refer
+  PCP( 4)   0.17 %   0.08 us  4. Soft-start setpoint ramp (§11.2)
+  PCP( 5)   0.26 %   0.13 us  5a. Currents and power (POWER_FILTER_SHIFT):
+  PCP( 6)   0.21 %   0.10 us  5b. Buck forced CCM: enter and leave (regula
+  PCP( 7)   0.10 %   0.05 us  5c. CCM over-current (SW_OCP) on CCM's filte
+  PCP( 8)   0.14 %   0.07 us  6. Modulator: I_cmd -> peak current -> on-ti
+  PCP( 9)   0.19 %   0.10 us  6b. Rectifier window (regulator_config.h, SR
+  PCP(10)   0.05 %   0.03 us  7. Update telemetry
+  PCP(11)   0.08 %   0.04 us  8. Software safety checks (§10.2)
+  PCP(12)   0.13 %   0.06 us  10. High-speed debug sample capture (§15.3)
+hottest lines (innermost):
+   0.03 %  regulator.c:3828
+   0.02 %  regulator.c:4343
+   0.02 %  regulator.c:2994
+   0.02 %  regulator.c:3829
+   0.02 %  regulator.c:3198
+   0.02 %  regulator.c:3242
+   0.02 %  regulator.c:3181
+   0.02 %  regulator.c:3820
+   0.02 %  regulator.c:2885
+   0.02 %  regulator.c:3182
+   0.01 %  regulator.c:3313
+   0.01 %  regulator.c:2958
+   0.01 %  regulator.c:4069
+   0.01 %  regulator.c:3215
+   0.01 %  regulator.c:3706
+   0.01 %  regulator.c:4100
+   0.01 %  regulator.c:4247
+   0.01 %  regulator.c:3873
+   0.01 %  regulator.c:2897
+   0.01 %  regulator.c:3223
+   0.01 %  regulator.c:3314
+   0.01 %  regulator.c:3285
+   0.01 %  regulator.c:3544
+   0.01 %  regulator.c:3157
+   0.01 %  regulator.c:3323

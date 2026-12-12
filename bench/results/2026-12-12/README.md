@@ -60,3 +60,20 @@ Calibration redone with the 47k reseated (release_073744/): the sink ring is ste
 meter readings above (same fixed contracts) the sink read -0.45 / -0.87 / -0.57 / -0.38 % at 5 / 9 / 15 / 20 V.
 Gain only fits within 33 mV: VBUS_DIVIDER_X1000 = 10_307 (was 10_256 nominal), flashed in the sink. cal.json
 holds it. The charger's own V_out is not a good reference: ±1.5 % between samples at the same setpoint.
+
+## ISR skim 1 (prof_skim1_*.txt), same control behaviour
+- 64-bit divides of period x voltage products -> 32-bit UDIV (5 sites; bound asserted: VPERIOD_PRODUCT_FITS,
+  12047 ns x 70.6 V < 2^32). The SR window's two stay 64-bit (no bound on t_dis_ns).
+- BuckCcmGains for the current limit (5d) and the CCM law (6c) stored static, live fields written per tick:
+  the compound literals memset 48 bytes every tick.
+- ccm_cfg_valid() answer stored per kind with the config it was for (inline 7-word compare), recomputed only
+  when a field changes: 5b's entry test asked every DCM tick.
+
+| build  | no load mean / max | 15 V 8 W mean / max |
+|--------|--------------------|---------------------|
+| ccm3   | 19.1 / 23.5 µs     | 20.2 / 25.4 µs      |
+| skim1  | 17.9 / 22.7 µs     | 19.1 / 24.4 µs      |
+
+PC-sample split under 8 W (pc_sections.py; the first run read 16 registers per block, so x16):
+median-of-9 ~1.6 µs, 5a ~2.1, 5b ~1.6, 6b ~1.6, soft-start ~1.4, the rest 0.3-1 µs each. What's left is
+spread across the ISR's real logic; the next cuts move work off the 20 kHz tick (control-visible).

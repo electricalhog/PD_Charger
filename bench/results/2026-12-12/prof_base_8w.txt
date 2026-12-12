@@ -1,0 +1,17 @@
+541404 ticks, mean 26.9 us
+section                                     mean us  share  max us  slowest-tick split (us)
+entry..debug_poll                              1.16   4.3%     3.7     3.7
+1 ADC update                                   4.94  18.4%    12.6     8.9
+2 gains/vin filt/sweep                         1.25   4.7%     5.1     1.4
+4a slew + 3b mode select                       1.32   4.9%     5.1     1.4
+4 softstart/connect/5 V-loop DCM math          1.22   4.5%     5.1     1.4
+5a currents..5d ilim                           4.05  15.0%     9.3     4.6
+5b CCM enter/leave decisions                   4.81  17.9%    10.2     8.0
+5c CCM OCP + pcmc                              1.93   7.2%     6.7     2.2
+6 modulator/6a PCMC DCM                        1.37   5.1%     5.2     1.6
+6b..6c CCM/HRTIM writes                        2.70  10.0%     7.8     3.1
+7 telemetry/7b skip                            0.63   2.4%     4.5     0.7
+8 safety/9 ready                               0.85   3.1%     4.6     1.0
+10 debug capture/10b trace                     0.67   2.5%     4.5     0.8
+slowest tick: 38.9 us
+tick length histogram (5 us bins): 25:172070 30:310002 35:37513

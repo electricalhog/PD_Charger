@@ -1,0 +1,66 @@
+13:23:41 out bench/results/2026-12-12/stress/run2; charger IDLE, PD watchdog reboots 4, load NTC 1805 mV
+13:23:46 staircase: contract | P set | charger in -> out (eta) | sink VBUS (p2p) | drop (R) | load pvi -> pout (eta)
+13:23:49 -- PPS 9.0 V contract, sink VBUS 8.85 V; steps [3.0, 6.0, 9.0] W
+13:24:54 PPS 9    3.0 W |    4.6 ->    3.4 W ( 74.7 %) |  8.790 V ( 332 mV p2p) |   241 mV ( 635 mohm) |    2.1 ->    1.7 W (80.9 %) BUCK ccm 0/6 lim 0
+13:24:55 PPS 9    6.0 W |    7.6 ->    5.5 W ( 72.0 %) |  8.812 V ( 307 mV p2p) |   122 mV ( 200 mohm) |    4.0 ->    3.4 W (84.2 %) BUCK ccm 0/6 lim 0
+13:24:56 PPS 9    9.0 W |    9.5 ->    6.6 W ( 69.6 %) |  8.720 V ( 465 mV p2p) |   216 mV ( 293 mohm) |    8.8 ->    3.7 W (41.9 %) BUCK ccm 0/6 lim 0
+13:25:04 -- FIX 15.0 V contract, sink VBUS 14.77 V; steps [10.0, 20.0, 30.0, 40.0] W
+13:26:28 FIX15   10.0 W |   10.8 ->    9.0 W ( 83.8 %) | 14.666 V ( 548 mV p2p) |   195 mV ( 320 mohm) |    6.1 ->    5.5 W (90.8 %) BUCK ccm 0/6 lim 0
+13:26:29 FIX15   20.0 W |   21.3 ->   18.2 W ( 85.3 %) | 14.571 V (1944 mV p2p) |   373 mV ( 307 mohm) |   15.2 ->   13.6 W (89.6 %) BUCK ccm 0/6 lim 1
+13:26:31 FIX15   30.0 W |   29.1 ->   29.2 W (100.4 %) | 14.701 V ( 108 mV p2p) |   255 mV ( 131 mohm) |   33.8 ->   22.7 W (67.0 %) BUCK ccm 6/6 lim 0
+13:26:32 FIX15   40.0 W |   38.4 ->   38.4 W (100.0 %) | 14.595 V ( 108 mV p2p) |   381 mV ( 148 mohm) |   47.2 ->   30.8 W (65.2 %) BUCK ccm 6/6 lim 0
+13:26:39 -- FIX 20.0 V contract, sink VBUS 19.71 V; steps [15.0, 30.0, 45.0, 60.0] W
+13:28:04 FIX20   15.0 W |   14.5 ->   13.5 W ( 92.7 %) | 19.608 V ( 390 mV p2p) |   398 mV ( 592 mohm) |    9.4 ->    8.9 W (94.0 %) BUCK ccm 0/6 lim 0
+13:28:05 FIX20   30.0 W |   30.1 ->   30.5 W (101.5 %) | 19.627 V ( 108 mV p2p) |   535 mV ( 353 mohm) |   28.2 ->   22.6 W (80.1 %) BUCK ccm 6/6 lim 0
+13:28:06 FIX20   45.0 W |   43.0 ->   43.9 W (102.2 %) | 19.537 V ( 125 mV p2p) |   463 mV ( 211 mohm) |   43.9 ->   35.0 W (79.8 %) BUCK ccm 6/6 lim 0
+13:28:07 FIX20   60.0 W |   55.8 ->   57.6 W (103.2 %) | 19.455 V ( 108 mV p2p) |   592 mV ( 206 mohm) |   60.9 ->   47.4 W (77.8 %) BUCK ccm 6/6 lim 0
+13:28:17 -- AVS 28.0 V contract, sink VBUS 27.44 V; steps [20.0, 40.0, 60.0, 80.0, 100.0, 120.0, 130.0, 140.0] W
+13:31:02 AVS28   20.0 W |   20.6 ->   21.1 W (102.2 %) | 27.345 V ( 108 mV p2p) |  1052 mV (1419 mohm) |   13.9 ->   13.6 W (97.8 %) BUCK_BOOST ccm 6/6 lim 0
+13:31:03 AVS28   40.0 W |   40.7 ->   41.3 W (101.4 %) | 27.271 V ( 108 mV p2p) |   563 mV ( 380 mohm) |   32.7 ->   30.8 W (94.2 %) BUCK_BOOST ccm 6/6 lim 0
+13:31:04 AVS28   60.0 W |   59.2 ->   61.2 W (103.4 %) | 27.190 V ( 133 mV p2p) |   739 mV ( 337 mohm) |   50.9 ->   48.5 W (95.2 %) BUCK_BOOST ccm 6/6 lim 0
+13:31:06 AVS28   80.0 W |   78.0 ->   80.9 W (103.8 %) | 27.144 V ( 125 mV p2p) |   888 mV ( 307 mohm) |   70.5 ->   66.3 W (94.0 %) BUCK_BOOST ccm 6/6 lim 0
+13:31:07 AVS28  100.0 W |   98.5 ->  102.3 W (103.8 %) | 27.044 V ( 125 mV p2p) |   994 mV ( 272 mohm) |   83.7 ->   82.7 W (98.7 %) BUCK_BOOST ccm 6/6 lim 0
+13:31:08 AVS28  120.0 W |  116.3 ->  120.7 W (103.8 %) | 26.964 V ( 141 mV p2p) |  1060 mV ( 246 mohm) |  104.8 ->   99.6 W (95.1 %) BUCK_BOOST ccm 6/6 lim 0
+13:31:09 AVS28  130.0 W |  125.0 ->  129.9 W (103.9 %) | 26.951 V ( 133 mV p2p) |  1030 mV ( 222 mohm) |  116.9 ->  108.4 W (92.7 %) BUCK_BOOST ccm 6/6 lim 0
+13:31:11 AVS28  140.0 W |  131.2 ->  136.3 W (103.9 %) | 26.902 V ( 158 mV p2p) |  1064 mV ( 218 mohm) |  125.4 ->  114.3 W (91.1 %) BUCK_BOOST ccm 6/6 lim 0
+13:31:19 == soak chunk 1/4: 140 W at 28 V for 480 s (load NTC at rest 1676 mV)
+13:39:33    chunk 1 min 1: psrc  134.0 W, resistor  111.7 W, charger  131.4 ->  136.8 W, VBUS 26.909 V ( 557 mV p2p, min 26.737), NTC  1680 mV, lim 0
+13:39:39    chunk 1 min 2: psrc  137.2 W, resistor  114.4 W, charger  131.2 ->  136.6 W, VBUS 26.892 V ( 166 mV p2p, min 26.754), NTC  1652 mV, lim 0
+13:39:45    chunk 1 min 3: psrc  137.2 W, resistor  114.4 W, charger  131.2 ->  136.7 W, VBUS 26.889 V ( 158 mV p2p, min 26.729), NTC  1637 mV, lim 0
+13:39:52    chunk 1 min 4: psrc  137.2 W, resistor  114.4 W, charger  131.1 ->  136.4 W, VBUS 26.896 V ( 166 mV p2p, min 26.737), NTC  1628 mV, lim 0
+13:39:58    chunk 1 min 5: psrc  137.3 W, resistor  114.5 W, charger  130.8 ->  135.8 W, VBUS 26.898 V ( 166 mV p2p, min 26.737), NTC  1624 mV, lim 0
+13:40:04    chunk 1 min 6: psrc  137.2 W, resistor  114.4 W, charger  131.1 ->  136.8 W, VBUS 26.897 V ( 166 mV p2p, min 26.720), NTC  1626 mV, lim 0
+13:40:10    chunk 1 min 7: psrc  137.1 W, resistor  114.4 W, charger  130.8 ->  136.6 W, VBUS 26.896 V ( 166 mV p2p, min 26.729), NTC  1622 mV, lim 0
+13:40:17    chunk 1 min 8: psrc  137.2 W, resistor  114.4 W, charger  131.7 ->  136.3 W, VBUS 26.892 V ( 166 mV p2p, min 26.737), NTC  1618 mV, lim 0
+13:40:17    rest 120 s
+13:42:18 == soak chunk 2/4: 140 W at 28 V for 480 s (load NTC at rest 1637 mV)
+13:50:32    chunk 2 min 1: psrc  134.0 W, resistor  111.7 W, charger  131.3 ->  136.2 W, VBUS 26.893 V ( 565 mV p2p, min 26.737), NTC  1633 mV, lim 0
+13:50:38    chunk 2 min 2: psrc  137.2 W, resistor  114.4 W, charger  131.5 ->  136.6 W, VBUS 26.879 V ( 166 mV p2p, min 26.729), NTC  1623 mV, lim 0
+13:50:45    chunk 2 min 3: psrc  137.1 W, resistor  114.4 W, charger  131.2 ->  136.4 W, VBUS 26.876 V ( 166 mV p2p, min 26.720), NTC  1613 mV, lim 0
+13:50:51    chunk 2 min 4: psrc  137.2 W, resistor  114.4 W, charger  130.6 ->  135.9 W, VBUS 26.877 V ( 166 mV p2p, min 26.737), NTC  1610 mV, lim 0
+13:50:57    chunk 2 min 5: psrc  137.1 W, resistor  114.4 W, charger  131.3 ->  136.8 W, VBUS 26.875 V ( 174 mV p2p, min 26.720), NTC  1608 mV, lim 0
+13:51:03    chunk 2 min 6: psrc  137.2 W, resistor  114.4 W, charger  131.0 ->  136.5 W, VBUS 26.877 V ( 158 mV p2p, min 26.704), NTC  1597 mV, lim 0
+13:51:09    chunk 2 min 7: psrc  137.1 W, resistor  114.4 W, charger  130.9 ->  136.4 W, VBUS 26.879 V ( 166 mV p2p, min 26.729), NTC  1594 mV, lim 0
+13:51:15    chunk 2 min 8: psrc  137.2 W, resistor  114.4 W, charger  131.1 ->  136.4 W, VBUS 26.879 V ( 166 mV p2p, min 26.704), NTC  1592 mV, lim 0
+13:51:16    rest 120 s
+13:53:17 == soak chunk 3/4: 140 W at 28 V for 480 s (load NTC at rest 1615 mV)
+14:01:31    chunk 3 min 1: psrc  134.0 W, resistor  111.7 W, charger  131.6 ->  136.5 W, VBUS 26.874 V ( 590 mV p2p, min 26.704), NTC  1617 mV, lim 0
+14:01:37    chunk 3 min 2: psrc  137.1 W, resistor  114.4 W, charger  131.2 ->  136.6 W, VBUS 26.864 V ( 166 mV p2p, min 26.712), NTC  1603 mV, lim 0
+14:01:43    chunk 3 min 3: psrc  137.2 W, resistor  114.4 W, charger  131.4 ->  136.5 W, VBUS 26.865 V ( 166 mV p2p, min 26.720), NTC  1595 mV, lim 0
+14:01:50    chunk 3 min 4: psrc  137.3 W, resistor  114.5 W, charger  131.0 ->  136.2 W, VBUS 26.865 V ( 166 mV p2p, min 26.704), NTC  1596 mV, lim 0
+14:01:56    chunk 3 min 5: psrc  137.2 W, resistor  114.4 W, charger  131.2 ->  136.1 W, VBUS 26.864 V ( 166 mV p2p, min 26.704), NTC  1589 mV, lim 0
+14:02:02    chunk 3 min 6: psrc  137.3 W, resistor  114.5 W, charger  130.7 ->  136.3 W, VBUS 26.869 V ( 166 mV p2p, min 26.712), NTC  1585 mV, lim 0
+14:02:08    chunk 3 min 7: psrc  137.2 W, resistor  114.4 W, charger  131.0 ->  136.4 W, VBUS 26.870 V ( 166 mV p2p, min 26.712), NTC  1577 mV, lim 0
+14:02:14    chunk 3 min 8: psrc  137.1 W, resistor  114.4 W, charger  130.6 ->  136.6 W, VBUS 26.868 V ( 166 mV p2p, min 26.696), NTC  1579 mV, lim 0
+14:02:15    rest 120 s
+14:04:16 == soak chunk 4/4: 140 W at 28 V for 480 s (load NTC at rest 1600 mV)
+14:12:30    chunk 4 min 1: psrc  134.1 W, resistor  111.8 W, charger  131.7 ->  136.4 W, VBUS 26.870 V ( 590 mV p2p, min 26.720), NTC  1599 mV, lim 0
+14:12:36    chunk 4 min 2: psrc  137.2 W, resistor  114.4 W, charger  131.0 ->  136.7 W, VBUS 26.856 V ( 166 mV p2p, min 26.712), NTC  1584 mV, lim 0
+14:12:43    chunk 4 min 3: psrc  137.2 W, resistor  114.5 W, charger  131.4 ->  136.2 W, VBUS 26.857 V ( 166 mV p2p, min 26.696), NTC  1586 mV, lim 0
+14:12:49    chunk 4 min 4: psrc  137.3 W, resistor  114.5 W, charger  131.0 ->  136.6 W, VBUS 26.861 V ( 174 mV p2p, min 26.720), NTC  1578 mV, lim 0
+14:12:55    chunk 4 min 5: psrc  137.2 W, resistor  114.4 W, charger  131.6 ->  136.1 W, VBUS 26.864 V ( 166 mV p2p, min 26.712), NTC  1575 mV, lim 0
+14:13:01    chunk 4 min 6: psrc  137.2 W, resistor  114.4 W, charger  131.2 ->  136.2 W, VBUS 26.869 V ( 166 mV p2p, min 26.696), NTC  1578 mV, lim 0
+14:13:07    chunk 4 min 7: psrc  137.2 W, resistor  114.5 W, charger  131.6 ->  136.5 W, VBUS 26.870 V ( 166 mV p2p, min 26.696), NTC  1574 mV, lim 0
+14:13:14    chunk 4 min 8: psrc  137.2 W, resistor  114.4 W, charger  131.5 ->  136.5 W, VBUS 26.869 V ( 166 mV p2p, min 26.696), NTC  1579 mV, lim 0
+14:13:15 DONE: no stop condition
+14:13:24 parked. charger IDLE [], PD watchdog reboots 4 -> 4
