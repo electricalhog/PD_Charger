@@ -25,7 +25,9 @@ pin table and the QT Py link are in [`../README.md`](../README.md).
   TCPP02 at 0x34 and the load at 0x55.
 - **TCPP02 control:** ENABLE = PC8, FLGn = PC5.
 - **VBUS sense:** PA0, through the shield's 200k/40k divider (×6). Full scale is 19.8 V; above
-  that, `vbus_sat=1`.
+  that, `vbus_sat=1`. ADC1 converts continuously (4x oversampled, 16.3 kSa/s) into the
+  6144-sample `VBUS_RING` by DMA1 CH5 with no CPU (`src/vbus_ring.rs`). `vbus_log.py` streams it
+  over SWD while the board runs.
 - **Commands:** LPUART1 (PA2/PA3), the ST-LINK VCP, 115200 8N1. LD2 (PA5) is on while a contract
   is active.
 

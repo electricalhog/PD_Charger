@@ -11,6 +11,7 @@
 mod link;
 mod pd;
 mod shared;
+mod vbus_ring;
 
 use embassy_executor::Spawner;
 use embassy_stm32::adc::Adc;
@@ -40,6 +41,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
+    paint_stack();
     let mut config = embassy_stm32::Config::default();
     {
         use embassy_stm32::rcc::*;
@@ -103,8 +105,8 @@ async fn main(spawner: Spawner) {
         i2c: I2c::new(p.I2C1, p.PB8, p.PB9, p.DMA1_CH3, p.DMA1_CH4, I2cIrqs, i2c_config),
         tcpp_enable: Output::new(p.PC8, Level::Low, Speed::Low),
         tcpp_flg: Input::new(p.PC5, Pull::Up),
-        adc: Adc::new(p.ADC1, Default::default()),
-        vbus_pin: p.PA0,
+        _adc: Adc::new(p.ADC1, Default::default()),
+        _vbus_pin: p.PA0,
     };
 
     spawner.spawn(uart_tx_task(tx).unwrap());
@@ -173,21 +175,24 @@ fn handle(text: &str) {
     match words.next() {
         Some("status") | Some("?") => with_state(|s| {
             emit!(
-                "STATUS attached={} epr_mode={} target_mv={} target_ma={} target_pps={} contract_pos={} contract_mv={} contract_ma={} contract_pps={} contracts={} hard_resets={} epr_failures={} vbus_mv={} vbus_sat={} tcpp_ok={} tcpp_fault={} tcpp_flags=0x{:02x} tcpp_ack=0x{:02x} hold={}",
+                "STATUS attached={} epr_mode={} target_mv={} target_ma={} target_pps={} target_avs={} contract_pos={} contract_mv={} contract_ma={} contract_pps={} contract_avs={} contracts={} hard_resets={} epr_failures={} vbus_mv={} vbus_sat={} ibus_ma={} tcpp_ok={} tcpp_fault={} tcpp_flags=0x{:02x} tcpp_ack=0x{:02x} hold={}",
                 s.attached.unwrap_or("none"),
                 s.epr_mode as u8,
                 s.target_mv,
                 s.target_ma,
                 s.target_pps as u8,
+                s.target_avs as u8,
                 s.contract.map_or(0, |c| c.position),
                 s.contract.map_or(0, |c| c.mv),
                 s.contract.map_or(0, |c| c.ma),
                 s.contract.map_or(0, |c| c.pps as u8),
+                s.contract.map_or(0, |c| c.avs as u8),
                 s.contracts,
                 s.hard_resets,
                 s.epr_failures,
                 s.vbus_mv,
                 s.vbus_saturated as u8,
+                s.ibus_ma,
                 s.tcpp_ok as u8,
                 s.tcpp_fault as u8,
                 s.tcpp_flags,
@@ -206,8 +211,9 @@ fn handle(text: &str) {
             });
             emit!("END");
         }
-        Some(cmd @ ("req" | "pps")) => {
+        Some(cmd @ ("req" | "pps" | "avs")) => {
             let pps = cmd == "pps";
+            let avs = cmd == "avs";
             let Some(mv) = parse(words.next()) else {
                 emit!("ERR usage: {} <mV> [mA]", cmd);
                 return;
@@ -221,6 +227,7 @@ fn handle(text: &str) {
                 s.target_mv = mv;
                 s.target_ma = ma;
                 s.target_pps = pps;
+                s.target_avs = avs;
                 s.attached.is_some()
             });
             if attached { send(Cmd::Request) } else { emit!("OK target stored for the next attach") }
@@ -261,8 +268,24 @@ fn handle(text: &str) {
             }
         }
         Some("version") => emit!("VERSION pd-sink-g431 {}", VERSION),
-        Some("help") => emit!("OK commands: status caps req <mV> [mA] pps <mV> [mA] epr <W> eprexit getcaps tcpp [<ctrl hex>] rd off|cc1|cc2|both version"),
+        Some("help") => emit!("OK commands: status caps req <mV> [mA] pps <mV> [mA] avs <mV> [mA] epr <W> eprexit getcaps tcpp [<ctrl hex>] rd off|cc1|cc2|both version"),
         _ => emit!("ERR unknown command (help)"),
     }
 }
 
+
+/// Fills the unused stack (end of .bss up to 256 bytes below the current SP)
+/// with 0xA5A5A5A5 so the host can read the high-water mark over SWD: the
+/// lowest overwritten word from `_stack_end` up.
+fn paint_stack() {
+    unsafe extern "C" {
+        static mut _stack_end: u32;
+    }
+    let lo = core::ptr::addr_of_mut!(_stack_end) as usize;
+    let hi = cortex_m::register::msp::read() as usize - 256;
+    let mut p = (lo + 3) & !3;
+    while p < hi {
+        unsafe { core::ptr::write_volatile(p as *mut u32, 0xA5A5_A5A5) };
+        p += 4;
+    }
+}

@@ -1,14 +1,18 @@
 //! I2C1 (PB8 SCL, PB9 SDA) and the analog side of the SRC1M1 shield:
 //!
-//! * TCPP02 at 0x34: put in Normal mode with the provider gate driver open
-//!   (this board sinks; VBUS bypasses the shield's power path) and the VBUS
-//!   discharge off, then poll its flags.  ENABLE = PC8, FLGn = PC5.
-//! * VBUS on PA0 through the shield's 200k/40k divider (x6, 19.8 V full scale).
+//! * TCPP02 at 0x34: put in Normal mode with the provider gate driver closed
+//!   (since 2026-12-11 VBUS runs receptacle -> provider FET -> CN3 -> buck
+//!   load, backwards through the source path; see TCPP_CTRL_SINK) and the VBUS discharge off,
+//!   then poll its flags.  ENABLE = PC8, FLGn = PC5.
+//! * VBUS on PA0 through the shield's divider, 200k/(40k||47k) = /10.26,
+//!   33.8 V full scale; VBUS current on PC1 (IANA, 7 mohm x 42; provider
+//!   direction only, so ~0 for this sink's reverse current).  Both from
+//!   the DMA ring in vbus_ring.rs.
 //!
 //! The buck load is no longer on this bus: since 2026-10-06 the host commands
 //! it over the QT Py's own USB port (`bu load`), and the host owns the
 //! interlock (disarm before every renegotiation).
-use embassy_stm32::adc::{Adc, SampleTime};
+use embassy_stm32::adc::Adc;
 use embassy_stm32::gpio::{Input, Output};
 use embassy_stm32::i2c::I2c;
 use embassy_stm32::i2c::Master;
@@ -24,10 +28,17 @@ pub const TCPP02_ADDRESS: u8 = 0x34;
 const TCPP_REG_CTRL: u8 = 0x00;
 const TCPP_REG_ACK: u8 = 0x01;
 const TCPP_REG_FLAGS: u8 = 0x02;
-/// Normal mode (bits 5:4 = 01), provider gate driver open (bit 2 = 0),
+/// Normal mode (bits 5:4 = 01), provider gate driver closed (bit 2 = 1),
 /// consumer gate driver open (bit 3 = 1), VBUS/VCONN discharge off, VCONN
 /// switches open.  Bit values from Drivers/BSP/Components/tcpp0203/tcpp0203.h.
-const TCPP_CTRL_SINK: u8 = 0x10 | 0x08;
+/// Provider gate CLOSED (2026-12-12): the provider FET carries the sink's
+/// VBUS to CN3 (the buck load) in reverse; open, it blocks (back-to-back
+/// pair).  The first try (2026-12-11) loaded VBUS to 2.4 V / 680 mA: the
+/// USB-C-to-XT60 lead on CN3 was reversed, shorting the QT Py's USB 5 V.
+/// The TCPP02 refuses provider and consumer closed together (0x14 -> 0x18).
+/// Its IANA output reads only provider-direction current, so it reads ~0
+/// here (bench/results/2026-12-12).
+const TCPP_CTRL_SINK: u8 = 0x10 | 0x08 | 0x04;
 /// Ack register power mode.  On the bench TCPP02 the ack echoes the control
 /// bits (control 0x10/0x20/0x18 read back as 0x10/0x20/0x18, 2026-10-05), so
 /// Normal reads back as bits 5:4 = 01.  tcpp0203.h defines the ack fields
@@ -40,8 +51,6 @@ const TCPP_MODE_TIMEOUT_MS: u32 = 50;
 const TCPP_FLAG_FAULTS: u8 = 0x1F;
 const TCPP_FLAG_VBUS_OK: u8 = 0x20;
 
-/// VBUS divider on the shield: (200 + 40) / 40.
-const VBUS_DIVIDER: u32 = 6;
 const ADC_FULL_SCALE: u16 = 4095;
 const VDDA_MV: u32 = 3300;
 
@@ -72,8 +81,9 @@ pub struct LinkResources {
     pub i2c: Bus,
     pub tcpp_enable: Output<'static>,
     pub tcpp_flg: Input<'static>,
-    pub adc: Adc<'static, ADC1>,
-    pub vbus_pin: Peri<'static, PA0>,
+    /// Held so nothing else takes ADC1 or PA0: vbus_ring drives them.
+    pub _adc: Adc<'static, ADC1>,
+    pub _vbus_pin: Peri<'static, PA0>,
 }
 
 /// Writes the control register, then polls the ack register (up to
@@ -96,10 +106,16 @@ async fn tcpp_init(i2c: &mut Bus) -> Result<(u8, u32), ()> {
     Ok((ack[0], TCPP_MODE_TIMEOUT_MS))
 }
 
-fn read_vbus_mv(adc: &mut Adc<'static, ADC1>, pin: &mut Peri<'static, PA0>) -> (u32, bool) {
-    // 240 kohm source: use the longest sample time.
-    let raw = adc.blocking_read(pin, SampleTime::CYCLES640_5);
-    let mv = raw as u32 * VDDA_MV / ADC_FULL_SCALE as u32 * VBUS_DIVIDER;
+/// Latest sample of the DMA ring (vbus_ring.rs), which owns ADC1 and PA0.
+/// VBUS current [mA] from IANA (no offset trim).
+fn read_ibus_ma() -> u32 {
+    let raw = crate::vbus_ring::latest_isense_raw() as u64;
+    (raw * VDDA_MV as u64 * crate::vbus_ring::ISENSE_UA_PER_MV_X1000 as u64 / 1000 / 1000 / ADC_FULL_SCALE as u64) as u32
+}
+
+fn read_vbus_mv() -> (u32, bool) {
+    let raw = crate::vbus_ring::latest_raw();
+    let mv = (raw as u64 * VDDA_MV as u64 * crate::vbus_ring::VBUS_DIVIDER_X1000 as u64 / 1000 / ADC_FULL_SCALE as u64) as u32;
     (mv, raw >= ADC_FULL_SCALE - 8)
 }
 
@@ -107,6 +123,7 @@ fn read_vbus_mv(adc: &mut Adc<'static, ADC1>, pin: &mut Peri<'static, PA0>) -> (
 pub async fn link_task(mut res: LinkResources) {
     // TCPP02: ENABLE high, then Normal mode over I2C (retried every second
     // below until it takes).
+    crate::vbus_ring::start();
     res.tcpp_enable.set_high();
     Timer::after_millis(5).await;
     let mut tcpp_configured = false;
@@ -155,13 +172,15 @@ pub async fn link_task(mut res: LinkResources) {
         }
 
         // VBUS every cycle.
-        let (vbus_mv, saturated) = read_vbus_mv(&mut res.adc, &mut res.vbus_pin);
+        let (vbus_mv, saturated) = read_vbus_mv();
+        let ibus_ma = read_ibus_ma();
         with_state(|s| {
             s.vbus_mv = vbus_mv;
+            s.ibus_ma = ibus_ma;
             s.vbus_saturated = saturated;
         });
         if saturated && !saturated_reported {
-            emit!("EVT warn vbus over the shield divider's 19.8 V range (PA0 at VDDA)");
+            emit!("EVT warn vbus over the shield divider's 33.8 V range (PA0 at VDDA)");
         }
         saturated_reported = saturated;
 
