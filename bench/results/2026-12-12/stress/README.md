@@ -36,3 +36,26 @@ in the soak. 28 V EPR AVS through the shield (TCPP02 rated 24 V abs max) held fo
 
 Graphs: `plot_csvs.py run2` (pure-Python SVG, no matplotlib on the Pi; hover a point for its values).
 Raw VBUS ring logs (`*.u16`, `*.idx.csv`, `*.openocd.log`, ~89 MB) stay on the bench Pi, not in git.
+
+## run3_12vin: 12 V input (11.0-11.65 V under load), ramp to 100 W planned
+
+![staircase](run3_12vin/staircase.svg)
+
+Stopped at the end of the 20 V contract: **load release from 58 W in boost overshot VBUS 19.3 -> 22.35 V
+within one ring sample (< 123 us), the charger latched SW_OVP** (> +10 %), VBUS collapsed, the sink took 7 Hard
+Resets and the script stopped. The 28 V steps and the soak did not run.
+
+| contract | charger out | ripple p-p | mode |
+|---|---|---|---|
+| 9 V PPS | 3.3 / 5.3 / 7.2 W | 282 / 91 / 100 mV | buck, CCM (DCM from 24 V) |
+| 15 V | 9.1 / 18.0 / 29.6 / 38.8 W | 116 / 108 / 125 / 133 mV | buck-boost CCM |
+| 20 V | 13.5 / 30.5 / 44.3 / 58.1 W | 125 / 150 / 150 / 166 mV | boost CCM |
+
+- 15 V / 20 W: 108 mV here vs 1.94 V from 24 V in (buck DCM just under CCM entry there).
+- Release peaks this run: 9 V -> 9.17 V, 15 V -> 16.31 V (+8.7 %), 20 V -> 22.35 V (trip). From 24 V in (buck)
+  the same 60 W release at 20 V did not trip: the boost inductor current has nowhere to go but the output caps.
+- Input sag 11.65 -> 11.0 V at 5.2 A (~0.17 ohm source + wiring): 100 W out would need ~10.3 A at ~10.2 V,
+  over the ADM1270's 9.8 A trip. ~85-90 W out is the ceiling from this supply.
+- Before the run: the charger sat in SW_UVP from the input swap and the sink's link task had stalled (VBUS stuck
+  at 3.24 V, tcpp_ok 0); one clear-fault and a sink reset fixed both (a second SW_OVP came from the sink reset
+  dropping a 15 V contract).
