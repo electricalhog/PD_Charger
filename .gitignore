@@ -1,6 +1,8 @@
 # Ignore STM32CubeIDE build output directories
 /STM32CubeIDE/**/Debug/
 /STM32CubeIDE/**/Release/
+/STM32CubeIDE/**/EprPps/
+/STM32CubeIDE/**/Battery/
 /STM32CubeIDE/**/build/
 
 # Optional: common binary outputs (kept under build dirs above)

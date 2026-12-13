@@ -924,8 +924,12 @@ _Static_assert(BB_DOWN_PERMILLE < BB_UP_PERMILLE && BB_UP_PERMILLE < 1000u, "buc
  *          on top of the PID ISR, the PD policy task got none and the sink
  *          Hard Reset the PPS keep-alive (bench/results/2026-12-11/vbus-log).
  *          A real crossing passes the filter on its 3rd sample: within this
- *          tick if it starts early in it, else on the next tick's re-arm.    */
-#define AWD_MAX_REJECTS_PER_TICK 2u
+ *          tick if it starts early in it, else on the next tick's re-arm.
+ *          0 = no cap.  Default 0 from 2026-12-12 (2 before): the cap sweep
+ *          (bench/results/2026-12-12, release_071700) gave the lowest release
+ *          overshoot and loaded ripple at 0 (15 W: 0.31-0.36 V, 0.46 V p-p vs
+ *          0.87-0.89 V, 1.58 V at 2), at a longer PID ISR worst case (46 us). */
+#define AWD_MAX_REJECTS_PER_TICK 0u
 #define VOUT_MEDIAN_SAMPLES 9u
 
 /**

@@ -84,7 +84,9 @@ SECTIONS
 
   /* Control code run from CCM SRAM, copied from FLASH by ccm_code_init()
    * (main.c USER CODE 1, before any interrupt is enabled), then write-
-   * protected.  Before .text so these input sections land here first. */
+   * protected.  Before .text so these input sections land here first.
+   * Each object twice: CMake names it <file>.c.obj, STM32CubeIDE's managed
+   * build <file>.o (cubeide_sync.py), so both builds place the same code. */
   _siccmram = LOADADDR(.ccmram);
   .ccmram :
   {
@@ -92,14 +94,21 @@ SECTIONS
     _sccmram = .;
     *(.ccmfunc .ccmfunc*)
     *libg_nano.a:libc_a-memset.o(.text .text*)
+    *libc_nano.a:libc_a-memset.o(.text .text*)   /* the same object: CubeIDE links -lc, CMake -lg */
     *libgcc.a:_aeabi_uldivmod.o(.text .text*)
     *libgcc.a:_udivmoddi4.o(.text .text*)
     *adc_monitor.c.obj(.text .text*)
+    *adc_monitor.o(.text .text*)
     *buck_ccm.c.obj(.text .text*)
+    *buck_ccm.o(.text .text*)
     *pid_controller.c.obj(.text .text*)
+    *pid_controller.o(.text .text*)
     *slope_comp.c.obj(.text .text*)
+    *slope_comp.o(.text .text*)
     *stm32g4xx_it.c.obj(.text .text*)
+    *stm32g4xx_it.o(.text .text*)
     *debug_log.c.obj(.text .text*)
+    *debug_log.o(.text .text*)
     . = ALIGN(4);
     _eccmram = .;
   } >CCMRAM AT> FLASH
