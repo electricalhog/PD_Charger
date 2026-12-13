@@ -158,6 +158,27 @@ volatile uint16_t regulator_skip_off_raw       = 0xFFFu;
 volatile uint32_t regulator_skip_events = 0u;
 volatile uint32_t regulator_awd_rejected = 0u;
 
+/** CCM over-voltage cut (CCM_OV_CUT_*, regulator_config.h): enable and
+ *  samples live over SWD; the watchdog's CCM threshold in raw VD_MON counts
+ *  (written by the PID ISR, step 7b); cuts since start, and the newest
+ *  VD_MON sample of the last one in mV.  ccm_ov_cut_pending: set by the
+ *  watchdog ISR, the PID ISR's next CCM check leaves CCM on it.           */
+volatile uint8_t  regulator_ccm_ov_cut_enable  = CCM_OV_CUT_ENABLE_DEFAULT;
+volatile uint8_t  regulator_ccm_ov_cut_samples = CCM_OV_CUT_SAMPLES;
+volatile uint16_t regulator_ccm_ov_raw         = 0xFFFu;
+volatile uint32_t regulator_ccm_ov_cuts        = 0u;
+volatile uint16_t regulator_ccm_ov_cut_mv      = 0u;
+static volatile uint8_t ccm_ov_cut_pending     = 0u;
+_Static_assert(CCM_OV_CUT_SAMPLES >= 1u && CCM_OV_CUT_SAMPLES <= 8u, "CCM_OV_CUT_SAMPLES 1..8");
+
+/** The CCM cut's modes: skip_outputs there turns off every switch that
+ *  could carry L1's current backwards (boost: Q4 + Q3; buck-boost: Q1 +
+ *  Q4 + Q3).  Not buck (Q2's rectifier stays). */
+static inline bool ccm_ov_cut_mode(RegulatorMode mode)
+{
+    return mode == REGULATOR_MODE_BOOST || mode == REGULATOR_MODE_BUCK_BOOST;
+}
+
 /** V_out in raw counts (trimmed mean), as the PID ISR last computed it.  */
 volatile uint16_t regulator_vout_est_raw = 0u;
 
@@ -1546,6 +1567,7 @@ static void ccm_leave(RegulatorCcmExit why)
     }
     regulator_ccm_active = 0u;
     regulator_ccm_kind   = CCM_KIND_NONE;
+    ccm_ov_cut_pending   = 0u;
     ccm_hold = CCM_REENTRY_HOLD;
     pcmc_ccm_was = false;              /* peak mode restarts from the duty law */
     regulator_pcmc_ccm_active = 0u;
@@ -2706,10 +2728,48 @@ CCM_FUNC void regulator_adc1_awd_isr(void)
         ADC1->IER &= ~ADC_IER_AWD1IE;
         return;
     }
-    /* No pulse skipping in CCM (the window is held open, step 7b): turning
-     * Q1 off alone would leave Q2 and Q3 on and pull the current negative. */
+    /* No pulse skipping in CCM: turning Q1 off alone would leave Q2 and Q3
+     * on and pull the current negative.  In boost and buck-boost the window
+     * is [0, regulator_ccm_ov_raw] instead (step 7b): the CCM over-voltage
+     * cut (CCM_OV_CUT_*) turns the skip outputs off, Q3's rectifier with
+     * them, and the next PID tick leaves CCM into DCM, skipping. */
     if (regulator_ccm_active)
     {
+        if (regulator_pulses_skipped != 0u || regulator_ccm_ov_cut_enable == 0u ||
+            !ccm_ov_cut_mode(regulator_mode))
+        {
+            adc_monitor_awd_window(0u, 0xFFFu);   /* cut already, or none here: until the PID tick */
+            cyc_record(regulator_cyc_awd, DWT->CYCCNT - cyc0);
+            return;
+        }
+        uint32_t n = regulator_ccm_ov_cut_samples;
+        if (n < 1u) { n = 1u; }
+        if (n > 8u) { n = 8u; }
+        uint16_t v[8];
+        adc_monitor_vd_recent(v, n);
+        for (uint32_t k = 0u; k < n; k++)
+        {
+            if (v[k] <= regulator_ccm_ov_raw)
+            {
+                regulator_awd_rejected++;
+                const uint32_t cap = regulator_awd_max_rejects;
+                if (cap != 0u && ++awd_rejects_tick >= cap)
+                {
+                    ADC1->IER &= ~ADC_IER_AWD1IE;
+                    regulator_awd_masked++;
+                }
+                cyc_record(regulator_cyc_awd, DWT->CYCCNT - cyc0);
+                return;
+            }
+        }
+        HRTIM1->sCommonRegs.ODISR = skip_outputs(regulator_mode);
+        regulator_pulses_skipped  = 1u;
+        ccm_ov_cut_pending        = 1u;
+        adc_monitor_awd_window(0u, 0xFFFu);   /* the exit's step 7b opens [off, 4095] */
+        regulator_ccm_ov_cuts++;
+        regulator_ccm_ov_cut_mv = (uint16_t)(((uint32_t)v[0] * VD_MON_FULL_SCALE_MV) / ADC_FULL_SCALE_COUNTS);
+        regulator_skip_events++;
+        cyc_record(regulator_cyc_awd, DWT->CYCCNT - cyc0);
         return;
     }
     /* Software filter: act only if the last AWD_FILTER_SAMPLES samples are
@@ -3554,7 +3614,8 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
         if (v_out_mv > effective_setpoint_mv + over_mv) { if (ccm_over_count < 0xFFFFu) { ccm_over_count++; } }
         else                                                  { ccm_over_count = 0u; }
         RegulatorCcmExit why = REGULATOR_CCM_EXIT_NONE;
-        if (ccm_exit_request != REGULATOR_CCM_EXIT_NONE)   { why = ccm_exit_request; }
+        if (ccm_ov_cut_pending != 0u)                      { why = REGULATOR_CCM_EXIT_OV_CUT; }   /* outputs already off */
+        else if (ccm_exit_request != REGULATOR_CCM_EXIT_NONE) { why = ccm_exit_request; }
         else if (!regulator_ccm_enable)                    { why = REGULATOR_CCM_EXIT_DISABLED; }
         else if (!pcmc_only && !regulator_ccm_down && target_voltage_mv < regulator_commanded_mv)
                                                            { why = REGULATOR_CCM_EXIT_RAMP_DOWN; }
@@ -3647,6 +3708,7 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
         {
             regulator_ccm_active = 1u;
             regulator_ccm_kind   = ccm_want;
+            ccm_ov_cut_pending   = 0u;   /* a cut that raced the last exit */
             adc_monitor_awd_window(0u, 0xFFFu);
         }
         __enable_irq();
@@ -4214,10 +4276,23 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
                        * ADC_FULL_SCALE_COUNTS) / VD_MON_FULL_SCALE_MV;   /* < 70000 * 4096 */
         if (on > 0xFFEu) { on = 0xFFEu; }
         uint32_t off = (on > SKIP_HYSTERESIS_RAW) ? (on - SKIP_HYSTERESIS_RAW) : 0u;
+        /* CCM over-voltage cut (CCM_OV_CUT_*): setpoint + the CCM over band, its 1x */
+        uint32_t cut_mv = (effective_setpoint_mv * CCM_OVER_BAND_PCT) / 100u;
+        if (cut_mv < CCM_OVER_BAND_MIN_MV) { cut_mv = CCM_OVER_BAND_MIN_MV; }
+        if (cut_mv < above_mv)             { cut_mv = above_mv; }
+        uint32_t cut = ((effective_setpoint_mv + cut_mv) * ADC_FULL_SCALE_COUNTS) / VD_MON_FULL_SCALE_MV;
+        if (cut > 0xFFEu) { cut = 0xFFEu; }
         __disable_irq();   /* the watchdog ISR writes the window too */
         regulator_skip_raw_threshold = (uint16_t)on;
         regulator_skip_off_raw       = (uint16_t)off;
-        if (regulator_ccm_active)          { adc_monitor_awd_window(0u, 0xFFFu); }   /* no skipping in CCM */
+        regulator_ccm_ov_raw         = (uint16_t)cut;
+        if (regulator_ccm_active)
+        {
+            /* no skipping in CCM; boost and buck-boost watch for the cut until it has fired */
+            const bool armed = regulator_ccm_ov_cut_enable != 0u && ccm_ov_cut_mode(regulator_mode) &&
+                               regulator_pulses_skipped == 0u;
+            adc_monitor_awd_window(0u, armed ? cut : 0xFFFu);
+        }
         else if (regulator_pulses_skipped) { adc_monitor_awd_window(off, 0xFFFu); }
         else                               { adc_monitor_awd_window(0u, on); }
         __enable_irq();

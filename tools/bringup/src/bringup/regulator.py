@@ -55,7 +55,7 @@ FAULT_BITS = {
                           "into the input)"),
 }
 CCM_EXITS = {0: "NONE", 1: "DISABLED", 2: "MODE", 3: "SWITCH", 4: "LIGHT_LOAD", 5: "OVER_BAND", 6: "VIN_RISE",
-             7: "STOP", 8: "BAD_CONFIG", 9: "DUTY", 10: "RAMP_DOWN"}
+             7: "STOP", 8: "BAD_CONFIG", 9: "DUTY", 10: "RAMP_DOWN", 11: "OV_CUT"}
 CMD = {"clear-fault": 1, "stop": 2, "bench-pwm-on": 3, "bench-pwm-off": 4, "set-voltage": 5, "start": 6,
        "snapshot": 7, "trace-arm": 8, "switch-pulse": 9, "bench-ccm-pwm": 10}
 ARG_CMDS = ("set-voltage", "start")   # take a millivolt argument in regulator_debug.arg
@@ -211,6 +211,9 @@ _CONTROL = {"regulator_mode": "mode", "target_voltage_mv": "target_mv", "regulat
             "regulator_ccm_refresh_ns": "ccm_refresh_ns", "regulator_ccm_refresh_interval_ns": "ccm_refresh_interval_ns",
             "regulator_ccm_entries": "ccm_entries", "regulator_ccm_exits": "ccm_exits",
             "regulator_ccm_exit_reason": "ccm_exit_reason",
+            # CCM over-voltage cut, boost and buck-boost (2026-12-13, CCM_OV_CUT_*)
+            "regulator_ccm_ov_cut_enable": "ccm_ov_cut_enable", "regulator_ccm_ov_cut_samples": "ccm_ov_cut_samples",
+            "regulator_ccm_ov_cuts": "ccm_ov_cuts", "regulator_ccm_ov_cut_mv": "ccm_ov_cut_mv",
             # Period-mean currents and the CCM current limit (2026-10-21)
             "regulator_ccm_ilim_ma": "ccm_ilim_ma", "regulator_ccm_ilim_ramp_ma_s": "ccm_ilim_ramp_ma_s",
             "regulator_ccm_ilim_target_ma": "ccm_ilim_target_ma", "regulator_ccm_ilim_src": "ccm_ilim_src",

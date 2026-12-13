@@ -213,7 +213,8 @@ typedef enum
     REGULATOR_CCM_EXIT_STOP       = 7u,  /**< stop or fault                           */
     REGULATOR_CCM_EXIT_BAD_CONFIG = 8u,  /**< timing configuration rejected            */
     REGULATOR_CCM_EXIT_DUTY       = 9u,  /**< setpoint near V_in x the longest duty     */
-    REGULATOR_CCM_EXIT_RAMP_DOWN  = 10u  /**< downward setpoint transition              */
+    REGULATOR_CCM_EXIT_RAMP_DOWN  = 10u, /**< downward setpoint transition              */
+    REGULATOR_CCM_EXIT_OV_CUT     = 11u  /**< the watchdog's CCM over-voltage cut (CCM_OV_CUT_*) */
 } RegulatorCcmExit;
 
 extern volatile uint8_t  regulator_ccm_enable;

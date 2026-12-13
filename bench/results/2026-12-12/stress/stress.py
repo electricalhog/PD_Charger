@@ -166,7 +166,10 @@ def fault_check(rows, d, frames, s_before, tag):
     elif not d.get("ok"):
         log(f"   ({tag}: load ok=False with no fault: {[e.get('text') for e in d.get('errors', [])][:3]})")
     s = sink()
-    if s["hard_resets"] > s_before["hard_resets"]:
+    if "hard_resets" not in s:   # 2026-12-13 run4: a status reply without it (sink busy after SW_OVP) -> KeyError
+        bad.append(f"sink status unreadable: {str(s)[:120]}")
+        s = s_before
+    elif s["hard_resets"] > s_before["hard_resets"]:
         bad.append(f"sink Hard Reset(s) +{s['hard_resets'] - s_before['hard_resets']}")
     if bad:
         raise Stop(f"{tag}: " + "; ".join(bad))
