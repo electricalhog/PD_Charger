@@ -58,6 +58,7 @@
  * ============================================================
  */
 
+#include "dbg_trig.h"
 #include "regulator.h"
 #include "regulator_config.h"
 #include "pid_controller.h"
@@ -71,6 +72,9 @@
 #include "stm32g4xx_hal.h"
 #include <string.h>         /* memset */
 #include <math.h>           /* sqrtf: the current-command modulator (PID ISR step 6) */
+
+/* CCM_FUNC: run from CCM SRAM (linker .ccmram, ccm_code_init in main.c). */
+#define CCM_FUNC __attribute__((section(".ccmfunc")))
 
 /* PC8 is OUTPUT_EN on the power board and ENABLE on the X-NUCLEO-SRC1M1
  * TCPP0203.  While the shield is stacked the PD stack owns the pin and holds
@@ -617,6 +621,8 @@ volatile uint32_t regulator_ovp_ref_mv = 0u;
 
 /** V_in low-passed for mode selection (VIN_FILTER_SHIFT).                */
 volatile uint32_t regulator_vin_filt_mv = 0u;
+volatile uint32_t regulator_bb_up_pm   = BB_UP_PERMILLE;    /* buck edge, permille of V_in */
+volatile uint32_t regulator_bb_down_pm = BB_DOWN_PERMILLE;
 
 /** Peak-current comparator thresholds, DAC counts: protection only
  *  (PEAK_PROTECT_PCT above the mode's commanded peak limit; step 6).       */
@@ -699,6 +705,12 @@ static void hrtim_park_sr(void)
  * =========================================================================*/
 static uint32_t sw_period_ticks = HRTIM_PERIOD_COUNTS;
 static uint32_t sw_period_ns    = (uint32_t)(1000000000ull / HRTIM_SWITCHING_FREQ_HZ);
+/* VPERIOD_PRODUCT_FITS: the ISR's period x voltage products (sw_period_ns or a CCM on-time, at most a
+ * 16-bit HRTIM period = 12047 ns, times V_in or V_out, at most their ADC full scales) fit 32 bits, so
+ * they divide with UDIV instead of the 64-bit library divide (2026-12-12, ~0.4 us of the PID ISR). */
+_Static_assert((uint64_t)((0xFFFFu * 1000u) / BUCK_CCM_TICKS_PER_US + 1u) *
+               (VD_MON_FULL_SCALE_MV > VS_MON_FULL_SCALE_MV ? VD_MON_FULL_SCALE_MV : VS_MON_FULL_SCALE_MV)
+               < 0xFFFFFFFFull, "VPERIOD_PRODUCT_FITS");
 
 volatile uint8_t  regulator_ccm_enable      = CCM_ENABLE_DEFAULT;
 volatile uint16_t regulator_buck_fsw_khz    = BUCK_FSW_KHZ_DEFAULT;
@@ -816,7 +828,7 @@ static uint32_t ccm_u_band(uint32_t setpoint_mv)
     return b;
 }
 
-static void ccm_timing_cfg(BuckCcmTimingCfg *c, uint8_t kind)
+CCM_FUNC static void ccm_timing_cfg(BuckCcmTimingCfg *c, uint8_t kind)
 {
     uint32_t dt = regulator_ccm_deadtime_ns;
     if (dt < CCM_DEADTIME_NS_MIN) { dt = CCM_DEADTIME_NS_MIN; }
@@ -854,10 +866,28 @@ static void ccm_timing_cfg(BuckCcmTimingCfg *c, uint8_t kind)
     }
 }
 
+/* ccm_cfg_valid is a pure function of the timing config, whose inputs are bench variables that change
+ * rarely, but 5b's entry test asks every DCM tick: the last answer per kind is stored with the config it
+ * was for (2026-12-12, PID ISR time).  Same result, recomputed only when a field differs. */
+_Static_assert(sizeof(BuckCcmTimingCfg) == 7u * 4u, "ccm_cfg_valid memo compares whole words");
 static bool ccm_cfg_valid(const BuckCcmTimingCfg *c, uint8_t kind)
 {
-    if (kind == CCM_KIND_BAND)  { return band_ccm_cfg_valid(c); }
-    return (kind == CCM_KIND_BOOST) ? boost_ccm_cfg_valid(c) : buck_ccm_cfg_valid(c);
+    static BuckCcmTimingCfg memo_cfg[4];
+    static uint8_t memo_ok[4];   /* bit 0 valid, bit 1 memo filled */
+    const uint32_t k = kind & 3u;
+    if ((memo_ok[k] & 2u) != 0u)
+    {
+        const uint32_t *a = (const uint32_t *)&memo_cfg[k], *b = (const uint32_t *)c;
+        uint32_t diff = 0u;
+        for (uint32_t i = 0u; i < sizeof *c / 4u; i++) { diff |= a[i] ^ b[i]; }
+        if (diff == 0u) { return (memo_ok[k] & 1u) != 0u; }
+    }
+    bool ok;
+    if (kind == CCM_KIND_BAND)  { ok = band_ccm_cfg_valid(c); }
+    else { ok = (kind == CCM_KIND_BOOST) ? boost_ccm_cfg_valid(c) : buck_ccm_cfg_valid(c); }
+    memo_cfg[k] = *c;
+    memo_ok[k]  = (uint8_t)(2u | (ok ? 1u : 0u));
+    return ok;
 }
 
 /** The CCM kind for a mode and setpoint (above), with hysteresis on the
@@ -899,7 +929,7 @@ static uint32_t adc_sync_dcm_trigger_ticks(uint32_t per_ticks)
  *  before the interval does and the V window starts that long after it.
  *  A trigger before the period start wraps into the previous period (the
  *  scan is periodic; the discarded first V sample may sit in noise). */
-static uint32_t adc_sync_place(uint32_t per, uint32_t as, uint32_t ae, uint32_t bs, uint32_t be)
+CCM_FUNC static uint32_t adc_sync_place(uint32_t per, uint32_t as, uint32_t ae, uint32_t bs, uint32_t be)
 {
     const uint32_t off_v = HRTIM_NS_TO_TICKS_RT(ADC_SYNC_LATENCY_NS + ADC_SYNC_V_START_NS);
     const uint32_t off_e = HRTIM_NS_TO_TICKS_RT(ADC_SYNC_LATENCY_NS + ADC_SYNC_SCAN_NS);
@@ -1199,7 +1229,7 @@ static void peak_mode_tracked_cycle(const BuckCcmTimingCfg *cfg, float i_cmd_ma,
     /* The ripple term's on-time: the volt-second one, T V_out / V_in, not the
      * measured pulse, which the threshold itself moves (a second loop that
      * ran away with the ratchet tracker, bench 2026-11-22). */
-    uint32_t t_ff_ns = (v_in_mv > 0u) ? (uint32_t)(((uint64_t)sw_period_ns * v_out_mv) / v_in_mv) : 0u;
+    uint32_t t_ff_ns = (v_in_mv > 0u) ? ((sw_period_ns * v_out_mv) / v_in_mv)   /* u32: VPERIOD_PRODUCT_FITS */ : 0u;
     if (t_ff_ns < cfg->min_on_ns)          { t_ff_ns = cfg->min_on_ns; }
     if (t_ff_ns > buck_ccm_max_on_ns(cfg)) { t_ff_ns = buck_ccm_max_on_ns(cfg); }
     float thr_max_a = (float)PEAK_PROTECT_MAX_MA * 1e-3f;
@@ -1373,7 +1403,7 @@ static void peak_mode_de_cycle(const BuckCcmTimingCfg *cfg, float i_cmd_ma, uint
 
         /* the command's slow half: the ripple term at T V_out / V_in (pcmc_ccm_command), the ramp at the
          * measured on-time */
-        uint32_t t_ff_ns = (v_in_mv > 0u) ? (uint32_t)(((uint64_t)sw_period_ns * v_out_mv) / v_in_mv) : 0u;
+        uint32_t t_ff_ns = (v_in_mv > 0u) ? ((sw_period_ns * v_out_mv) / v_in_mv)   /* u32: VPERIOD_PRODUCT_FITS */ : 0u;
         if (t_ff_ns < cfg->min_on_ns)          { t_ff_ns = cfg->min_on_ns; }
         if (t_ff_ns > buck_ccm_max_on_ns(cfg)) { t_ff_ns = buck_ccm_max_on_ns(cfg); }
         float thr_max_a = (float)PEAK_PROTECT_MAX_MA * 1e-3f;
@@ -1532,7 +1562,80 @@ _Static_assert(!SYNC_RECT_ENABLED, "the current-command modulator (PID ISR step 
  *  ISR active in every NVIC sample).  [0] last, [1] max, [2] running mean
  *  x16.  pid includes time preempted by the Timer A ISR.  Zero the max with
  *  a debugger write.                                                      */
+/* AWD rejects in the current PID period, and times the cap masked the AWD
+ * interrupt until the next tick (AWD_MAX_REJECTS_PER_TICK). */
+static volatile uint32_t awd_rejects_tick;
+volatile uint32_t regulator_awd_masked;
+/* The cap itself, live-tunable over SWD (bench/results/2026-12-12/release_tune.py); 0 = no cap.
+ * With the cap below AWD_FILTER_SAMPLES a clean crossing is masked before its last filter sample
+ * and waits for the next tick's re-arm (up to one PID period, 50 us). */
+volatile uint32_t regulator_awd_max_rejects = AWD_MAX_REJECTS_PER_TICK;
 volatile uint32_t regulator_cyc_pid[3];
+/* PID ISR section profile (2026-12-11, PD loss at PPS 10.6 V: the ISR took 98 % of the CPU for 5 ms).
+ * Checkpoints PCP(1..12) between sections, read over SWD (no target CPU):
+ *   pid_sec_sum[i]  cycles spent from checkpoint i to the next one reached (i = 0..12)
+ *   pid_sec_max[i]  longest single run of section i
+ *   pid_cp_max[i]   checkpoint stamps (cycles from entry) of the slowest tick; 0 = not reached
+ *   pid_hist[k]     ticks by length, 1 us bins (k = 63: 63 us and over); pid_ticks counts them
+ * Write pid_prof_reset = 1 to clear (the next tick does).
+ * pid_prof_sections = 1 adds the per-section split (pid_sec_*, pid_cp_max), about 2 us per tick
+ * (2026-12-12, PC sampling); 0 (default) keeps only pid_hist, pid_ticks and the slowest tick. */
+volatile uint32_t pid_sec_sum[13];
+volatile uint32_t pid_sec_max[13];
+volatile uint32_t pid_cp_max[14];
+volatile uint32_t pid_hist[64];
+volatile uint32_t pid_ticks;
+volatile uint32_t pid_prof_reset;
+volatile uint32_t pid_prof_sections;
+volatile uint32_t pid_prof_hold;   /* 1: counters frozen, so a multi-read SWD snapshot is consistent */
+static uint32_t pid_cp_now[14];
+static uint32_t pid_sections_on;   /* pid_prof_sections, latched at PCP_BEGIN */
+volatile uint32_t pid_tick_max;    /* slowest tick [cycles] */
+volatile uint64_t pid_tick_sum;    /* all ticks [cycles], for the mean without sections */
+#define PCP_BEGIN(c0) do { pid_sections_on = pid_prof_sections; pid_cp_now[0] = (c0);                         \
+                           if (pid_sections_on != 0u) {                                                    \
+                               for (uint32_t pcp_i = 1u; pcp_i < 14u; pcp_i++) { pid_cp_now[pcp_i] = 0u; } \
+                           } } while (0)
+#define PCP(i)        do { if (pid_sections_on != 0u) { pid_cp_now[(i)] = DWT->CYCCNT; } } while (0)
+#define PCP_END()     pid_prof_end()
+static void pid_prof_end(void)
+{
+    const uint32_t t_end = DWT->CYCCNT;
+    pid_cp_now[13] = t_end;
+    if (pid_prof_hold != 0u && pid_prof_reset == 0u)
+    {
+        return;
+    }
+    if (pid_prof_reset != 0u)
+    {
+        pid_prof_reset = 0u; pid_prof_hold = 0u; pid_ticks = 0u; pid_tick_max = 0u; pid_tick_sum = 0u;
+        for (uint32_t i = 0u; i < 64u; i++) { pid_hist[i] = 0u; }
+        for (uint32_t i = 0u; i < 13u; i++) { pid_sec_sum[i] = 0u; pid_sec_max[i] = 0u; }
+    }
+    uint32_t prev = 0u;   /* index of the last checkpoint reached */
+    for (uint32_t i = 1u; i < 14u && pid_sections_on != 0u; i++)
+    {
+        if (pid_cp_now[i] == 0u) { continue; }
+        const uint32_t d = pid_cp_now[i] - pid_cp_now[prev];
+        pid_sec_sum[prev] += d;
+        if (d > pid_sec_max[prev]) { pid_sec_max[prev] = d; }
+        prev = i;
+    }
+    const uint32_t tick = t_end - pid_cp_now[0];
+    uint32_t k = tick / 170u;   /* 1 us at 170 MHz */
+    if (k > 63u) { k = 63u; }
+    pid_hist[k]++;
+    pid_ticks++;
+    pid_tick_sum += tick;
+    if (tick > pid_tick_max)
+    {
+        pid_tick_max = tick;
+        for (uint32_t i = 0u; i < 14u; i++)
+        {
+            pid_cp_max[i] = (pid_sections_on != 0u && pid_cp_now[i] != 0u) ? pid_cp_now[i] - pid_cp_now[0] : 0u;
+        }
+    }
+}
 volatile uint32_t regulator_cyc_tima[3];
 volatile uint32_t regulator_cyc_awd[3];
 volatile uint32_t regulator_cyc_vin_poll[3];
@@ -1629,6 +1732,8 @@ static void record_fault_snapshot(uint32_t v_out_mv, uint32_t v_in_mv, uint32_t 
 
 void regulator_init(void)
 {
+    dbg_trig_init();   /* PC10 scope trigger, low (dbg_trig.h) */
+
     /* --- Step 1: Reconfigure HRTIM output fault levels and enable fault
      *             response on Timer A and Timer B (§5.5, §10.1).
      *  CubeMX sets FaultLevel = NONE and FaultEnable = NONE — this must
@@ -1875,7 +1980,7 @@ void regulator_start(void)
      * never in boost (see "Boost starts"): step 3b moves on to boost once
      * V_out is above V_in + BB_ABOVE_VIN_MV.                              */
     vin_range_cycles = 0u;
-    regulator_mode = (voltage_mv + BB_HYSTERESIS_MV + BB_BELOW_VIN_MV < v_in_mv)
+    regulator_mode = ((uint64_t)voltage_mv * 1000u < (uint64_t)v_in_mv * regulator_bb_down_pm)
                          ? REGULATOR_MODE_BUCK : REGULATOR_MODE_BUCK_BOOST;
 
     /* --- Reset PID integrator (§8.8) --- */
@@ -2579,7 +2684,7 @@ RegulatorMode regulator_get_mode(void)
  * Priority: NVIC_PRIORITY_HRTIM (1) — below TIM6 (0), above TIM7 (2).
  * No FreeRTOS API calls allowed.
  */
-void regulator_hrtim_tima_period_isr(void)
+CCM_FUNC void regulator_hrtim_tima_period_isr(void)
 {
     /* Unused since 2026-09-28 evening: the Timer A period interrupt is no
      * longer enabled (see "V_out sensing and pulse skipping" at the top).  */
@@ -2592,7 +2697,7 @@ void regulator_hrtim_tima_period_isr(void)
  * Priority: NVIC_PRIORITY_HRTIM (1), above the PID ISR, which also writes
  * the window (inside a critical section).
  */
-void regulator_adc1_awd_isr(void)
+CCM_FUNC void regulator_adc1_awd_isr(void)
 {
     const uint32_t cyc0 = DWT->CYCCNT;
     ADC1->ISR = ADC_ISR_AWD1;
@@ -2619,6 +2724,13 @@ void regulator_adc1_awd_isr(void)
             if (!out)
             {
                 regulator_awd_rejected++;
+                /* Bound the storm (AWD_MAX_REJECTS_PER_TICK): the PID tick re-arms. */
+                const uint32_t cap = regulator_awd_max_rejects;
+                if (cap != 0u && ++awd_rejects_tick >= cap)
+                {
+                    ADC1->IER &= ~ADC_IER_AWD1IE;
+                    regulator_awd_masked++;
+                }
                 cyc_record(regulator_cyc_awd, DWT->CYCCNT - cyc0);
                 return;
             }
@@ -2769,7 +2881,7 @@ static void ccm_mode_in_place(RegulatorMode new_mode, uint32_t v_out_mv, uint32_
     regulator_mode = new_mode;
 }
 
-void regulator_pid_tim7_isr(void)
+CCM_FUNC void regulator_pid_tim7_isr(void)
 {
     if (regulator_state != REGULATOR_STATE_RUNNING)
     {
@@ -2777,6 +2889,7 @@ void regulator_pid_tim7_isr(void)
     }
 
     const uint32_t cyc0 = DWT->CYCCNT;
+    PCP_BEGIN(cyc0);
     {   /* bench: ADC1 results per PID period (DMA ring advance), last 16 */
         static uint32_t prev_next = 0u;
         uint32_t next = ADC1_DMA_BUFFER_LENGTH - hadc1.DMA_Handle->Instance->CNDTR;
@@ -2790,6 +2903,7 @@ void regulator_pid_tim7_isr(void)
         HRTIM1->sCommonRegs.OENR = skip_outputs(regulator_mode);   /* marker over */
     }
     regulator_debug_poll_isr();
+    PCP(1);
     if (regulator_state != REGULATOR_STATE_RUNNING)
     {
         return;   /* a STOP from the mailbox */
@@ -2810,9 +2924,10 @@ void regulator_pid_tim7_isr(void)
     /* No rectifier windows: DCM through the body diodes cannot reverse. */
     regulator_sr_enable = 0u;
 #endif
+    awd_rejects_tick = 0u;   /* AWD_MAX_REJECTS_PER_TICK: a new budget each period */
     if ((ADC1->IER & ADC_IER_AWD1IE) == 0u)
     {
-        ADC1->IER |= ADC_IER_AWD1IE;   /* see regulator_start */
+        ADC1->IER |= ADC_IER_AWD1IE;   /* see regulator_start; also re-arms after the reject cap */
     }
 
     /* --- 1. ADC conversions (adc_monitor.h, timer-synchronized scans) ---
@@ -2825,6 +2940,7 @@ void regulator_pid_tim7_isr(void)
     const uint32_t cyc_poll = DWT->CYCCNT;
     regulator_vout_est_raw = adc_monitor_update(VOUT_MEDIAN_SAMPLES);   /* also V_in and the currents */
     cyc_record(regulator_cyc_vin_poll, DWT->CYCCNT - cyc_poll);
+    PCP(2);
     uint32_t v_in_mv = adc_measurements.v_in_mv;
     uint32_t v_out_mv  = ((uint32_t)regulator_vout_est_raw
                           * VD_MON_FULL_SCALE_MV) / ADC_FULL_SCALE_COUNTS;
@@ -2903,6 +3019,7 @@ void regulator_pid_tim7_isr(void)
         }
     }
 
+    PCP(3);
     /* --- 4a. Setpoint slew and the relative-OVP reference ---
      * Rising, the OVP reference follows the setpoint.  Falling, V_out trails
      * the setpoint by as much as the load allows (DCM, no reverse flow), so
@@ -2983,6 +3100,7 @@ void regulator_pid_tim7_isr(void)
         }
     }
 
+    PCP(4);
     /* --- 4. Soft-start setpoint ramp (§11.2) --- */
     uint32_t effective_setpoint_mv;
     if (softstart_active)
@@ -3081,6 +3199,7 @@ void regulator_pid_tim7_isr(void)
     if (i_pk_lim_a > peak_max_a) { i_pk_lim_a = peak_max_a; }
     const float i_max_ma = 1e3f * 0.5f * l_h * i_pk_lim_a * i_pk_lim_a * k_per_v / t_sw_s;
 
+    PCP(5);
     /* --- 5a. Currents and power (POWER_FILTER_SHIFT): ID_MON, IS_MON and
      * the products with V_out and V_in for the efficiency the bench reads,
      * and IL_MON.  Each is a mean over the switching period (adc_monitor.c).
@@ -3188,13 +3307,13 @@ void regulator_pid_tim7_isr(void)
     }
     if (ccm_blind_left == 0u)
     {
-        const BuckCcmGains lim_g = {
-            .ilim_a = (float)regulator_ccm_ilim_ma * 1e-3f,
-            .kl = regulator_ccm_active ? regulator_ccm_ilim_kl_ccm : regulator_ccm_ilim_kl,
-            .dt_lim_s = 1.0f / (float)PID_EXECUTION_RATE_HZ,
-            /* mA/ms is A/s; 0 out of CCM ends a slew at the next call */
-            .slew_a_s = regulator_ccm_active ? (float)regulator_ccm_ilim_slew_ma_ms : 0.0f,
-        };
+        /* Stored, not rebuilt: a compound literal zero-filled all 12 fields with memset every tick
+         * (2026-12-12).  The fields not written here stay 0, as they were in the literal. */
+        static BuckCcmGains lim_g = { .dt_lim_s = 1.0f / (float)PID_EXECUTION_RATE_HZ };
+        lim_g.ilim_a = (float)regulator_ccm_ilim_ma * 1e-3f;
+        lim_g.kl     = regulator_ccm_active ? regulator_ccm_ilim_kl_ccm : regulator_ccm_ilim_kl;
+        /* mA/ms is A/s; 0 out of CCM ends a slew at the next call */
+        lim_g.slew_a_s = regulator_ccm_active ? (float)regulator_ccm_ilim_slew_ma_ms : 0.0f;
         const uint8_t was_limiting = ilim_state.limiting;
         buck_ccm_limit(&ilim_state, &lim_g, (float)effective_setpoint_mv * 1e-3f, (float)v_out_mv * 1e-3f,
                        (float)i_lim_meas_ma * 1e-3f);
@@ -3219,6 +3338,7 @@ void regulator_pid_tim7_isr(void)
     uint32_t skip_above_mv = (effective_setpoint_mv * regulator_skip_above_permille) / 1000u;
     if (skip_above_mv < PULSE_SKIP_ABOVE_MV) { skip_above_mv = PULSE_SKIP_ABOVE_MV; }
 
+    PCP(6);
     /* --- 5b. Buck forced CCM: enter and leave (regulator_config.h section
      * 6b).  Enter when the DCM loop's command reaches CCM_ENTER_PCT of the
      * DCM ceiling with the output connected; leave on light load (filtered
@@ -3318,7 +3438,7 @@ void regulator_pid_tim7_isr(void)
             if (at_floor || k == CCM_KIND_NONE || ccm_mode_switch)
             {
                 ccm_timing_cfg(&to_cfg, CCM_KIND_BUCK);
-                const uint32_t cap_mv = (uint32_t)(((uint64_t)v_in_mv * buck_ccm_max_on_ns(&to_cfg)) / to_cfg.period_ns);
+                const uint32_t cap_mv = ((v_in_mv * buck_ccm_max_on_ns(&to_cfg)) / to_cfg.period_ns)   /* u32: VPERIOD_PRODUCT_FITS */;
                 if ((uint64_t)ref_mv * 100u <= (uint64_t)cap_mv * CCM_DUTY_ENTER_PCT)
                 {
                     to = CCM_KIND_BUCK;
@@ -3400,7 +3520,7 @@ void regulator_pid_tim7_isr(void)
     else if (!pcmc_de_ifl_ok || absdiff_u32(v_in_mv, pcmc_de_ifl_vin) > PCMC_DE_V_DB_MV ||
              absdiff_u32(v_out_mv, pcmc_de_ifl_vout) > PCMC_DE_V_DB_MV || pcmc_de_ifl_min_on != regulator_pcmc_de_min_on_ns)
     {
-        uint32_t t_ff_ns = (v_in_mv > 0u) ? (uint32_t)(((uint64_t)sw_period_ns * v_out_mv) / v_in_mv) : 0u;
+        uint32_t t_ff_ns = (v_in_mv > 0u) ? ((sw_period_ns * v_out_mv) / v_in_mv)   /* u32: VPERIOD_PRODUCT_FITS */ : 0u;
         if (t_ff_ns < ccm_cfg.min_on_ns)          { t_ff_ns = ccm_cfg.min_on_ns; }
         if (t_ff_ns > buck_ccm_max_on_ns(&ccm_cfg)) { t_ff_ns = buck_ccm_max_on_ns(&ccm_cfg); }
         pcmc_de_ifl_c      = pcmc_de_ifl_ma(v_in_mv, v_out_mv, sw_period_ns);
@@ -3421,7 +3541,7 @@ void regulator_pid_tim7_isr(void)
     if (!output_switch_on)                       { ccm_switch_cycles = 0u; }
     else if (ccm_switch_cycles < CCM_SWITCH_SETTLE) { ccm_switch_cycles++; }
     /* V_in x the longest CCM duty: the most the buck can make in CCM. */
-    const uint32_t ccm_v_cap_mv = (uint32_t)(((uint64_t)v_in_mv * buck_ccm_max_on_ns(&ccm_cfg)) / ccm_cfg.period_ns);
+    const uint32_t ccm_v_cap_mv = ((v_in_mv * buck_ccm_max_on_ns(&ccm_cfg)) / ccm_cfg.period_ns)   /* u32: VPERIOD_PRODUCT_FITS */;
     if (ccm_hold != 0u) { ccm_hold--; }
     if (regulator_ccm_active)
     {
@@ -3578,6 +3698,7 @@ void regulator_pid_tim7_isr(void)
         }
     }
 
+    PCP(7);
     /* --- 5c. CCM over-current (SW_OCP) on CCM's filtered current: the
      * backstop behind the current limit (6c), CCM_OCP_MA_DEFAULT.  On
      * ID_MON the level is at most its full scale (CCM_OCP_FS_SWING_MA):
@@ -3696,6 +3817,7 @@ void regulator_pid_tim7_isr(void)
 
     PcmcCcmCmd pcmc_cmd = {0};   /* buck CCM peak current mode (6c), for the DAC write */
 
+    PCP(8);
     /* --- 6. Modulator: I_cmd -> peak current -> on-time (Timer A/B CMP2) ---
      * The charge this period is Q = I_cmd T_sw, so I_pk = sqrt(2 Q / (L k))
      * and t_on = I_pk L / charge.  Below DCM_MIN_ON_TIME_NS the minimum
@@ -3755,6 +3877,7 @@ void regulator_pid_tim7_isr(void)
             ? ((c2 - DCM_PULSE_START_TICKS) * 1000u) / BUCK_CCM_TICKS_PER_US : 0u);
     }
 
+    PCP(9);
     /* --- 6b. Rectifier window (regulator_config.h, SR_*) ---
      * Predicted discharge t_dis = t_on * charge / discharge voltage, the
      * rectifier's discharge voltages (no diode drop).  On one dead time
@@ -3807,11 +3930,13 @@ void regulator_pid_tim7_isr(void)
         /* --- 6c. Buck forced CCM (buck_ccm.h): Q1 from the duty law, Q2 its
          * complement through the period boundary, Q3 held, Q4 refreshing
          * once per Timer B period.  Timer D is not used. --- */
-        const BuckCcmGains g = {
-            .ki = regulator_ccm_ki, .kp = CCM_KP_DEFAULT,
+        /* Stored (as lim_g in 5d): only ki is live; the rest are constants or 0. */
+        static BuckCcmGains g = {
+            .kp = CCM_KP_DEFAULT,
             .u_min_v = (float)CCM_U_MIN_MV * 1e-3f, .u_max_v = (float)CCM_U_MAX_MV * 1e-3f,
             .dt_s = 1.0f / (float)PID_EXECUTION_RATE_HZ,
         };
+        g.ki = regulator_ccm_ki;
         /* the limit's reference (step 5d) */
         ccm_state.v_cmd_v  = ilim_state.v_cmd_v;
         ccm_state.v_lim_v  = ilim_state.v_lim_v;
@@ -4069,6 +4194,7 @@ void regulator_pid_tim7_isr(void)
      * If zero, check INDUCTOR_VALUE_UH / INDUCTOR_VALUE_UH_TENTHS in
      * regulator_config.h (§7.2, §16). */
 
+    PCP(10);
     /* --- 7. Update telemetry --- */
     regulator_pid_output_dac_counts = (uint16_t)dac_counts;
     regulator_pid_error_mv          = (int32_t)effective_setpoint_mv - (int32_t)v_out_mv;
@@ -4097,6 +4223,7 @@ void regulator_pid_tim7_isr(void)
         __enable_irq();
     }   /* < 70000 * 4096 */
 
+    PCP(11);
     /* --- 8. Software safety checks (§10.2) ---
      * Checked against the slewed target (step 4a), not the soft-start ramp: on the
      * first PID cycle the ramp is one increment (200 mV at 20 V), so a
@@ -4125,6 +4252,7 @@ void regulator_pid_tim7_isr(void)
         regulator_ready = false;
     }
 
+    PCP(12);
     /* --- 10. High-speed debug sample capture (§15.3) ---
      * Record one sample per PID cycle (20 kHz) into the circular debug buffer.
      * All fields are derived from values already computed in this ISR so there
@@ -4210,6 +4338,7 @@ void regulator_pid_tim7_isr(void)
         }
         trace_switch_event = false;
     }
+    PCP_END();
     cyc_record(regulator_cyc_pid, DWT->CYCCNT - cyc0);
 }
 
@@ -4931,9 +5060,9 @@ static void power_path_disable(void)
 /**
  * determine_mode_from_voltages — Pick the switching mode (§5.1).
  *
- * Buck below V_in - BB_BELOW_VIN_MV, boost above V_in + BB_ABOVE_VIN_MV,
- * buck-boost between, each edge with BB_HYSTERESIS_MV against the mode the
- * regulator is in.  The setpoint says where the output is headed; leaving
+ * Buck under regulator_bb_up_pm of V_in (back from buck-boost under
+ * regulator_bb_down_pm; BB_UP_PERMILLE), boost above V_in + BB_ABOVE_VIN_MV
+ * with BB_HYSTERESIS_MV, buck-boost between.  The setpoint says where the output is headed; leaving
  * buck-boost also needs V_out to be there, because buck and boost only have
  * authority on their own side of V_in (2026-10-11: boost entered with V_out
  * 2.6 V under V_in pinned the output at V_in less a diode drop, and its DCM
@@ -4949,13 +5078,14 @@ static RegulatorMode determine_mode_from_voltages(uint32_t v_in_mv,
                                                    uint32_t v_setpoint_mv,
                                                    uint32_t v_out_mv)
 {
-    const uint32_t lo = (v_in_mv > BB_BELOW_VIN_MV) ? (v_in_mv - BB_BELOW_VIN_MV) : 0u;
+    const uint32_t up = v_in_mv * regulator_bb_up_pm;     /* mV x 1000, 32 bits to 4 kV */
+    const uint32_t dn = v_in_mv * regulator_bb_down_pm;
     const uint32_t hi = v_in_mv + BB_ABOVE_VIN_MV;
     const uint32_t h  = BB_HYSTERESIS_MV;
     switch (regulator_mode)
     {
         case REGULATOR_MODE_BUCK:
-            return (v_setpoint_mv > lo + h) ? REGULATOR_MODE_BUCK_BOOST : REGULATOR_MODE_BUCK;
+            return (v_setpoint_mv * 1000u > up) ? REGULATOR_MODE_BUCK_BOOST : REGULATOR_MODE_BUCK;
         case REGULATOR_MODE_BOOST:
             /* Also on a sag: boost below the band cannot pull V_out back up
              * (its discharge voltage V_out - V_in + Vd goes to a diode drop,
@@ -4965,7 +5095,8 @@ static RegulatorMode determine_mode_from_voltages(uint32_t v_in_mv,
                        ? REGULATOR_MODE_BUCK_BOOST : REGULATOR_MODE_BOOST;
         default:
             if (v_setpoint_mv > hi + h && v_out_mv > hi) { return REGULATOR_MODE_BOOST; }
-            if (v_setpoint_mv + h < lo && v_out_mv < lo) { return REGULATOR_MODE_BUCK; }
+            /* and V_out within buck's reach (under the way up) */
+            if (v_setpoint_mv * 1000u < dn && v_out_mv * 1000u < up) { return REGULATOR_MODE_BUCK; }
             return REGULATOR_MODE_BUCK_BOOST;
     }
 }
@@ -4979,6 +5110,7 @@ static RegulatorMode determine_mode_from_voltages(uint32_t v_in_mv,
  */
 static void enter_fault(RegulatorFaultSource source)
 {
+    dbg_trig_fire(DBG_TRIG_FAULT);   /* scope trigger (dbg_trig.h) */
     regulator_hx_frozen = 1u;   /* the hand-over ring keeps the cycles before the fault */
     /* Disarm the fault IRQ first: dropping INPUT_EN below makes VS_GOOD fall,
      * and a stuck fault line must not re-enter the ISR (see fault ISR).    */

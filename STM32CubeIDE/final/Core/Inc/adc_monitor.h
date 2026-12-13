@@ -83,6 +83,10 @@ extern "C" {
  *  2400 rad/s, and with the 8-scan mean it oscillated at a 10 ms period
  *  until SW_VIN_RISE (bench 2026-11-09 section 15). */
 #define ADC_ID_LIMIT_SCANS              1u
+/** adc_monitor_update runs adc_monitor_update_slow (the 8-scan means) every
+ *  ADC_SLOW_DIVIDER-th call, 200 us at the 20 kHz PID rate; the limit's
+ *  single scan and I_in every call. */
+#define ADC_SLOW_DIVIDER                4u
 
 #define ADC1_SCAN_LENGTH                ADC_SYNC_SCAN_LENGTH
 #define ADC1_DMA_SCANS                  64u

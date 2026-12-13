@@ -210,7 +210,17 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
                 target = p_mw[min(int(el // seconds), len(p_mw) - 1)]
                 send(True)
                 drain(True)
-                if tel and (tel[-1].get("state") == "fault" or tel[-1].get("kind") == "ERR"):
+                # A fault ends the run.  A lone ERR (a command line garbled on the way to the
+                # QT Py: "unknown command" mid-run, 2026-12-11) does not: the next cmd lands
+                # 50 ms later.  Three ERRs in a row with no telemetry between them do.
+                if tel and tel[-1].get("state") == "fault":
+                    break
+                k = 0
+                for r in reversed(tel):
+                    if r.get("kind") != "ERR":
+                        break
+                    k += 1
+                if k >= 3:
                     break
                 next_t += period_s
                 try:
@@ -245,7 +255,7 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
     errors = [r for r in tel if r.get("kind") == "ERR"]
     return {"ok": not faults and not errors and all(s["frames"] for s in steps), "port": port,
             "ballast_ohm": ballast, "max_stages": stages, "limit_ma": load_ma, "contract_ma": limit_ma,
-            "firmware": caps["line"], "errors": errors[:3], "frames": len(frames),
+            "firmware": caps["line"], "errors": errors[:3], "error_count": len(errors), "frames": len(frames),
             "t0_unix": round(t0_unix, 3), "stopped_early": stopped,
             "fault": faults[0] if faults else None, "last": frames[-1] if frames else None,
             "steps": steps, "other_lines": [r for r in tel if r.get("kind") != "TEL"][:5], "file": rel(f)}

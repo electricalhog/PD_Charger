@@ -18,6 +18,7 @@
 
 #include "pd_bench_config.h"
 #include "pd_policy.h"
+#include "dbg_trig.h"
 #include "regulator.h"
 #include "regulator_config.h"
 #include "adc_monitor.h"
@@ -134,6 +135,17 @@ uint32_t pd_vbus_get_mv(void)
                ? 0u : adc_measurements.v_out_mv;
 }
 
+/* The PID's V_out (median of VOUT_MEDIAN_SAMPLES synchronized VD_MON samples,
+ * regulator.c), not the newest single sample in adc_measurements.v_out_mv:
+ * single samples carry outliers in light-load DCM, and one of them restarts
+ * the 5-sample in-range count.  2026-12-11: a PPS keep-alive at 10.6 V / 9 W
+ * timed out its 22 ms budget that way and the charger sent a Hard Reset. */
+extern volatile uint16_t regulator_vout_est_raw;
+static uint32_t vout_filtered_mv(void)
+{
+    return ((uint32_t)regulator_vout_est_raw * VD_MON_FULL_SCALE_MV) / ADC_FULL_SCALE_COUNTS;
+}
+
 uint32_t pd_vbus_wait_in_range(uint32_t target_mv, uint32_t timeout_ms)
 {
     const uint32_t tol_mv = target_mv * PD_VBUS_TOLERANCE_PCT / 100u;
@@ -153,7 +165,7 @@ uint32_t pd_vbus_wait_in_range(uint32_t target_mv, uint32_t timeout_ms)
         {
             return UINT32_MAX;
         }
-        uint32_t v = adc_measurements.v_out_mv;
+        uint32_t v = vout_filtered_mv();
         /* The ramp must be done, not just passing through the window: a
          * 28 V ramp into 25 ohm reached 27.3 V, got PS_RDY, then sagged
          * (2026-10-15). */
@@ -177,6 +189,7 @@ uint32_t pd_vbus_wait_in_range(uint32_t target_mv, uint32_t timeout_ms)
 
 void pd_vbus_poll(void)
 {
+    dbg_trig_poll();   /* scope trigger: hold, V_out band, mode (dbg_trig.h) */
     if (pd_bench_dry_run)   /* the read keeps the symbol in the link */
     {
         return;     /* no output switch, no regulator faults to act on */

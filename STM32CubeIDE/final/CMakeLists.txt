@@ -51,6 +51,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/slope_comp.c
     Core/Src/adc_monitor.c
     Core/Src/il_sense.c
+    Core/Src/dbg_trig.c
     Core/Src/buck_ccm.c
     Core/Src/debug_log.c
     Core/Src/pd_interface.c
@@ -125,10 +126,13 @@ option(PD_BENCH_EPR_28V "Offer the 28 V EPR PDO (bench, needs PD_VCONN)" OFF)
 # (PD_EPR_PDO_36V_ENABLE / _48V_ENABLE in Core/Inc/pd_bench_config.h).
 option(PD_BENCH_EPR_36V "Offer the 36 V EPR PDO (bench, needs PD_BENCH_EPR_28V)" OFF)
 option(PD_BENCH_EPR_48V "Offer the 48 V EPR PDO (bench, needs PD_BENCH_EPR_36V)" OFF)
+# Bench: an EPR AVS APDO, 15-28 V at 140 W PDP (PD_EPR_AVS_ENABLE in
+# Core/Inc/pd_bench_config.h), after the fixed EPR PDOs.
+option(PD_BENCH_EPR_AVS "Offer an EPR AVS APDO 15-28 V (bench, needs PD_BENCH_EPR_28V)" OFF)
 
 if(BATTERY_LOAD)
     foreach(opt PD_VBUS_PATH_CHARGER PD_VCONN PD_BENCH_DRY_RUN PD_BENCH_FORCE_VCONN PD_BENCH_15V PD_BENCH_20V
-            PD_BENCH_24V PD_BENCH_PPS PD_BENCH_EPR_28V PD_BENCH_EPR_36V PD_BENCH_EPR_48V)
+            PD_BENCH_24V PD_BENCH_PPS PD_BENCH_EPR_28V PD_BENCH_EPR_36V PD_BENCH_EPR_48V PD_BENCH_EPR_AVS)
         if(${opt})
             message(FATAL_ERROR "${opt} is ON with BATTERY_LOAD (the battery-load build has no USB). "
                                 "Configure with: cmake --preset Battery")
@@ -226,6 +230,12 @@ if(PD_BENCH_EPR_48V)
     endif()
     target_compile_definitions(stm32cubemx INTERFACE PD_BENCH_EPR_48V=1)
 endif()
+if(PD_BENCH_EPR_AVS)
+    if(NOT PD_BENCH_EPR_28V)
+        message(FATAL_ERROR "PD_BENCH_EPR_AVS needs PD_BENCH_EPR_28V")
+    endif()
+    target_compile_definitions(stm32cubemx INTERFACE PD_BENCH_EPR_AVS=1)
+endif()
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
@@ -238,6 +248,8 @@ target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 # Control-loop sources at -O2 in every build type (they keep -g3 in Debug).
+# -fno-math-errno: sqrtf compiles to VSQRT instead of libm's errno wrapper
+# (2026-12-12, PID ISR time; the ISR never passes a negative argument).
 # At -O0 the PID ISR took 67 us of its 50 us period in boost and the Timer A
 # period ISR 2 us of 5 us, starving every lower-priority interrupt and task
 # (bench, 2026-09-28 evening, DWT counts in regulator_cyc_*).
@@ -245,7 +257,7 @@ set_source_files_properties(
     Core/Src/regulator.c Core/Src/adc_monitor.c Core/Src/pid_controller.c Core/Src/buck_ccm.c
     Core/Src/slope_comp.c Core/Src/debug_log.c Core/Src/stm32g4xx_it.c
     DIRECTORY ${CMAKE_SOURCE_DIR}
-    PROPERTIES COMPILE_OPTIONS "-O2")
+    PROPERTIES COMPILE_OPTIONS "-O2;-fno-math-errno")
 
 # Remove wrong libob.a library dependency when using cpp files
 list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)

@@ -208,6 +208,32 @@
 #define PD_EPR_48V_CURRENT_MA       3000u   /* 25 ohm draws 1.92 A */
 
 /**
+ * PD_EPR_AVS_ENABLE — Offer one EPR AVS APDO after the fixed EPR PDOs
+ * (CMake -DPD_BENCH_EPR_AVS=ON, needs PD_BENCH_EPR_28V), 2026-12-10, for a
+ * continuous 15-28 V sweep (user).  USB PD R3.2 Table 6.13: min and max in
+ * 100 mV units, PDP in 1 W units.  The sink asks for a voltage in 100 mV steps
+ * (RDO Table 6.26, 25 mV units with the two LSBs 0) and an operating current;
+ * the source may supply up to PDP / V, at most the 5 A cable.
+ *   - An AVS contract runs like a fixed one (no Current Limit mode, no
+ *     tPPSTimeout: EPR keeps it alive with EPR_KeepAlive): the regulator's
+ *     limit is min(PD_EPR_AVS_MAX_MA, PDP / V) (pd_policy_contract_ilim_ma).
+ *   - The spec ties the APDO's maximum to the highest fixed EPR PDO (28 V for a
+ *     140 W PDP).  This bench may also offer 36/48 V fixed; the AVS stays at
+ *     28 V, the range the sweep needs.
+ *   - Steps of up to 1 V are due in tAvsSrcTransSmall (50 ms), larger ones in
+ *     tAvsSrcTransLarge (700 ms); the EPR transition budget covers both.
+ */
+#if defined(PD_BENCH_EPR_AVS) && (PD_BENCH_EPR_AVS)
+#define PD_EPR_AVS_ENABLE           1u
+#else
+#define PD_EPR_AVS_ENABLE           0u
+#endif
+#define PD_EPR_AVS_MIN_MV           15000u
+#define PD_EPR_AVS_MAX_MV           28000u
+#define PD_EPR_AVS_PDP_W            140u
+#define PD_EPR_AVS_MAX_MA           5000u
+
+/**
  * PD_BENCH_HIGH_V_MV / PD_BENCH_HIGH_V_MAX_MS — Time cap for contracts above
  * PD_BENCH_HIGH_V_MV (2026-10-15).  The bench has 25 ohm / 25 W fixed on
  * VBUS: 31 W at 28 V is fine continuously, 52 W at 36 V and 92 W at 48 V
@@ -328,6 +354,12 @@ _Static_assert(PD_SRC_MAX_CURRENT_MA >= 100u && PD_SRC_MAX_CURRENT_MA <= 3000u,
                "PD_SRC_MAX_CURRENT_MA: 100..3000 mA (above 3 A needs a 5 A e-marked cable)");
 _Static_assert(PD_EPR_28V_CURRENT_MA >= 100u && PD_EPR_28V_CURRENT_MA <= 5000u,
                "PD_EPR_28V_CURRENT_MA: 100..5000 mA");
+_Static_assert(!PD_EPR_AVS_ENABLE || PD_EPR_PDO_28V_ENABLE, "PD_BENCH_EPR_AVS needs PD_BENCH_EPR_28V");
+_Static_assert(PD_EPR_AVS_MIN_MV >= 15000u && PD_EPR_AVS_MIN_MV < PD_EPR_AVS_MAX_MV &&
+               PD_EPR_AVS_MAX_MV <= 48000u && PD_EPR_AVS_MIN_MV % 100u == 0u && PD_EPR_AVS_MAX_MV % 100u == 0u,
+               "EPR AVS range: 15 V minimum (R3.2 Table 6.13), 100 mV units");
+_Static_assert(PD_EPR_AVS_MAX_MA <= PD_FIXED_ILIM_MAX_MA && PD_EPR_AVS_PDP_W <= 240u,
+               "EPR AVS current within the fixed-contract limit, PDP <= 240 W");
 _Static_assert(PD_FIXED_ILIM_MAX_MA >= PD_EPR_28V_CURRENT_MA && PD_FIXED_ILIM_MAX_MA <= 5000u,
                "PD_FIXED_ILIM_MAX_MA: the largest fixed PDO current .. 5000 mA (ID_MON full scale about 5.3 A)");
 /* PD_BENCH_15V / PD_BENCH_20V (bench options).  At the old 20 V/s up-slew

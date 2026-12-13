@@ -99,6 +99,25 @@ void StartDefaultTask(void const * argument);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* Copies the control code (linker section .ccmram: the PID, AWD and Timer A
+ * ISRs, adc_monitor, buck_ccm, pid_controller, slope_comp, the IRQ handlers)
+ * from FLASH to CCM SRAM, then write-protects those 1 KB pages (SYSCFG_SWPR,
+ * cleared only by reset) so a stray write cannot change code that drives the
+ * gates.  Runs before HAL_Init: no interrupt may run before the copy.      */
+static void ccm_code_init(void)
+{
+  extern uint32_t _siccmram, _sccmram, _eccmram;
+  const uint32_t *src = &_siccmram;
+  for (uint32_t *dst = &_sccmram; dst < &_eccmram; )
+  {
+    *dst++ = *src++;
+  }
+  __HAL_RCC_SYSCFG_CLK_ENABLE();
+  const uint32_t pages = (((uint32_t)&_eccmram - (uint32_t)&_sccmram) + 1023u) / 1024u;
+  SYSCFG->SWPR = (pages >= 32u) ? 0xFFFFFFFFu : ((1u << pages) - 1u);
+  __DSB();
+  __ISB();
+}
 
 /* USER CODE END 0 */
 
@@ -110,7 +129,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+  ccm_code_init();
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/

@@ -822,8 +822,23 @@ _Static_assert(BOOTSTRAP_REFRESH_TICKS <= HRTIM_BLANKING_TICKS_BOOST,
  *          then L1 freewheels from ground through Q2's and into the output
  *          through Q3's body diodes, so each pulse delivers L * I_pk^2 / 2
  *          at any V_out/V_in (discontinuous, non-synchronous).
- * BB_BELOW_VIN_MV / BB_ABOVE_VIN_MV — Band around V_in (filtered) where it is
- *          selected; BB_HYSTERESIS_MV on each edge.
+ * BB_UP_PERMILLE / BB_DOWN_PERMILLE — Buck edge, as the setpoint over V_in
+ *          (filtered), in permille: buck -> buck-boost over BB_UP_PERMILLE,
+ *          back under BB_DOWN_PERMILLE (runtime regulator_bb_up_pm / _down_pm).
+ *          A ratio because both sides of the edge are timing fractions of the
+ *          period, whatever V_in is: buck CCM reaches V_in x max_on / T
+ *          (4560 / 5000 = 0.912 at 200 kHz) and band CCM goes down to
+ *          V_in x (1 - q2 / T) / (1 - min_on / T) (0.845 at CCM_BAND_Q2_NS 900).
+ *          The edge sits in that overlap, under buck's reach by enough for
+ *          the load's resistive drop and the loop's headroom, over band's
+ *          entry (static assert below).  2026-12-11, 24.6 V in: millivolt
+ *          offsets left no overlap.  V_in - 1.5 V (BB_BELOW_VIN_MV 2000)
+ *          asked buck for 22.5-23 V over its 22.4 V reach (sag under load,
+ *          PD messages lost at 22.5 V); V_in - 4.5 V put 21 V in buck-boost
+ *          under band CCM's 22.65 V entry, and DCM buck-boost (2.26 A ceiling)
+ *          collapsed at 36 W.
+ * BB_ABOVE_VIN_MV — Boost edge: boost above V_in + BB_ABOVE_VIN_MV,
+ *          BB_HYSTERESIS_MV on it.
  *          Above: 7000 since 2026-10-15 (3000 before).  DCM boost near V_in is
  *          limited by the period, not the peak: L1 must discharge within the
  *          window at V_out - V_in + Vd, so at 28 V from 24 V the charge is
@@ -836,10 +851,12 @@ _Static_assert(BOOTSTRAP_REFRESH_TICKS <= HRTIM_BLANKING_TICKS_BOOST,
  * Units  : boolean; mV
  */
 #define BUCK_BOOST_ENABLED 1u
-#define BB_BELOW_VIN_MV   2000u
+#define BB_UP_PERMILLE    880u
+#define BB_DOWN_PERMILLE  865u
 #define BB_ABOVE_VIN_MV   7000u
 #define REGULATOR_BOOST_FALLBACK_MV 1500u
 #define BB_HYSTERESIS_MV   500u
+_Static_assert(BB_DOWN_PERMILLE < BB_UP_PERMILLE && BB_UP_PERMILLE < 1000u, "buck edge: down < up < V_in");
 
 /**
  * VIN_FILTER_SHIFT — V_in low-pass for mode selection: filtered += (sample -
@@ -899,6 +916,16 @@ _Static_assert(BOOTSTRAP_REFRESH_TICKS <= HRTIM_BLANKING_TICKS_BOOST,
  *          (highest and lowest dropped).
  */
 #define AWD_FILTER_SAMPLES  3u   /* 2 until 2026-10-22: single synchronized samples have outliers */
+/* AWD_MAX_REJECTS_PER_TICK — AWD interrupts the software filter may reject in
+ *          one PID period before the interrupt is masked until the next PID
+ *          tick re-arms it.  2026-12-11: with VD_MON samples straddling the
+ *          skip threshold (outliers mixed in) every conversion re-raised the
+ *          flag and was rejected: the AWD ISR took 17 % of the CPU for 30 ms,
+ *          on top of the PID ISR, the PD policy task got none and the sink
+ *          Hard Reset the PPS keep-alive (bench/results/2026-12-11/vbus-log).
+ *          A real crossing passes the filter on its 3rd sample: within this
+ *          tick if it starts early in it, else on the next tick's re-arm.    */
+#define AWD_MAX_REJECTS_PER_TICK 2u
 #define VOUT_MEDIAN_SAMPLES 9u
 
 /**
@@ -1453,7 +1480,7 @@ _Static_assert(SYSCLK_HZ / 1000000UL * HRTIM_PRESCALER_MUL == 5440u,
  * Entered in buck-boost under boost's entry, at CCM_BAND_ENTER_PERMILLE of
  * the band's floor or more; left under CCM_BAND_EXIT_PERMILLE. */
 #define CCM_BAND_ENABLE_DEFAULT  1u
-#define CCM_BAND_Q2_NS           640u
+#define CCM_BAND_Q2_NS           900u    /* 640 until 2026-12-11: floor 0.90 V_in, no overlap with buck */
 #define CCM_BAND_Q2_NS_MIN       300u
 #define CCM_BAND_Q2_NS_MAX       1500u
 #define CCM_BAND_MIN_ON_NS       150u
@@ -1462,6 +1489,10 @@ _Static_assert(SYSCLK_HZ / 1000000UL * HRTIM_PRESCALER_MUL == 5440u,
 /* Integrator at a band entry with nothing learned: bench 2026-11-03, 24 V from
  * 24.3 V, 25.3 ohm, settled at -0.46 V (forced and auto). */
 #define CCM_BAND_U0_PERMILLE     (-19)
+/* Band CCM must enter at or under the buck edge's way down (BB_DOWN_PERMILLE) at 200 kHz:
+ * floor x CCM_BAND_ENTER_PERMILLE, floor = (T - q2) / (T - CCM_BAND_MIN_ON_NS), T = 5000 ns. */
+_Static_assert((5000u - CCM_BAND_Q2_NS) * CCM_BAND_ENTER_PERMILLE <= BB_DOWN_PERMILLE * (5000u - CCM_BAND_MIN_ON_NS),
+               "band CCM enters over the buck edge: no CCM kind between them");
 #define CCM_DUTY_CLAMP_CYCLES    20u     /* leave after this many PID cycles at the longest pulse */
 #define CCM_OCP_CYCLES           20u     /* 1 ms */
 /* SW_OCP at ID_MON's full scale (2026-11-12): with regulator_ccm_ilim_src 1 the level is never over

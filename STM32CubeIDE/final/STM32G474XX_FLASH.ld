@@ -55,7 +55,13 @@ ENTRY(Reset_Handler)
 /* Specify the memory areas */
 MEMORY
 {
-RAM (xrw)      : ORIGIN = 0x20000000, LENGTH = 128K
+/* RAM is SRAM1 + SRAM2 only (96K).  The last 32K of the old 128K was the
+ * CCM SRAM alias (0x20018000); CCM SRAM now holds the control code (CCMRAM,
+ * section .ccmram below), run from 0x10000000 on the I-bus at zero wait
+ * states.  2026-12-12: the PID ISR is ~21 KB, far past the 1 KB flash
+ * instruction cache at 4 wait states. */
+RAM (xrw)      : ORIGIN = 0x20000000, LENGTH = 96K
+CCMRAM (xrw)   : ORIGIN = 0x10000000, LENGTH = 32K
 FLASH (rx)      : ORIGIN = 0x8000000, LENGTH = 512K
 }
 
@@ -76,10 +82,33 @@ SECTIONS
     . = ALIGN(4);
   } >FLASH
 
+  /* Control code run from CCM SRAM, copied from FLASH by ccm_code_init()
+   * (main.c USER CODE 1, before any interrupt is enabled), then write-
+   * protected.  Before .text so these input sections land here first. */
+  _siccmram = LOADADDR(.ccmram);
+  .ccmram :
+  {
+    . = ALIGN(4);
+    _sccmram = .;
+    *(.ccmfunc .ccmfunc*)
+    *libg_nano.a:libc_a-memset.o(.text .text*)
+    *libgcc.a:_aeabi_uldivmod.o(.text .text*)
+    *libgcc.a:_udivmoddi4.o(.text .text*)
+    *adc_monitor.c.obj(.text .text*)
+    *buck_ccm.c.obj(.text .text*)
+    *pid_controller.c.obj(.text .text*)
+    *slope_comp.c.obj(.text .text*)
+    *stm32g4xx_it.c.obj(.text .text*)
+    *debug_log.c.obj(.text .text*)
+    . = ALIGN(4);
+    _eccmram = .;
+  } >CCMRAM AT> FLASH
+
   /* The program code and other data goes into FLASH */
   .text :
   {
     . = ALIGN(4);
+    *(.flashfunc .flashfunc*)   /* init code from the .ccmram objects */
     *(.text)           /* .text sections (code) */
     *(.text*)          /* .text* sections (code) */
     *(.glue_7)         /* glue arm to thumb code */

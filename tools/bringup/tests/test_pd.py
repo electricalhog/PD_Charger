@@ -100,3 +100,13 @@ def test_watchdog_decode_and_diagnosis():
     s = pd.decode(_words(), 0, {}, {})
     s["watchdog"] = d
     assert any("watchdog tripped 1x" in x for x in pd.diagnose(s))
+
+
+def test_epr_avs_pdo_and_rdo():
+    from bringup.pd import decode_pdo, decode_rdo
+    pdo = (3 << 30) | (1 << 28) | (280 << 17) | (150 << 8) | 140
+    assert decode_pdo(pdo, 11) == {"position": 11, "raw": f"{pdo:#010x}", "type": "EPR_AVS",
+                                   "min_mv": 15000, "max_mv": 28000, "pdp_w": 140}
+    rdo = (11 << 28) | ((21300 // 25) << 9) | (3000 // 50)
+    d = decode_rdo(rdo, 5, 11)
+    assert (d["type"], d["mv"], d["operating_ma"]) == ("EPR_AVS", 21300, 3000)

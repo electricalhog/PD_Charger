@@ -22,6 +22,10 @@
 #include "main.h"          /* hadc1, hadc2, DMA handles */
 #include "stm32g4xx_hal.h"
 
+/* FLASH_FUNC: init-only code kept in FLASH; the rest of this file runs from
+ * CCM SRAM (linker .ccmram), where space is short. */
+#define FLASH_FUNC __attribute__((section(".flashfunc")))
+
 /* External peripheral handles declared in main.c */
 extern ADC_HandleTypeDef hadc1;
 extern ADC_HandleTypeDef hadc2;
@@ -86,7 +90,7 @@ static inline uint32_t scale_current_id_ma(uint16_t raw)
  * Public API implementations
  * =========================================================================*/
 
-void adc_monitor_init(void)
+FLASH_FUNC void adc_monitor_init(void)
 {
     /* Run factory offset calibration on ADC1 (single-ended mode).
      * Must be called after HAL_ADC_Init() and before HAL_ADC_Start().     */
@@ -242,6 +246,18 @@ static uint32_t ring_trimmed_mean(const volatile uint16_t *ring, uint32_t scans,
     return (sum - lo - hi) / (n - 2u);
 }
 
+/** The per-call part of adc_monitor_update_slow: the current limit's newest
+ *  ADC2 scan of I_out and ADC3's I_in. */
+static void adc_monitor_update_lim(void)
+{
+    const uint32_t s2 = adc_monitor_latest_scan2();
+    adc_measurements.i_out_lim_ma = scale_current_id_ma((uint16_t)ring_mean(adc2_dma_buffer, ADC2_DMA_SCANS, s2,
+                                                                            ADC_SYNC_RANK_I, ADC_ID_LIMIT_SCANS));
+#if IS_MON_ADC3_MEAN
+    adc_measurements.i_in_ma  = scale_current_il_ma((uint16_t)LL_ADC_REG_ReadConversionData12(ADC3));
+#endif
+}
+
 void adc_monitor_update_slow(void)
 {
     /* V_in (trimmed), I_out and I_in from the last ADC_SYNC_AVG_SCANS scans. */
@@ -270,8 +286,37 @@ void adc_monitor_update_slow(void)
 #endif
 }
 
+/* Compare-exchange: a <= b afterwards. */
+#define CX(a, b) do { const uint32_t lo_ = ((a) < (b)) ? (a) : (b); (b) = ((a) < (b)) ? (b) : (a); (a) = lo_; } while (0)
+
+/** Median of the newest 9 VD_MON samples: 19 compare-exchanges (Paeth's
+ *  median-of-9 network), branch-free.  The same value as the insertion sort
+ *  below, at a fraction of the cycles (2026-12-12: 15 % of the PID ISR). */
+static uint16_t vd_median9(uint32_t scan)
+{
+    uint32_t p[9];
+    for (uint32_t k = 0u; k < 9u; k++)
+    {
+        p[k] = adc_monitor_vd_at(scan);
+        scan = (scan + ADC1_DMA_SCANS - 1u) & (ADC1_DMA_SCANS - 1u);
+    }
+    CX(p[1], p[2]); CX(p[4], p[5]); CX(p[7], p[8]);
+    CX(p[0], p[1]); CX(p[3], p[4]); CX(p[6], p[7]);
+    CX(p[1], p[2]); CX(p[4], p[5]); CX(p[7], p[8]);
+    CX(p[0], p[3]); CX(p[5], p[8]); CX(p[4], p[7]);
+    CX(p[3], p[6]); CX(p[1], p[4]); CX(p[2], p[5]);
+    CX(p[4], p[7]); CX(p[4], p[2]); CX(p[6], p[4]);
+    CX(p[4], p[2]);
+    return (uint16_t)p[4];
+}
+#undef CX
+
 uint16_t adc_monitor_vd_median_raw(uint32_t n)
 {
+    if (n == 9u)
+    {
+        return vd_median9(adc_monitor_latest_scan());
+    }
     uint16_t v[15];
     if (n > 15u) { n = 15u; }
     if (n == 0u) { n = 1u; }
@@ -299,11 +344,18 @@ uint16_t adc_monitor_update(uint32_t n)
     uint32_t scan = adc_monitor_latest_scan();
     const uint16_t newest = adc_monitor_vd_at(scan);
     adc_measurements.v_out_mv = scale_voltage_mv(newest, VD_MON_FULL_SCALE_MV);
-    adc_monitor_update_slow();
+    /* The 8-scan means (V_in, I_out) every ADC_SLOW_DIVIDER-th call: ADC2's
+     * scans are 560 us period means, so a 50 us refresh only repeats the
+     * result.  The current limit's single-scan I_out and ADC3's I_in stay
+     * per call (2026-12-11: the PID ISR's CPU share, regulator.c PCP). */
+    static uint32_t slow_div;
+    if (slow_div == 0u) { adc_monitor_update_slow(); }
+    else                { adc_monitor_update_lim(); }
+    slow_div = (slow_div + 1u) % ADC_SLOW_DIVIDER;
     return adc_monitor_vd_median_raw(n);
 }
 
-void adc_monitor_awd_init(void)
+FLASH_FUNC void adc_monitor_awd_init(void)
 {
     /* AWD1 on channel 1 (VD_MON) only, window wide open until regulator
      * code sets one; interrupt left to the caller.                        */
@@ -328,7 +380,7 @@ void adc_monitor_vd_recent(uint16_t *out, uint32_t n)
     }
 }
 
-void adc_monitor_start_adc1_dma(void)
+FLASH_FUNC void adc_monitor_start_adc1_dma(void)
 {
     /* ADC2's ring first (ADC2_DMA_BUFFER_LENGTH): circular, no interrupts.
      * final.ioc sets its DMA to normal mode. */
@@ -356,7 +408,7 @@ void adc_monitor_start_adc1_dma(void)
     __HAL_ADC_DISABLE_IT(&hadc1, ADC_IT_OVR);
 }
 
-void adc_monitor_scale_adc1_buffer(void)
+FLASH_FUNC void adc_monitor_scale_adc1_buffer(void)
 {
     /* V_out: the newest regular result (telemetry; the regulator uses the
      * trimmed mean from adc_monitor_update).  V_in and the currents: the

@@ -169,10 +169,9 @@ USBPD_StatusTypeDef USBPD_PWR_IF_SetProfile(uint8_t PortNum)
   else
   {
     /* Fixed: MaxOperatingCurrent is the contracted PDO's current, the
-     * regulator's current limit (pd_vbus.c, 2026-12-08). */
-    uint32_t _pdo = 0u;
-    const uint32_t _pdo_ma = pd_policy_lookup(DPM_Ports[PortNum].DPM_RDOPosition, &_pdo)
-                             ? (_pdo & 0x3FFu) * 10u : 0u;
+     * regulator's current limit (pd_vbus.c, 2026-12-08).  EPR AVS runs the
+     * same path at min(AVS max, PDP / V) (2026-12-10). */
+    const uint32_t _pdo_ma = pd_policy_contract_ilim_ma(DPM_Ports[PortNum].DPM_RDOPosition, _mv);
     if (BSP_ERROR_NONE != BSP_USBPD_PWR_VBUSSetVoltage_Fixed(PortNum, _mv,
                                                              DPM_Ports[PortNum].DPM_RequestedCurrent,
                                                              _pdo_ma))

@@ -8,6 +8,7 @@
 #include "pd_policy.h"
 #include "pd_bench_config.h"
 #include "regulator.h"
+#include "dbg_trig.h"
 #include "main.h"
 #include "usbpd_def.h"
 #include "usbpd_devices_conf.h"
@@ -34,6 +35,7 @@ static uint32_t spr_count;
 static uint32_t epr_pdo[PD_POLICY_MAX_EPR_PDO];
 static uint32_t epr_count;
 static uint32_t pps_position;   /* 0: no PPS APDO */
+static uint32_t avs_position;   /* 0: no EPR AVS APDO */
 
 /* iPpsCLMin, written over SWD for bench folds below 1 A (pd_bench_config.h). */
 volatile uint32_t pd_pps_cl_min_ma = PD_PPS_CL_MIN_MA;
@@ -53,6 +55,36 @@ volatile uint32_t pd_pps_cl_min_ma = PD_PPS_CL_MIN_MA;
 /* PPS RDO fields (Table 6.25) */
 #define RDO_PPS_20MV(rdo)           (((rdo) >> 9) & 0xFFFu)
 #define RDO_PPS_50MA(rdo)           ((rdo) & 0x7Fu)
+/* EPR AVS RDO fields (Table 6.26): output voltage in 25 mV units */
+#define RDO_AVS_25MV(rdo)           (((rdo) >> 9) & 0xFFFu)
+#define RDO_AVS_50MA(rdo)           ((rdo) & 0x7Fu)
+
+/* EPR AVS APDO (Table 6.13): bits 29..28 = 01b; the library's masks for it
+ * are built on the PPS positions, so the fields are spelled out here. */
+#define AVS_MAX_100MV(pdo)          (((pdo) >> 17) & 0x1FFu)
+#define AVS_MIN_100MV(pdo)          (((pdo) >> 8) & 0xFFu)
+#define AVS_PDP_W(pdo)              ((pdo) & 0xFFu)
+
+static bool is_epr_avs_apdo(uint32_t pdo)
+{
+    return (pdo & USBPD_PDO_TYPE_Msk) == USBPD_PDO_TYPE_APDO && ((pdo >> 28) & 0x3u) == 1u;
+}
+
+static uint32_t epr_avs_apdo(uint32_t min_mv, uint32_t max_mv, uint32_t pdp_w)
+{
+    return USBPD_PDO_TYPE_APDO
+         | (1u << 28)                               /* EPR AVS */
+         | ((max_mv / 100u) & 0x1FFu) << 17
+         | ((min_mv / 100u) & 0xFFu) << 8
+         | (pdp_w & 0xFFu);                         /* peak current 00b: equal */
+}
+
+/* Most an AVS contract may draw at mv: PDP / V, at most PD_EPR_AVS_MAX_MA. */
+static uint32_t avs_max_ma(uint32_t pdo, uint32_t mv)
+{
+    uint32_t ma = (mv != 0u) ? AVS_PDP_W(pdo) * 1000000u / mv : 0u;
+    return (ma < PD_EPR_AVS_MAX_MA) ? ma : PD_EPR_AVS_MAX_MA;
+}
 
 static bool is_pps_apdo(uint32_t pdo)
 {
@@ -92,10 +124,11 @@ static uint32_t fixed_pdo(uint32_t mv, uint32_t ma)
          | ((ma / 10u) & USBPD_PDO_SRC_FIXED_MAX_CURRENT_Msk);
 }
 
-/* Voltage of a fixed PDO, the maximum of a PPS APDO. */
+/* Voltage of a fixed PDO, the maximum of a PPS or AVS APDO. */
 static uint32_t pdo_mv(uint32_t pdo)
 {
     if (is_pps_apdo(pdo)) { return apdo_max_mv(pdo); }
+    if (is_epr_avs_apdo(pdo)) { return AVS_MAX_100MV(pdo) * 100u; }
     return ((pdo & USBPD_PDO_SRC_FIXED_VOLTAGE_Msk) >> USBPD_PDO_SRC_FIXED_VOLTAGE_Pos) * 50u;
 }
 
@@ -152,6 +185,13 @@ void pd_policy_init(void)
     if (PD_EPR_ENABLE && PD_EPR_PDO_48V_ENABLE)
     {
         epr_pdo[epr_count++] = fixed_pdo(48000u, PD_EPR_48V_CURRENT_MA);
+    }
+    /* The AVS APDO follows the fixed EPR PDOs (R3.2 6.5.15.1). */
+    avs_position = 0u;
+    if (PD_EPR_ENABLE && PD_EPR_AVS_ENABLE)
+    {
+        epr_pdo[epr_count++] = epr_avs_apdo(PD_EPR_AVS_MIN_MV, PD_EPR_AVS_MAX_MV, PD_EPR_AVS_PDP_W);
+        avs_position = PD_POLICY_FIRST_EPR_POS + epr_count - 1u;
     }
 #endif
 
@@ -259,6 +299,33 @@ PdRdoResult pd_policy_evaluate_rdo(uint32_t rdo, bool epr_mode, PdContract *cont
             contract->operating_ma = ma;
             contract->max_ma       = pd_policy_pps_cl_ma(ma);
             contract->pps          = true;
+            contract->avs          = false;
+            result = PD_RDO_ACCEPT;
+        }
+    }
+    else if (is_epr_avs_apdo(pdo))
+    {
+        /* EPR AVS RDO: voltage in 25 mV units (100 mV steps), current in 50 mA.
+         * Only reachable in EPR mode (position >= 8, checked above). */
+        uint32_t mv = RDO_AVS_25MV(rdo) * 25u;
+        uint32_t ma = RDO_AVS_50MA(rdo) * 50u;
+        if (mv < AVS_MIN_100MV(pdo) * 100u || mv > AVS_MAX_100MV(pdo) * 100u)
+        {
+            result = PD_RDO_AVS_VOLTAGE;
+        }
+        else if (ma > avs_max_ma(pdo, mv))
+        {
+            result = PD_RDO_OVER_CURRENT;
+        }
+        else
+        {
+            contract->pdo          = pdo;
+            contract->position     = position;
+            contract->voltage_mv   = mv;
+            contract->operating_ma = ma;
+            contract->max_ma       = avs_max_ma(pdo, mv);
+            contract->pps          = false;
+            contract->avs          = true;
             result = PD_RDO_ACCEPT;
         }
     }
@@ -279,6 +346,7 @@ PdRdoResult pd_policy_evaluate_rdo(uint32_t rdo, bool epr_mode, PdContract *cont
         contract->operating_ma = RDO_OPERATING_10MA(rdo) * 10u;
         contract->max_ma       = RDO_MAX_OPERATING_10MA(rdo) * 10u;
         contract->pps          = false;
+        contract->avs          = false;
         result = PD_RDO_ACCEPT;
     }
 
@@ -309,6 +377,29 @@ uint32_t pd_policy_max_offered_mv(void)
 uint32_t pd_policy_pps_position(void)
 {
     return pps_position;
+}
+
+uint32_t pd_policy_avs_position(void)
+{
+    return avs_position;
+}
+
+uint32_t pd_policy_contract_ilim_ma(uint32_t position, uint32_t mv)
+{
+    uint32_t pdo;
+    if (!pd_policy_lookup(position, &pdo))
+    {
+        return 0u;
+    }
+    if (is_epr_avs_apdo(pdo))
+    {
+        return avs_max_ma(pdo, mv);
+    }
+    if ((pdo & USBPD_PDO_TYPE_Msk) == USBPD_PDO_TYPE_FIXED)
+    {
+        return pdo_max_10ma(pdo) * 10u;
+    }
+    return 0u;
 }
 
 uint32_t pd_policy_pps_cl_ma(uint32_t operating_ma)
@@ -397,6 +488,14 @@ void pd_status_event(uint32_t code)
         pd_status.ev_count++;
     }
     __set_PRIMASK(primask);
+    if (code == USBPD_NOTIFY_HARDRESET_RX || code == USBPD_NOTIFY_HARDRESET_TX)
+    {
+        dbg_trig_fire(DBG_TRIG_HARD_RESET);
+    }
+    else if (code == PD_EV_SETUP_POWER)
+    {
+        dbg_trig_fire(DBG_TRIG_SETUP_POWER);
+    }
     /* After the store, so a trip's snapshot ends with this event. */
     watchdog_on_event(code);
 }

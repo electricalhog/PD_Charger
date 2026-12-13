@@ -39,7 +39,7 @@ _FIELDS = (
 SIZE = 4 * len(_FIELDS)
 
 RDO_RESULTS = {0: "ACCEPT", 1: "BAD_POSITION", 2: "EPR_PDO_OUTSIDE_EPR_MODE", 3: "NOT_FIXED", 4: "OVER_CURRENT",
-               5: "PPS_VOLTAGE", 6: "PPS_IN_EPR_MODE"}
+               5: "PPS_VOLTAGE", 6: "PPS_IN_EPR_MODE", 7: "AVS_VOLTAGE"}
 PD_EVENTS = {0x200: "FAULT_HARD_RESET", 0x201: "TRANSITION_TIMEOUT", 0x202: "VBUS_ON_FAILED",
              0x203: "SETUP_POWER", 0x204: "SETUP_POWER_ERR", 0x205: "POWER_NOT_READY",
              0x206: "HIGH_V_CAP_HARD_RESET", 0x207: "VBUS_LOST_HARD_RESET", 0x208: "PPS_SHUTDOWN_HARD_RESET",
@@ -75,6 +75,9 @@ def decode_pdo(pdo: int, position: int) -> dict:
     if kind == 3 and (pdo >> 28) & 3 == 0:
         return {"position": position, "raw": f"{pdo:#010x}", "type": "PPS", "min_mv": ((pdo >> 8) & 0xFF) * 100,
                 "max_mv": ((pdo >> 17) & 0xFF) * 100, "ma": (pdo & 0x7F) * 50, "power_limited": bool(pdo >> 27 & 1)}
+    if kind == 3 and (pdo >> 28) & 3 == 1:
+        return {"position": position, "raw": f"{pdo:#010x}", "type": "EPR_AVS", "min_mv": ((pdo >> 8) & 0xFF) * 100,
+                "max_mv": ((pdo >> 17) & 0x1FF) * 100, "pdp_w": pdo & 0xFF}
     if kind != 0:
         return {"position": position, "raw": f"{pdo:#010x}", "type": ["FIXED", "BATTERY", "VARIABLE", "APDO"][kind]}
     d = {"position": position, "raw": f"{pdo:#010x}", "type": "FIXED",
@@ -85,7 +88,11 @@ def decode_pdo(pdo: int, position: int) -> dict:
     return d
 
 
-def decode_rdo(rdo: int, pps_position: int = 0) -> dict:
+def decode_rdo(rdo: int, pps_position: int = 0, avs_position: int = 0) -> dict:
+    if avs_position and (rdo >> 28) & 0xF == avs_position:
+        return {"raw": f"{rdo:#010x}", "position": avs_position, "type": "EPR_AVS",
+                "capability_mismatch": bool(rdo >> 26 & 1), "epr_mode_capable": bool(rdo >> 22 & 1),
+                "mv": ((rdo >> 9) & 0xFFF) * 25, "operating_ma": (rdo & 0x7F) * 50}
     if pps_position and (rdo >> 28) & 0xF == pps_position:
         return {"raw": f"{rdo:#010x}", "position": pps_position, "type": "PPS",
                 "capability_mismatch": bool(rdo >> 26 & 1), "epr_mode_capable": bool(rdo >> 22 & 1),
@@ -135,6 +142,8 @@ def decode(words: list[int], now_ms: int, notify: dict[int, str], cad: dict[int,
         events.append({"seq": k, "age_ms": (now_ms - w[f"ev_tick{i}"]) & 0xFFFFFFFF,
                        "event": ev_name(w[f"ev_code{i}"], notify, cad)})
 
+    avs_pos = next((8 + i for i in range(min(w["epr_pdo_count"], EPR_MAX))
+                    if decode_pdo(w[f"epr_pdo{i}"], 8 + i)["type"] == "EPR_AVS"), 0)
     s = {
         "library_has_epr": bool(w["lib_epr"]),
         "epr_mode_capable_offered": bool(w["epr_offered"]),
@@ -148,7 +157,7 @@ def decode(words: list[int], now_ms: int, notify: dict[int, str], cad: dict[int,
                     if w["contract_mv"] else None,
         "pps": {"position": w["pps_position"], "shutdown_hard_resets": w["pps_shutdown_resets"]}
                if w["pps_position"] else None,
-        "last_rdo": {**decode_rdo(w["last_rdo"], w["pps_position"]), "result": RDO_RESULTS.get(w["last_rdo_result"], w["last_rdo_result"])}
+        "last_rdo": {**decode_rdo(w["last_rdo"], w["pps_position"], avs_pos), "result": RDO_RESULTS.get(w["last_rdo_result"], w["last_rdo_result"])}
                     if w["last_rdo"] else None,
         "epr": {"in_epr_mode": bool(w["epr_mode"]), "enter_acknowledged": w["epr_enter_requests"],
                 "enter_succeeded": w["epr_enter_succeeded"], "enter_failed": w["epr_enter_failed"],

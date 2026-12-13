@@ -269,9 +269,14 @@ def trace(cfg: dict, seconds: float = 5.0, port: str | None = None, file: str | 
                             hint="close STM32CubeMonitor-UCPD (it holds the port); user must be in 'dialout'") from e
         data = bytearray()
         t0 = time.monotonic()
+        stop = []
+        import signal
+        for sig in (signal.SIGINT, signal.SIGTERM):  # stop early but keep (and decode) what was captured
+            signal.signal(sig, lambda *_: stop.append(1))
         with ser:
             ser.reset_input_buffer()
-            while time.monotonic() - t0 < seconds:
+            t_start = time.time()
+            while time.monotonic() - t0 < seconds and not stop:
                 data += ser.read(4096)
         raw = bytes(data)
         f = out_file(cfg, "pdtrace", "bin")
@@ -280,7 +285,7 @@ def trace(cfg: dict, seconds: float = 5.0, port: str | None = None, file: str | 
     d = decode_trace(raw, cfg)
     log = out_file(cfg, "pdtrace", "log")
     log.write_text("\n".join(_line(e) for e in d["events"]) + "\n")
-    return {"ok": True, "source": src, "bytes": len(raw), "frames": d["frames"], "skipped_bytes": d["skipped_bytes"],
+    return {"ok": True, "source": src, "capture_start_epoch": locals().get("t_start"), "bytes": len(raw), "frames": d["frames"], "skipped_bytes": d["skipped_bytes"],
             "counts": d["counts"], "log": rel(log), "lines": [_line(e) for e in d["events"][-show:]],
             "note": None if raw else "no bytes: the stack only traces on events (attach a sink), or the target "
                                      "is not running"}

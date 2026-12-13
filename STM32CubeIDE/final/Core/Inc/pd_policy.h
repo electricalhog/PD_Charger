@@ -32,7 +32,8 @@ typedef enum
     PD_RDO_NOT_FIXED           = 3u, /**< only fixed PDOs are offered            */
     PD_RDO_OVER_CURRENT        = 4u, /**< operating/max current above the PDO    */
     PD_RDO_PPS_VOLTAGE         = 5u, /**< PPS voltage outside the APDO range     */
-    PD_RDO_PPS_IN_EPR          = 6u  /**< PPS request in EPR mode (R3.2 2.8.2)   */
+    PD_RDO_PPS_IN_EPR          = 6u, /**< PPS request in EPR mode (R3.2 2.8.2)   */
+    PD_RDO_AVS_VOLTAGE         = 7u  /**< AVS voltage outside the APDO range     */
 } PdRdoResult;
 
 /** Contract derived from an accepted RDO. */
@@ -45,6 +46,7 @@ typedef struct
     uint32_t max_ma;       /**< PPS: the Current Limit (operating
                                 current, at least pd_pps_cl_min_ma)   */
     bool     pps;          /**< the RDO is a PPS (APDO) request      */
+    bool     avs;          /**< the RDO is an EPR AVS request        */
 } PdContract;
 
 #define PD_STATUS_MAGIC      0x54534450u   /* "PDST" little-endian */
@@ -187,6 +189,14 @@ uint32_t pd_policy_max_offered_mv(void);
 
 /** Object position of the PPS APDO, 0 if none is offered. */
 uint32_t pd_policy_pps_position(void);
+
+/** Object position of the EPR AVS APDO, 0 if none is offered. */
+uint32_t pd_policy_avs_position(void);
+
+/** Regulator current limit for a fixed or AVS contract at this position and
+ *  voltage [mA]: the fixed PDO's current, or min(AVS max, PDP / V); 0 if the
+ *  position holds neither. */
+uint32_t pd_policy_contract_ilim_ma(uint32_t position, uint32_t mv);
 
 /** Current Limit for a PPS operating current: at least pd_pps_cl_min_ma. */
 uint32_t pd_policy_pps_cl_ma(uint32_t operating_ma);
