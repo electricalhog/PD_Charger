@@ -1403,18 +1403,19 @@ _Static_assert(SYSCLK_HZ / 1000000UL * HRTIM_PRESCALER_MUL == 5440u,
                                             200 kHz spread handed back 0.4/s (plans/regulation-strategy.md 3.4) */
 #define CCM_OVER_BAND_PCT        3u      /* band: max(this % of V_ref, CCM_OVER_BAND_MIN_MV, the skip band) */
 #define CCM_OVER_BAND_MIN_MV     400u
-/* CCM_OV_CUT_* — CCM over-voltage cut (2026-12-13), boost and buck-boost only.  In CCM the ADC
+/* CCM_OV_CUT_* — CCM over-voltage cut (2026-12-13), boost CCM only (2026-12-14).  In CCM the ADC
  *          watchdog's window is [0, setpoint + the over band] (the band above, its 1x), and
  *          when the trimmed mean of the newest CCM_OV_CUT_SAMPLES VD_MON samples (one per period,
  *          5 us at 200 kHz; highest and lowest dropped) is over it, the ISR turns off the pulse-skip
- *          outputs at once (skip_outputs: Q4 and the Q3 rectifier, with Q1
- *          in buck-boost): L1 then empties through Q3's body diode and nothing reverses.  The next
+ *          outputs at once (skip_outputs: Q4 and the Q3 rectifier): L1 then empties through Q3's body diode and nothing reverses.  The next
  *          PID tick leaves CCM (REGULATOR_CCM_EXIT_OV_CUT) into DCM, already skipping.
  *          Why: a boost CCM load release keeps the duty law's delivery for a whole PID tick; from
  *          58 W at 20 V, 11 V in, that is ~2.9 A into ~50 uF, ~2.9 V per 50 us tick: VBUS 19.2 ->
  *          22.0-22.35 V within one 123 us ring sample and SW_OVP (bench/results/2026-12-12 run3,
  *          2026-12-13 run4, AWD cap 2 and 0).  Estimate at that release: the cut at +600 mV, ~2.5
  *          samples of trimmed-mean lag (+0.75 V) and L1's energy (4.7 uH, 5 A: +0.14 V) is ~21.5 V.
+ *          Buck-boost CCM has no cut since 2026-12-14: VD_MON reads ~0.7 V high there (24 V in, 28 V
+ *          out: 196 false cuts, 4 V p-p, load vin_sag; bench/results/2026-12-14/ccm-ov-cut).
  *          Buck CCM keeps no cut: there skip_outputs leaves Q2's rectifier on (negative current);
  *          mode 3 has its own skip (regulator_pcmc_de_ov_skip_enable).
  *          Live: regulator_ccm_ov_cut_enable, regulator_ccm_ov_cut_samples. */

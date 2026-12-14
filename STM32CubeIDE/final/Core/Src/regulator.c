@@ -171,12 +171,16 @@ volatile uint16_t regulator_ccm_ov_cut_mv      = 0u;
 static volatile uint8_t ccm_ov_cut_pending     = 0u;
 _Static_assert(CCM_OV_CUT_SAMPLES >= 3u && CCM_OV_CUT_SAMPLES <= 8u, "CCM_OV_CUT_SAMPLES 3..8");
 
-/** The CCM cut's modes: skip_outputs there turns off every switch that
- *  could carry L1's current backwards (boost: Q4 + Q3; buck-boost: Q1 +
- *  Q4 + Q3).  Not buck (Q2's rectifier stays). */
+/** The CCM cut's mode: boost only (2026-12-14).  skip_outputs there turns
+ *  off Q4 and Q3, every switch that could carry L1's current backwards.
+ *  Not buck (Q2's rectifier stays).  Not buck-boost: VD_MON reads high
+ *  there (24 V in, 28 V out: the trimmed mean 29.0 V with the output at
+ *  ~28.3 V, 196 false cuts and 4 V p-p; 12 V in, 15 V out likewise with
+ *  the 2-sample filter), and the release overshoot the cut exists for is a
+ *  boost one. */
 static inline bool ccm_ov_cut_mode(RegulatorMode mode)
 {
-    return mode == REGULATOR_MODE_BOOST || mode == REGULATOR_MODE_BUCK_BOOST;
+    return mode == REGULATOR_MODE_BOOST;
 }
 
 /** V_out in raw counts (trimmed mean), as the PID ISR last computed it.  */
