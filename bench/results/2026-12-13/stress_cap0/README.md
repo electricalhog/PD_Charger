@@ -39,3 +39,21 @@ then died on a KeyError (`hard_resets` missing from a sink status reply) after p
 - Raw ring captures (`*.u16`, `*.idx.csv`, `*.openocd.log`) stay on the bench Pi.
 
 State left: charger FAULT SW_OVP (not cleared), sink parked (no contract, VBUS 3.25 V).
+
+## run5_ovcut: b161d2e (CCM OV cut) + start settle window, 12 V input, `--max-w 85 --no-soak`
+
+Firmware b161d2e plus the uncommitted-at-the-time start UVP settle window (`SOFT_START_SETTLE_MS` 20,
+`SOFT_START_SETTLE_PCT` 90). Without the settle window every attach from 11.8 V in latched SW_UVP (43 of 43):
+V_out was 2.47 V at the end of the 5 ms ramp, still rising ~1.25 V/ms. With it, starts reached 90 % 5-32
+ticks after the ramp and none faulted.
+
+- PPS 9 V 3/6/9 W: buck CCM 6/6, 91-291 mV p-p, no cuts.
+- FIX 15 V, buck-boost CCM: the OV cut **false-triggered** on VD_MON switching noise: 12 cuts,
+  `ccm_ov_cut_mv` 15919 on the last one while the sink ring peaked at 14.7-14.94 V. Each cut dropped the stage
+  to DCM: ~-0.5 V dips at 10 W, and at 20 W VBUS 14.60 -> 11.62 V in ~1.5 ms with a >10 ms recovery; the load
+  faulted `vin_sag` (< 85 %, 12.75 V) and the run stopped. Runs 3 and 4 had no dips at this step.
+- The 20 V release peak (what the cut is for) was not reached. `ccm_exit_reason` read LIGHT_LOAD after the
+  run (overwritten after the cut).
+- Next: compare the cut against the trimmed-mean V_out instead of single VD_MON samples.
+
+State left: charger IDLE, no fault; sink parked.

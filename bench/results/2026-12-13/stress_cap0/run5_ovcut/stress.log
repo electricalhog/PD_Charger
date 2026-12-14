@@ -1,0 +1,11 @@
+17:59:21 out bench/results/2026-12-13/stress_cap0/run5_ovcut; charger RUNNING, PD watchdog reboots 4, load NTC 1828 mV
+17:59:26 staircase: contract | P set | charger in -> out (eta) | sink VBUS (p2p) | drop (R) | load pvi -> pout (eta)
+17:59:30 -- PPS 9.0 V contract, sink VBUS 8.83 V; steps [3.0, 6.0, 9.0] W
+18:00:34 PPS 9    3.0 W |    3.6 ->    3.4 W ( 93.9 %) |  8.801 V ( 291 mV p2p) |   195 mV ( 517 mohm) |    2.0 ->    1.7 W (82.2 %) BUCK ccm 6/6 lim 0
+18:00:35 PPS 9    6.0 W |    5.6 ->    5.3 W ( 95.5 %) |  8.791 V (  91 mV p2p) |   217 mV ( 369 mohm) |    3.9 ->    3.3 W (85.7 %) BUCK ccm 6/6 lim 0
+18:00:37 PPS 9    9.0 W |    7.1 ->    7.1 W ( 99.8 %) |  8.769 V ( 108 mV p2p) |   199 mV ( 251 mohm) |    5.7 ->    5.0 W (87.6 %) BUCK ccm 6/6 lim 0
+18:00:44 -- FIX 15.0 V contract, sink VBUS 14.71 V; steps [10.0, 20.0, 30.0, 40.0] W
+18:01:11 FIX15   10.0 W |    9.5 ->    9.1 W ( 96.1 %) | 14.652 V ( 125 mV p2p) |   413 mV ( 683 mohm) |    6.1 ->    5.5 W (91.5 %) BUCK_BOOST ccm 6/6 lim 0
+18:01:11 FIX15   20.0 W |    1.0 ->    0.6 W ( 54.4 %) | 14.584 V (2558 mV p2p) |   438 mV ( nan mohm) |   12.8 ->   11.4 W (89.0 %) BUCK_BOOST ccm 0/1 lim 0
+18:01:12 STOP: FIX 15000: load fault={'kind': 'TEL', 'seq': 168, 'state': 'fault', 'fault': 'vin_sag', 'enable': 0, 'ballast': 1, 'stages': 0, 'vin_mv': 14800, 'vout_mv': 0, 'iout_ma': -7, 'pout_mw': 0, 'pvi_mw': 0, 'psrc_mw': 0, 'duty_pm': 0, 'temp_mv': 1821, 't_s': 21.101, 'p_target': 20000} stopped_early=False last=vin_sag err=
+18:01:22 parked. charger IDLE [], PD watchdog reboots 4 -> 4
