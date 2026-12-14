@@ -1932,6 +1932,20 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  */
 #define SOFT_START_RAMP_MS 5u
 
+/**
+ * SOFT_START_SETTLE_MS / SOFT_START_SETTLE_PCT — After the ramp, the relative
+ * UVP stays off until V_out first reaches SOFT_START_SETTLE_PCT of the
+ * setpoint, for at most SOFT_START_SETTLE_MS; then it arms either way, so a
+ * shorted output still faults (20 ms + the 5 ms ramp, well inside the PD
+ * source's 275 ms tSrcTurnOn).
+ * Why    : 2026-12-13, 11.8 V in: the 5 V start's V_out was 2.47 V at the
+ *          ramp's end, rising ~1.25 V/ms (regulator_fault_trace), and every
+ *          attach latched SW_UVP (43 of 43).  The loop lags the ramp; it is
+ *          not oscillating.  regulator_start_settle_ticks reports the lag.
+ */
+#define SOFT_START_SETTLE_MS  20u
+#define SOFT_START_SETTLE_PCT 90u
+
 /* =========================================================================
  * SECTION 14: ADC SCALING CONSTANTS
  * =========================================================================*/

@@ -214,6 +214,7 @@ _CONTROL = {"regulator_mode": "mode", "target_voltage_mv": "target_mv", "regulat
             # CCM over-voltage cut, boost and buck-boost (2026-12-13, CCM_OV_CUT_*)
             "regulator_ccm_ov_cut_enable": "ccm_ov_cut_enable", "regulator_ccm_ov_cut_samples": "ccm_ov_cut_samples",
             "regulator_ccm_ov_cuts": "ccm_ov_cuts", "regulator_ccm_ov_cut_mv": "ccm_ov_cut_mv",
+            "regulator_start_settle_ticks": "start_settle_ticks", "regulator_start_settle_late": "start_settle_late",
             # Period-mean currents and the CCM current limit (2026-10-21)
             "regulator_ccm_ilim_ma": "ccm_ilim_ma", "regulator_ccm_ilim_ramp_ma_s": "ccm_ilim_ramp_ma_s",
             "regulator_ccm_ilim_target_ma": "ccm_ilim_target_ma", "regulator_ccm_ilim_src": "ccm_ilim_src",

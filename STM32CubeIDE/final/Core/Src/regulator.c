@@ -620,6 +620,16 @@ static volatile uint32_t softstart_setpoint_mv = 0u;
 /** True while the soft-start ramp is in progress. */
 static volatile bool softstart_active = false;
 
+/** PID ticks left in which the relative UVP stays off after the ramp ends,
+ *  until V_out first reaches SOFT_START_SETTLE_PCT of the setpoint
+ *  (SOFT_START_SETTLE_MS).  0 = UVP armed. */
+static volatile uint16_t uvp_settle_ticks = 0u;
+/** Telemetry: PID ticks the last start needed after its ramp to reach
+ *  SOFT_START_SETTLE_PCT (0xFFFF: it never did, UVP armed at the deadline). */
+volatile uint16_t regulator_start_settle_ticks = 0u;
+/** Telemetry: starts that needed the settle window (reached past the ramp). */
+volatile uint32_t regulator_start_settle_late = 0u;
+
 /* OUTPUT_EN is asserted by the PID ISR (step 4c) once V_out is regulating,
  * not by power_path_enable(); see OUTPUT_CONNECT_MARGIN_MV.              */
 static volatile bool output_switch_on = false;
@@ -2029,6 +2039,7 @@ void regulator_start(void)
     if (softstart_increment_mv == 0u) { softstart_increment_mv = 1u; }
     softstart_setpoint_mv = v_out_now_mv;
     softstart_active      = true;
+    uvp_settle_ticks      = 0u;
     sweep_on              = false;
     trace_run_cycles      = 0u;
 
@@ -2144,6 +2155,7 @@ void regulator_stop(void)
     /* Reset soft-start state */
     softstart_active      = false;
     softstart_setpoint_mv = 0u;
+    uvp_settle_ticks      = 0u;
 
     /* Reset PID integrator for clean restart */
     pid_reset_integrator(&pid_state);
@@ -3170,12 +3182,30 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
         {
             softstart_setpoint_mv = commanded_mv;
             softstart_active      = false;
+            /* V_out lags the ramp (from 11.8 V in, 2.5 V at the ramp's end, still
+             * rising, and SW_UVP, 2026-12-13): the UVP waits for it to arrive. */
+            uvp_settle_ticks = (uint16_t)((SOFT_START_SETTLE_MS * PID_EXECUTION_RATE_HZ) / 1000u);
+            regulator_start_settle_ticks = 0u;
         }
         effective_setpoint_mv = softstart_setpoint_mv;
     }
     else
     {
         effective_setpoint_mv = commanded_mv;
+    }
+    if (!softstart_active && uvp_settle_ticks != 0u)
+    {
+        if (v_out_mv * 100u >= commanded_mv * SOFT_START_SETTLE_PCT)
+        {
+            if (regulator_start_settle_ticks != 0u) { regulator_start_settle_late++; }
+            uvp_settle_ticks = 0u;
+        }
+        else
+        {
+            uvp_settle_ticks--;
+            regulator_start_settle_ticks = (uvp_settle_ticks == 0u) ? 0xFFFFu
+                                                                     : (uint16_t)(regulator_start_settle_ticks + 1u);
+        }
     }
 
     /* --- 4c. Connect the output (see OUTPUT_CONNECT_MARGIN_MV) ---
@@ -5286,7 +5316,7 @@ static bool software_safety_checks_pass(uint32_t v_out_mv,
         }
 
         /* --- 3. Relative UVP (only when not in soft-start) --- */
-        if (!softstart_active)
+        if (!softstart_active && uvp_settle_ticks == 0u)
         {
             uint32_t uvp_threshold = (v_setpoint_mv * UVP_RELATIVE_PCT) / 100u;
             /* The current limit folds V_out on purpose (PPS Current Limit):
