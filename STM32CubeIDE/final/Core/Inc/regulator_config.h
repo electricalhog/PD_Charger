@@ -1405,20 +1405,24 @@ _Static_assert(SYSCLK_HZ / 1000000UL * HRTIM_PRESCALER_MUL == 5440u,
 #define CCM_OVER_BAND_MIN_MV     400u
 /* CCM_OV_CUT_* — CCM over-voltage cut (2026-12-13), boost and buck-boost only.  In CCM the ADC
  *          watchdog's window is [0, setpoint + the over band] (the band above, its 1x), and
- *          CCM_OV_CUT_SAMPLES consecutive VD_MON samples (one per period, 5 us at 200 kHz) over it
- *          turn off the pulse-skip outputs at once (skip_outputs: Q4 and the Q3 rectifier, with Q1
+ *          when the trimmed mean of the newest CCM_OV_CUT_SAMPLES VD_MON samples (one per period,
+ *          5 us at 200 kHz; highest and lowest dropped) is over it, the ISR turns off the pulse-skip
+ *          outputs at once (skip_outputs: Q4 and the Q3 rectifier, with Q1
  *          in buck-boost): L1 then empties through Q3's body diode and nothing reverses.  The next
  *          PID tick leaves CCM (REGULATOR_CCM_EXIT_OV_CUT) into DCM, already skipping.
  *          Why: a boost CCM load release keeps the duty law's delivery for a whole PID tick; from
  *          58 W at 20 V, 11 V in, that is ~2.9 A into ~50 uF, ~2.9 V per 50 us tick: VBUS 19.2 ->
  *          22.0-22.35 V within one 123 us ring sample and SW_OVP (bench/results/2026-12-12 run3,
- *          2026-12-13 run4, AWD cap 2 and 0).  Estimate at that release: the cut at +600 mV, up to
- *          2 samples of lag (+0.6 V) and L1's energy (4.7 uH, 5 A: +0.14 V) is ~21.3 V.
+ *          2026-12-13 run4, AWD cap 2 and 0).  Estimate at that release: the cut at +600 mV, ~2.5
+ *          samples of trimmed-mean lag (+0.75 V) and L1's energy (4.7 uH, 5 A: +0.14 V) is ~21.5 V.
  *          Buck CCM keeps no cut: there skip_outputs leaves Q2's rectifier on (negative current);
  *          mode 3 has its own skip (regulator_pcmc_de_ov_skip_enable).
  *          Live: regulator_ccm_ov_cut_enable, regulator_ccm_ov_cut_samples. */
 #define CCM_OV_CUT_ENABLE_DEFAULT 1u
-#define CCM_OV_CUT_SAMPLES       2u      /* 1..8; 2 rejects a single outlier (+1.2 V at 28 V seen in CCM) */
+#define CCM_OV_CUT_SAMPLES       6u      /* 3..8, trimmed-mean window.  Was 2 consecutive samples over: in 15 V
+                                            buck-boost CCM VD_MON noise cut 12 times (2026-12-13 run5, one at
+                                            15.92 V, sink <= 14.94 V), each a dip to DCM and at 20 W a 3 V sag.
+                                            6 = mean of the middle 4, ~2.5 samples (12 us) of lag on a ramp. */
 #define CCM_SWITCH_SETTLE       400u    /* PID cycles (20 ms) after the output switch closes */
 #define CCM_ENTRY_GRACE          100u    /* PID cycles (5 ms) with twice the over-band margin */
 #define CCM_VIN_RISE_MV          2000u

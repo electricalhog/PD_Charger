@@ -159,9 +159,9 @@ volatile uint32_t regulator_skip_events = 0u;
 volatile uint32_t regulator_awd_rejected = 0u;
 
 /** CCM over-voltage cut (CCM_OV_CUT_*, regulator_config.h): enable and
- *  samples live over SWD; the watchdog's CCM threshold in raw VD_MON counts
- *  (written by the PID ISR, step 7b); cuts since start, and the newest
- *  VD_MON sample of the last one in mV.  ccm_ov_cut_pending: set by the
+ *  samples (trimmed-mean window) live over SWD; the watchdog's CCM threshold
+ *  in raw VD_MON counts (written by the PID ISR, step 7b); cuts since start,
+ *  and the trimmed mean that made the last one, in mV.  ccm_ov_cut_pending: set by the
  *  watchdog ISR, the PID ISR's next CCM check leaves CCM on it.           */
 volatile uint8_t  regulator_ccm_ov_cut_enable  = CCM_OV_CUT_ENABLE_DEFAULT;
 volatile uint8_t  regulator_ccm_ov_cut_samples = CCM_OV_CUT_SAMPLES;
@@ -169,7 +169,7 @@ volatile uint16_t regulator_ccm_ov_raw         = 0xFFFu;
 volatile uint32_t regulator_ccm_ov_cuts        = 0u;
 volatile uint16_t regulator_ccm_ov_cut_mv      = 0u;
 static volatile uint8_t ccm_ov_cut_pending     = 0u;
-_Static_assert(CCM_OV_CUT_SAMPLES >= 1u && CCM_OV_CUT_SAMPLES <= 8u, "CCM_OV_CUT_SAMPLES 1..8");
+_Static_assert(CCM_OV_CUT_SAMPLES >= 3u && CCM_OV_CUT_SAMPLES <= 8u, "CCM_OV_CUT_SAMPLES 3..8");
 
 /** The CCM cut's modes: skip_outputs there turns off every switch that
  *  could carry L1's current backwards (boost: Q4 + Q3; buck-boost: Q1 +
@@ -2754,32 +2754,42 @@ CCM_FUNC void regulator_adc1_awd_isr(void)
             cyc_record(regulator_cyc_awd, DWT->CYCCNT - cyc0);
             return;
         }
+        /* Trimmed mean of the newest n samples, highest and lowest dropped
+         * (2026-12-14): n consecutive samples over the line tripped on
+         * VD_MON switching noise in 15 V buck-boost CCM (run5: 12 cuts, one
+         * at 15.92 V with the sink at <= 14.94 V, each a dip to DCM). */
         uint32_t n = regulator_ccm_ov_cut_samples;
-        if (n < 1u) { n = 1u; }
+        if (n < 3u) { n = 3u; }
         if (n > 8u) { n = 8u; }
         uint16_t v[8];
         adc_monitor_vd_recent(v, n);
+        uint32_t sum = 0u, lo = 0xFFFu, hi = 0u;
         for (uint32_t k = 0u; k < n; k++)
         {
-            if (v[k] <= regulator_ccm_ov_raw)
+            const uint32_t x = v[k];
+            sum += x;
+            if (x < lo) { lo = x; }
+            if (x > hi) { hi = x; }
+        }
+        const uint32_t mean = (sum - lo - hi) / (n - 2u);
+        if (mean <= regulator_ccm_ov_raw)
+        {
+            regulator_awd_rejected++;
+            const uint32_t cap = regulator_awd_max_rejects;
+            if (cap != 0u && ++awd_rejects_tick >= cap)
             {
-                regulator_awd_rejected++;
-                const uint32_t cap = regulator_awd_max_rejects;
-                if (cap != 0u && ++awd_rejects_tick >= cap)
-                {
-                    ADC1->IER &= ~ADC_IER_AWD1IE;
-                    regulator_awd_masked++;
-                }
-                cyc_record(regulator_cyc_awd, DWT->CYCCNT - cyc0);
-                return;
+                ADC1->IER &= ~ADC_IER_AWD1IE;
+                regulator_awd_masked++;
             }
+            cyc_record(regulator_cyc_awd, DWT->CYCCNT - cyc0);
+            return;
         }
         HRTIM1->sCommonRegs.ODISR = skip_outputs(regulator_mode);
         regulator_pulses_skipped  = 1u;
         ccm_ov_cut_pending        = 1u;
         adc_monitor_awd_window(0u, 0xFFFu);   /* the exit's step 7b opens [off, 4095] */
         regulator_ccm_ov_cuts++;
-        regulator_ccm_ov_cut_mv = (uint16_t)(((uint32_t)v[0] * VD_MON_FULL_SCALE_MV) / ADC_FULL_SCALE_COUNTS);
+        regulator_ccm_ov_cut_mv = (uint16_t)((mean * VD_MON_FULL_SCALE_MV) / ADC_FULL_SCALE_COUNTS);
         regulator_skip_events++;
         cyc_record(regulator_cyc_awd, DWT->CYCCNT - cyc0);
         return;
