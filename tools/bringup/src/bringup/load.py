@@ -203,6 +203,13 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
                 for _ in range(3):
                     send(False, clear_fault=True)
                     time.sleep(period_s)
+                # The replies to the clear still carry the latched fault: keep them apart, or the
+                # run's first frame (t_s ~0) reads as a fault of this run (2026-12-14, a vin_sag
+                # latched by the previous run stopped the next one before its first step).
+                time.sleep(period_s)
+                drain(False)
+                for r in tel:
+                    r["pre_run"] = True
             t0 = time.monotonic()
             t0_unix = time.time()
             next_t = t0
@@ -234,7 +241,8 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
             drain(False)
             signal.signal(signal.SIGTERM, old_term)
 
-    frames = [r for r in tel if r.get("kind") == "TEL"]
+    cleared = [r for r in tel if r.get("pre_run") and r.get("kind") == "TEL" and r.get("fault") not in (None, "none")]
+    frames = [r for r in tel if r.get("kind") == "TEL" and not r.get("pre_run")]
     f = out_file(cfg, "load_run", "json")
     f.write_text(json.dumps(frames))
     steps = []
@@ -258,6 +266,7 @@ def run_load(cfg: dict, p_mw: list[int], seconds: float, limit_ma: int = 500, co
             "firmware": caps["line"], "errors": errors[:3], "error_count": len(errors), "frames": len(frames),
             "t0_unix": round(t0_unix, 3), "stopped_early": stopped,
             "fault": faults[0] if faults else None, "last": frames[-1] if frames else None,
+            "cleared_fault": cleared[0].get("fault") if cleared else None,
             "steps": steps, "other_lines": [r for r in tel if r.get("kind") != "TEL"][:5], "file": rel(f)}
 
 
