@@ -1,0 +1,23 @@
+14:02:25 out bench/results/2026-12-14/ccm-ov-cut/12vin-trimmed-mean-n6-85w; charger IDLE, PD watchdog reboots 4, load NTC 1805 mV
+14:02:30 staircase: contract | P set | charger in -> out (eta) | sink VBUS (p2p) | drop (R) | load pvi -> pout (eta)
+14:02:33 -- PPS 9.0 V contract, sink VBUS 8.86 V; steps [3.0, 6.0, 9.0] W
+14:03:37 PPS 9    3.0 W |    3.7 ->    3.4 W ( 91.4 %) |  8.796 V ( 299 mV p2p) |   201 mV ( 529 mohm) |    2.1 ->    1.7 W (81.8 %) BUCK ccm 4/6 lim 0
+14:03:39 PPS 9    6.0 W |    5.3 ->    5.3 W (100.6 %) |  8.788 V (  91 mV p2p) |   218 mV ( 371 mohm) |    3.9 ->    3.3 W (85.6 %) BUCK ccm 6/6 lim 0
+14:03:40 PPS 9    9.0 W |    7.3 ->    7.1 W ( 96.5 %) |  8.763 V ( 100 mV p2p) |   182 mV ( 230 mohm) |    5.6 ->    5.0 W (88.4 %) BUCK ccm 5/6 lim 0
+14:03:47 -- FIX 15.0 V contract, sink VBUS 14.69 V; steps [10.0, 20.0, 30.0, 40.0] W
+14:05:12 FIX15   10.0 W |    9.0 ->    9.1 W (100.4 %) | 14.654 V ( 100 mV p2p) |   310 mV ( 513 mohm) |    6.1 ->    5.5 W (90.2 %) BUCK_BOOST ccm 6/6 lim 0
+14:05:13 FIX15   20.0 W |   17.9 ->   17.8 W ( 99.5 %) | 14.581 V ( 125 mV p2p) |   328 mV ( 276 mohm) |   15.1 ->   13.6 W (89.6 %) BUCK_BOOST ccm 6/6 lim 0
+14:05:14 FIX15   30.0 W |   29.2 ->   29.5 W (101.2 %) | 14.475 V ( 116 mV p2p) |   438 mV ( 221 mohm) |   34.6 ->   22.6 W (65.5 %) BUCK_BOOST ccm 6/6 lim 0
+14:05:15 FIX15   40.0 W |   37.6 ->   38.5 W (102.4 %) | 14.389 V ( 108 mV p2p) |   480 mV ( 185 mohm) |   48.1 ->   30.8 W (63.9 %) BUCK_BOOST ccm 6/6 lim 0
+14:05:23 -- FIX 20.0 V contract, sink VBUS 19.77 V; steps [15.0, 30.0, 45.0, 60.0] W
+14:06:47 FIX20   15.0 W |   13.7 ->   13.6 W ( 99.1 %) | 19.507 V ( 125 mV p2p) |   643 mV ( 952 mohm) |    9.3 ->    8.9 W (95.2 %) BOOST ccm 6/6 lim 0
+14:06:48 FIX20   30.0 W |   30.5 ->   30.3 W ( 99.2 %) | 19.410 V ( 150 mV p2p) |   464 mV ( 305 mohm) |   28.6 ->   22.6 W (79.0 %) BOOST ccm 6/6 lim 0
+14:06:50 FIX20   45.0 W |   43.6 ->   44.3 W (101.4 %) | 19.340 V ( 158 mV p2p) |   583 mV ( 263 mohm) |   44.3 ->   35.0 W (79.1 %) BOOST ccm 6/6 lim 0
+14:06:51 FIX20   60.0 W |   56.7 ->   58.2 W (102.7 %) | 19.239 V ( 191 mV p2p) |   793 mV ( 273 mohm) |   61.7 ->   47.4 W (76.8 %) BOOST ccm 6/6 lim 0
+14:07:00 -- AVS 28.0 V contract, sink VBUS 27.51 V; steps [20.0, 40.0, 60.0, 80.0] W
+14:08:25 AVS28   20.0 W |   23.1 ->   20.7 W ( 89.5 %) | 27.474 V ( 133 mV p2p) |   454 mV ( 613 mohm) |   13.9 ->   13.6 W (97.4 %) BOOST ccm 0/6 lim 0
+14:08:26 AVS28   40.0 W |   42.4 ->   41.5 W ( 98.0 %) | 27.302 V ( 158 mV p2p) |   739 mV ( 499 mohm) |   32.9 ->   30.8 W (93.8 %) BOOST ccm 6/6 lim 0
+14:08:27 AVS28   60.0 W |   61.4 ->   61.6 W (100.2 %) | 27.207 V ( 208 mV p2p) |   791 mV ( 359 mohm) |   51.3 ->   48.4 W (94.4 %) BOOST ccm 6/6 lim 0
+14:08:28 AVS28   80.0 W |   80.6 ->   81.0 W (100.5 %) | 27.003 V ( 216 mV p2p) |   963 mV ( 333 mohm) |   70.7 ->   66.2 W (93.6 %) BOOST ccm 6/6 lim 0
+14:08:32 DONE: no stop condition
+14:08:41 parked. charger IDLE [], PD watchdog reboots 4 -> 4
