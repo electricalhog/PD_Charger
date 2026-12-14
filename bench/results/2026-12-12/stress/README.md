@@ -1,13 +1,13 @@
-# 2026-12-12 stress: staircase to 140 W, then 4 x 8 min at 140 W (run2/)
+# 2026-12-12 stress: staircase to 140 W, then 4 x 8 min at 140 W (24vin-140w-soak-4x8min/)
 
 Charger: skim1 build (CCM SRAM, AWD cap 2). VBUS: charger -> USB-C cable -> SRC1M1 -> CN3 -> QT Py buck
-load (1 ohm, 3 stages, fan). Sink ring logs VBUS at the receptacle at 8.1 kSa/s per load run (run2/vbus_*).
-`stress.py` (run1 stopped on a benign load console ERR; the stop check was loosened, run2 is the full run).
+load (1 ohm, 3 stages, fan). Sink ring logs VBUS at the receptacle at 8.1 kSa/s per load run (24vin-140w-soak-4x8min/vbus_*).
+`stress.py` (24vin-140w-stopped-console-err stopped on a benign load console ERR; the stop check was loosened, 24vin-140w-soak-4x8min is the full run).
 
 Result: no charger fault, no load fault, no sink Hard Reset, PD watchdog reboots 4 -> 4, no current limit
 in the soak. 28 V EPR AVS through the shield (TCPP02 rated 24 V abs max) held for 40 min.
 
-![staircase](run2/staircase.svg)
+![staircase](24vin-140w-soak-4x8min/staircase.svg)
 
 ## Staircase (efficiency.csv; charger numbers are its own ADC, in/out disagree by a few %)
 | contract | P set | charger out | VBUS at receptacle | ripple p2p | drop | mode |
@@ -19,13 +19,13 @@ in the soak. 28 V EPR AVS through the shield (TCPP02 rated 24 V abs max) held fo
 
 - Cable + connectors + shield: ~0.22 ohm at 4.9 A (1.06 V drop; ~5.2 W lost before the load).
   Low-current resistance estimates are dominated by the sink's offset and the charger's ±1.5 % noise.
-- 15 V / 20 W (DCM just under CCM entry, one current-limit flag): 1.94 V p2p at the receptacle (run1 1.89 V).
+- 15 V / 20 W (DCM just under CCM entry, one current-limit flag): 1.94 V p2p at the receptacle (24vin-140w-stopped-console-err 1.89 V).
   The worst point of the sweep; every CCM point is 100-160 mV.
 - 9 V / 9 W: the load only reaches 6.6 W (its gate drive runs from 9 V VIN): a load limit.
 - The load's own pvi exceeds its psrc estimate with 2+ stages: its efficiency column is not trustworthy there.
 - "140 W": the load tops out at 137.2 W psrc; the charger reads 136.3 W out.
 
-![soak](run2/soak.svg)
+![soak](24vin-140w-soak-4x8min/soak.svg)
 
 ## Soak (soak_minutes.csv), 140 W set, 28 V
 - 32 minutes on: charger 135.8-136.8 W out at 4.86-4.88 A, VBUS at the receptacle 26.86-26.91 V (min 26.70 V),
@@ -34,12 +34,12 @@ in the soak. 28 V EPR AVS through the shield (TCPP02 rated 24 V abs max) held fo
   colder bench, lower = hotter). No sign of a runaway.
 - VBUS sag over the soak: 26.91 -> 26.87 V (40 mV, cable/shield warming).
 
-Graphs: `plot_csvs.py run2` (pure-Python SVG, no matplotlib on the Pi; hover a point for its values).
+Graphs: `plot_csvs.py 24vin-140w-soak-4x8min` (pure-Python SVG, no matplotlib on the Pi; hover a point for its values).
 Raw VBUS ring logs (`*.u16`, `*.idx.csv`, `*.openocd.log`, ~89 MB) stay on the bench Pi, not in git.
 
-## run3_12vin: 12 V input (11.0-11.65 V under load), ramp to 100 W planned
+## 12vin-awdcap2-boost-release-ovp: 12 V input (11.0-11.65 V under load), ramp to 100 W planned
 
-![staircase](run3_12vin/staircase.svg)
+![staircase](12vin-awdcap2-boost-release-ovp/staircase.svg)
 
 Stopped at the end of the 20 V contract: **load release from 58 W in boost overshot VBUS 19.3 -> 22.35 V
 within one ring sample (< 123 us), the charger latched SW_OVP** (> +10 %), VBUS collapsed, the sink took 7 Hard

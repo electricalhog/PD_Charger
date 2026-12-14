@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1020" height="720" viewBox="0 0 1020 720" font-family="system-ui, sans-serif">
 <style>.t{font-size:13px;font-weight:600;fill:#222}.a{font-size:11px;fill:#666}.l{font-size:11px;fill:#222}.h{font-size:15px;font-weight:600;fill:#222}</style>
 <rect width="1020" height="720" fill="#fff"/>
-<text x="20" y="24" class="h">Stress staircase, run2: one point per 20 s load step</text>
+<text x="20" y="24" class="h">Stress staircase, 24vin-140w-soak-4x8min: one point per 20 s load step</text>
 <rect x="20" y="36" width="12" height="12" rx="2" fill="#0072B2"/>
 <text x="37" y="46" class="l">9 V PPS</text>
 <rect x="99" y="36" width="12" height="12" rx="2" fill="#E69F00"/>

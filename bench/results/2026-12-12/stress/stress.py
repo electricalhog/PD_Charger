@@ -157,7 +157,7 @@ def fault_check(rows, d, frames, s_before, tag):
     bad = []
     if rows and rows[-1][1]["state"] != "RUNNING":
         bad.append(f"charger {rows[-1][1]['state']} {rows[-1][1]['fault']}")
-    # ok=False alone is not a stop: one garbled console line ("usage: cmd" ERR) clears it (run1, 15 V).
+    # ok=False alone is not a stop: one garbled console line ("usage: cmd" ERR) clears it (24vin-140w-stopped-console-err, 15 V).
     last = d.get("last") or {}
     if (d.get("fault") not in (None, "none", {}) or d.get("stopped_early") or last.get("fault", "none") != "none"
             or "steps" not in d):
@@ -166,7 +166,7 @@ def fault_check(rows, d, frames, s_before, tag):
     elif not d.get("ok"):
         log(f"   ({tag}: load ok=False with no fault: {[e.get('text') for e in d.get('errors', [])][:3]})")
     s = sink()
-    if "hard_resets" not in s:   # 2026-12-13 run4: a status reply without it (sink busy after SW_OVP) -> KeyError
+    if "hard_resets" not in s:   # 2026-12-13 12vin-awdcap0-boost-release-ovp: a status reply without it (sink busy after SW_OVP) -> KeyError
         bad.append(f"sink status unreadable: {str(s)[:120]}")
         s = s_before
     elif s["hard_resets"] > s_before["hard_resets"]:

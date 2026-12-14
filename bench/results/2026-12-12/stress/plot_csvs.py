@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Quick SVG graphs of a stress run's efficiency.csv and soak_minutes.csv.
 
-Pure Python (no matplotlib on the Pi). Usage: plot_csvs.py run2
-Writes run2/staircase.svg and run2/soak.svg.
+Pure Python (no matplotlib on the Pi). Usage: plot_csvs.py 24vin-140w-soak-4x8min
+Writes 24vin-140w-soak-4x8min/staircase.svg and 24vin-140w-soak-4x8min/soak.svg.
 """
 import csv
 import sys
@@ -180,7 +180,7 @@ def soak(run):
 
 
 if __name__ == "__main__":
-    run = Path(sys.argv[1] if len(sys.argv) > 1 else "run2")
+    run = Path(sys.argv[1] if len(sys.argv) > 1 else "24vin-140w-soak-4x8min")
     staircase(run)
     if (run / "soak_minutes.csv").exists():
         soak(run)
