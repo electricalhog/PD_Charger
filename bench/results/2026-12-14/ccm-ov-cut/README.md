@@ -40,3 +40,61 @@ Load releases, sink ring (8.2 kSa/s per channel, one sample ~123 us):
 - Raw ring captures (`*.u16`, `*.idx.csv`, `*.openocd.log`) stay on the bench Pi.
 
 State left: charger IDLE, no fault; sink parked.
+
+## 24vin-trimmed-mean-n6-140w (stopped at 28 V / 60 W)
+
+Same firmware, input back at 24.5 V (live ADC2 VS_MON 1450 counts; `bu regulator status` reads a stale
+V_in while IDLE).  `stress.py --no-soak` (to 140 W).
+
+- 9-20 V (buck): no cuts, 116-125 mV p-p in CCM, 249-532 mV in DCM; 20 V to 60 W clean.
+- **28 V AVS, buck-boost CCM: false cuts.**  20 W clean (116 mV p-p); at 40 W 3.4 V p-p, at 60 W 4.1 V p-p.
+  The sink ring dips to 22.4-24.7 V about once a second from 40 W on, and dips to 19.9 V at 60 W; the load
+  faulted `vin_sag` (< 85 %, 23.8 V).  Charger after: `ccm_ov_cuts` 196, last `ccm_ov_cut_mv` 29009 against
+  a 28.84 V line while the sink read at most ~27.4 V (~0.9 V cable drop: charger ~28.3 V).  So the
+  trimmed mean of 6 was +0.7 V over the actual output: a bias, not single outliers.
+- Unexplained, sink side: at the PPS 9 V contract the sink reported 15.29 V, and its ring read 15.15 V for
+  the first ~25 s (the 3 W step's window) while the charger read 9.02 V and the load's VIN 8.88 V over
+  the same step; then the ring read 8.8 V.  The 3 W row's sink numbers are wrong.
+
+State left: charger IDLE, no fault; sink parked.
+
+## 24vin-boost-only-cut-140w
+
+![staircase](24vin-boost-only-cut-140w/staircase.svg)
+
+Firmware: the cut limited to boost CCM (`ccm_ov_cut_mode`), otherwise as above.  Input 24.7 V.  `load.py` now
+keeps the replies to its `--clear` out of the run (`cleared_fault`: the PPS run cleared the previous run's
+`vin_sag` latch).
+
+Full staircase to 140 W, **no stop**, `ccm_ov_cuts` 0 (no boost at 24 V in), charger IDLE, no fault.
+
+- 28 V AVS buck-boost CCM 6/6 at every step, 20-140 W: 100-150 mV p-p (with the buck-boost cut: 3.4-4.1 V
+  p-p at 40-60 W and a load `vin_sag`).
+- 9-20 V buck: CCM 116-125 mV p-p, DCM 249-465 mV.
+- Releases (sink ring): 15 V from 40 W 14.48 -> 15.79 V; 20 V from 60 W 19.35 -> 20.46 V; 28 V from 140 W
+  26.80 -> 28.37 V.  The ring minima (13.35 V, 18.81 V) are 1.9 s into the 15/20 V segments, before the
+  load started (the contract's voltage step), not in a step.
+- One load console `usage: cmd` ERR at 28 V (benign, as in 24vin-140w-stopped-console-err).
+
+State left: charger IDLE, no fault; sink parked.  Boost (12 V in) not yet rerun with this build.
+
+## 12vin-boost-only-cut-85w
+
+![staircase](12vin-boost-only-cut-85w/staircase.svg)
+
+Same boost-only build, input 11.93 V.  Full staircase to 80 W, **no stop**, charger IDLE, no fault after.
+`ccm_ov_cuts` 2, last 28.889 V (line 28.84 V), `ccm_exit_reason` OV_CUT.
+
+- 15 V buck-boost CCM 6/6 at 10-40 W, 108-141 mV p-p, no cut armed.
+- 20 V boost CCM 6/6 at 15-60 W, 125-191 mV p-p.  28 V: 20 W DCM (141 mV), 40-80 W CCM, 150-216 mV.
+
+Releases (sink ring):
+
+| contract | mode | released from | before | peak | with the buck-boost cut (12vin-trimmed-mean-n6-85w) |
+|---|---|---|---|---|---|
+| 15 V | buck-boost, no cut | 40 W | 14.39 V | **16.30 V** | 15.76 V |
+| 20 V | boost, cut | 58 W | 19.29 V | 21.32 V | 21.42 V |
+| 28 V | boost, cut | 81 W | 26.97 V | 28.01 V | 28.04 V |
+
+- The 15 V buck-boost release, without a cut, peaks at 16.30 V: under SW_OVP (+10 %, 16.5 V) by 0.2 V at the
+  sink, so less at the charger's VD_MON.  At 24 V in, 15 V is buck: 15.79 V.
