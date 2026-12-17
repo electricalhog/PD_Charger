@@ -74,12 +74,12 @@ timeout, 300 ns late, adding ~0.77 A to L1 each time: a ratchet, not an anchor.
 
 `uc_20v_noload_ilmon.csv` (anchor off, CH1 at 50 mV/div): **IL_MON stays at 0 +- 5 mV through all of d1**,
 where the plan has L1 rising from -1.0 A to +1.3 A (a 0.13 V ramp); only switching spikes show.  Either L1
-never goes positive or the AD8410A does not follow it out of the negative valley (its output is held at
+never goes positive or the INA293 does not follow it out of the negative valley (its output is held at
 ground while the current is negative).  The loop's own steady command (46 mA at no load, matching the sink's
 draw) argues against a large offset, so **inference:** IL_MON does not recover in time from a negative
 current.  On 2026-12-17 it tracked L1 to within 3 % with L1 positive all period (`../resonance-id`).
-Not checked: the amplifier's recovery from a negative input on the bench alone.  (Amplifier named
-INA293 here at first; IL_MON is the AD8410A adapter on R5, `../../2026-11-22/README.md` "IL_MON blind spot".)
+Not checked: the amplifier's recovery from a negative input on the bench alone.  (IL_MON is the INA293,
+20 V/V, on R5; the AD8410A adapter of November is off the board.)
 
 ## 4. Valley tracking (1573d34): still SW_OVP
 
@@ -132,8 +132,9 @@ equal I_out * T (46 mA, the loop's command at no load; ID_MON read 67 mA at 5 V 
 - **So the timed law did put L1 where it planned at first light.**  The runaways are what the loop does
   after that (sections 2 and 4), not a wrong starting waveform.
 - IL_MON reads 0 (+-0.2 A of quantisation and spikes) through all of d1, while L1 is above +0.5 A for
-  ~0.4 us and reaches +1.38 A.  SW2 had been low for 3.4 us before d1, longer than the AD8410A's
-  1.0-1.7 us common-mode hold (`2026-11-22` README), so the hold does not explain it.  **Inference:** the
+  ~0.4 us and reaches +1.38 A.  SW2 had been low for 3.4 us before d1, and in boost CCM the INA293
+  settled ~0.8-1.0 us after an SW2 step (`../resonance-id`), so a common-mode step is not the likely cause.
+  **Inference:** the
   amplifier's output, pinned at 0 V by the negative input through d4 (-0.97 A, -97 mV demanded at its
   output), does not recover within the ~0.5 us of positive current.  Not measured: the recovery time alone.
 - The rebuild needs only SW1 and SW2 on the scope; it is the way to check L1 in any later unified run

@@ -5,7 +5,7 @@ and suggested a smoother, more continuous current would come through the amplifi
 that spike is.
 
 Firmware e33efd5 (`claude/regulator-epr-pps`, EprPps), 12 V input, G431 sink at 5 V fixed, BUCK, DCM at
-200 kHz.  Scope 250 MSa/s, CH1 IL_MON (AD8410A adapter on R5, 0.1 V/A, 50-100 mV/div, BW limit off),
+200 kHz.  Scope 250 MSa/s, CH1 IL_MON (INA293 on R5 (20 V/V, 0.1 V/A; Dan, 2026-12-17: back to the INA293 from the AD8410A adapter), 50-100 mV/div, BW limit off),
 CH2 SW1, CH3 SW2.  Three captures: `dcm_5v_a.csv` with no load; `_b` and `_c` during `bu load run` at 3 and
 8 W, but the load never drew (its log: 52 and -10 mA; status `i_out_filt_ma` 67 both times), so all three
 are the sink's own draw.
@@ -31,9 +31,10 @@ L1 is integrated from 0 at each SW1 rise (DCM: every pulse starts from zero; the
   until 1.4-1.6 us (after L1 is back at zero) and carries 0.8-1.8x L1's charge.  That is not a delayed copy:
   a linear filter would give the same answer for identical pulses.
 - SW2 has no FET on between pulses (DCM, rectifier off): it rings ~0-5 V, then steps to V_out + V_f (~7.4 V)
-  when Q1 turns on.  R5's common mode is SW2, and the AD8410A holds its output ~1.0-1.7 us after a
-  common-mode step (`../../2026-11-22/README.md`, "IL_MON blind spot").  **Inference:** the spike Dan saw is
-  that hold releasing, and its size depends on the ring's phase at the step.
+  when Q1 turns on.  R5's common mode is SW2 (`../../2026-11-22/README.md`), so every pulse starts with a
+  common-mode step of a size set by the ring's phase.  **Inference:** the late, varying bump is the INA293's
+  response to that step plus the pulse, not L1 alone.  The November 1.0-1.7 us hold was the AD8410A's
+  deglitch and does not carry over; this INA293's own step response is not measured.
 - On a smoother current: in boost CCM at 30 W (`../resonance-id/README.md`) IL_MON followed L1's slopes
   within 3 % once SW2 had been steady ~1 us, with L1 positive all period.  In unified modulation at no load
   SW2 was steady for 3.4 us before d1 and IL_MON still read nothing while L1 rose to +1.38 A

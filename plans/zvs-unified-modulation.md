@@ -16,7 +16,7 @@ Short answer, from the bench (`bench/results/2026-12-17/resonance-id`, `.../unif
 - **Better stability: not on this hardware.**  The law sets edge times; nothing measures L1's DC current,
   and the volt-second errors of every edge (node transitions booked at full voltage) drive it at
   ~0.1 A/period.  Every transient tried ran V_out into SW_OVP.  The fix is an anchor on L1's current each
-  period, and IL_MON (AD8410A on R5, common mode SW2, reads 0 V at and below 0 A) does not follow L1 out of the negative valley
+  period, and IL_MON (INA293 on R5, common mode SW2, reads 0 V at and below 0 A) does not follow L1 out of the negative valley
   ZVS needs.
 
 ## The law (Core/Src/unified_modulation.c, host-tested in tests/unified_modulation)
@@ -62,8 +62,8 @@ runs.
 3. The anchor (COMP1 on IL_MON in d1, Timer B capture -> auto-delayed E2) needs IL_MON to rise with L1 out
    of the valley.  Measured: flat at 0 V through d1; captures 1.2 us late; the timeout then ratchets L1 up.
    L1 itself was where the plan put it (rebuilt from SW1 - SW2: valley -0.97 A, i_a +1.38 A against -1.0 and
-   +1.32 planned).  SW2 had been still 3.4 us, past the AD8410A's 1.0-1.7 us common-mode hold, so the blind
-   d1 is (inference) the amplifier's recovery from the negative valley.
+   +1.32 planned).  SW2 had been still 3.4 us, past the ~1 us the INA293 took to settle after an SW2
+   step in boost CCM, so the blind d1 is (inference) its recovery from the negative valley.
 
 What would make the law regulate (hardware, so outside this board per the fixed-hardware rule):
 
