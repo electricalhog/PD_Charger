@@ -2051,9 +2051,10 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  * IL_MON_GAIN_VV, IL_MON_ZERO_MV — the IL_MON amplifier (U7) as COMP1 sees it.
  *
  * 2026-11-22: U7 (INA281A2, 50 V/V, 0 V at 0 A) replaced by an AD8410A on an
- * adapter board (KiCad/ad8410a_adapter).  The adapter ties REF1 to VS and
- * REF2 to GND, so the output is offset to about VS/2 at 0 A and swings both
- * ways.
+ * adapter board (KiCad/ad8410a_adapter).  REF1 and REF2 are tied together
+ * on the adapter and that node is left floating (Dan, 2026-12-17; an earlier
+ * note here said REF1 to VS and REF2 to GND, which was wrong), so the 0 A
+ * level is whatever the internal REF network settles to, not a set value.
  *   IL_MON_GAIN_VV : 20 V/V is the AD8410A's fixed gain as remembered, NOT
  *                    yet checked against the datasheet or measured.
  *   IL_MON_ZERO_MV : IL_MON at 0 A.  1636 mV measured 2026-11-22 at idle
