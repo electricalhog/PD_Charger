@@ -75,3 +75,21 @@ What would make the law regulate (hardware, so outside this board per the fixed-
 
 Until then, the legacy loop's DCM pulse skipping and the CCM OV cut remain the release protection; the
 unified code stays in the tree switched off (`uc_enable` 0) so the next board can pick it up.
+
+## Frequency: why not 2 MHz with this L1 (2026-12-17)
+
+`make -C STM32CubeIDE/final/tests/unified_modulation reach` (tool `reach_vs_fsw.c`, d4_min 50 ns): the largest
+I_out with all four edges soft, by frequency.  -1: no soft plan at all.
+
+| V_in -> V_out | I_zvs | 200 kHz | 400 kHz | 1 MHz | 2 MHz |
+|---|---|---|---|---|---|
+| 12 -> 20 | 1.0 A | 1.28 A | 0.46 A | -1 | -1 |
+| 24 -> 20 | 1.0 A | 3.32 A | 1.30 A | 0.09 A | -1 |
+| 12 -> 20 | 0.5 A | 1.65 A | 0.62 A | 0.12 A | -1 |
+| 24 -> 20 | 0.5 A | 3.65 A | 1.62 A | 0.42 A | 0.01 A |
+
+The limit is L1, not the GaN slew: going from -I_zvs to +I_zvs takes 2 L I_zvs / V of the period in d1
+(4.7 uH x 2 A / 12 V = 0.78 us at 1 A) and the same back down in d3, so the period must be over ~1 us.  A
+smaller I_zvs shortens that but lengthens each node swing (C_sw V / I: 2.5 nF x 20 V / 0.2 A = 250 ns).  At
+2 MHz the swings would be most of the period, which is the L1 - C_sw ring itself (Z0 = sqrt(4.7 uH / 2.5 nF)
+= 43 ohm, so +-0.47 A at 20 V): a few watts at most.  2 MHz soft switching wants L1 near 1 uH (inference).
