@@ -1378,7 +1378,15 @@ _Static_assert(SYSCLK_HZ / 1000000UL * HRTIM_PRESCALER_MUL == 5440u,
  *                        (duty 0.82 measured, maximum 0.864) out of CCM at
  *                        400 kHz, where DCM carries only 0.54 A
  */
+/* 2026-12-17: off with a 1 uH L1 (INDUCTOR_VALUE_NH < 2000): the ripple at 200 kHz is
+ * 12-24 A p-p, past the 12 A COMP1 backstop and IL_MON's +-16 A range. */
+#ifndef CCM_ENABLE_DEFAULT
+#if INDUCTOR_VALUE_NH < 2000u
+#define CCM_ENABLE_DEFAULT       0u
+#else
 #define CCM_ENABLE_DEFAULT       1u      /* auto: CCM where the model says it wins (2026-11-03) */
+#endif
+#endif
 #define CCM_ENABLE_FORCED        2u
 #define CCM_KI_DEFAULT           3142.0f
 #define CCM_KP_DEFAULT           0.0f
@@ -2116,9 +2124,23 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
 #ifndef IL_ZERO_TRIM_MV
 #define IL_ZERO_TRIM_MV (-16)
 #endif
+/** IL_REF_DRIVE — 1: the amp's REF node is driven from PB1 by OPAMP3 as an
+ *  internal follower of DAC3 CH2 (il_sense.c), single-ended IL_MON as before.
+ *  2026-12-17: AD8410A back on R5, its REF1/REF2 tied together and wired to
+ *  PB1 (the node floats otherwise).  REF to output is 1 V/V with the pins in
+ *  parallel; the load is 2 x 60 kohm in parallel (AD8410A Rev D, Theory of
+ *  Operation), ~55 uA at 1.65 V. */
+#ifndef IL_REF_DRIVE
+#define IL_REF_DRIVE 0u
+#endif
+#if IL_REF_DRIVE && IL_SENSE_DIFF
+#error "IL_REF_DRIVE is the single-ended AD8410A setup; IL_SENSE_DIFF drives REF itself"
+#endif
 #ifndef IL_MON_ZERO_MV
 #if IL_SENSE_DIFF
 #define IL_MON_ZERO_MV ((uint32_t)((int32_t)IL_REF_MV + (IL_ZERO_TRIM_MV)))
+#elif IL_REF_DRIVE
+#define IL_MON_ZERO_MV IL_REF_MV
 #else
 /* INA293A1 (20 V/V, unidirectional, 0 V at 0 A); 1636 for the AD8410A. */
 #define IL_MON_ZERO_MV 0u
@@ -2191,9 +2213,8 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  *
  * (§7.2, §7.3, Appendix E)
  */
-#define INDUCTOR_VALUE_UH                                                      \
-  4u /* 4.7 µH, integer part; use float in slope_comp.c */
-#define INDUCTOR_VALUE_UH_TENTHS 7u /* fractional tenth (4.7 µH) */
+#define INDUCTOR_VALUE_UH (INDUCTOR_VALUE_NH / 1000u) /* integer part; float in slope_comp.c */
+#define INDUCTOR_VALUE_UH_TENTHS ((INDUCTOR_VALUE_NH % 1000u) / 100u) /* fractional tenth */
 
 /* =========================================================================
  * SECTION 16: POWER STAGE HARDWARE PARAMETERS
@@ -2205,8 +2226,12 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  * in §14–§15 to their physical basis.
  */
 
-/** Inductor value (IHLP6767GZER4R7M11) in nanohenries. */
+/** Inductor value in nanohenries.  4700: IHLP6767GZER4R7M11.  2026-12-17 Dan
+ *  fitted a 1 uH, 58 A part (CMake INDUCTOR_NH=1000).  Every law that turns a
+ *  current into a time reads this, so it must match the part on the board. */
+#ifndef INDUCTOR_VALUE_NH
 #define INDUCTOR_VALUE_NH 4700u
+#endif
 
 /** Inductor saturation current in milliamps (Vishay datasheet; Round 3 Q7). */
 #define INDUCTOR_ISAT_MA 21000u

@@ -84,6 +84,12 @@ if(NOT DEFINED BATTERY_LOAD)
     message(FATAL_ERROR "BATTERY_LOAD is not set.  Configure with a preset (cmake --preset Battery | Debug | EprPps) "
                         "or -DBATTERY_LOAD=ON (battery / resistor, no USB) or -DBATTERY_LOAD=OFF (USB-PD).")
 endif()
+set(INDUCTOR_NH 4700 CACHE STRING "L1 in nH, as fitted (4700 IHLP6767, 1000 the 1 uH part of 2026-12-17)")
+target_compile_definitions(stm32cubemx INTERFACE INDUCTOR_VALUE_NH=${INDUCTOR_NH}u)
+option(IL_REF_DRIVE "AD8410A REF node driven from PB1 (OPAMP3 follower of DAC3 CH2)" OFF)
+if(IL_REF_DRIVE)
+    target_compile_definitions(stm32cubemx INTERFACE IL_REF_DRIVE=1u)
+endif()
 option(BATTERY_LOAD "Battery / resistor load on VBUS, no USB-PD stack" OFF)
 
 # USB-PD VBUS path.  ON: the Type-C VBUS is this board's regulator output

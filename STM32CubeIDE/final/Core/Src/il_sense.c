@@ -24,6 +24,10 @@ _Static_assert(IL_DIFF_TRIM_COUNTS == -10 || IL_ZERO_TRIM_MV != -16, "trim conve
  * MCP6C02's gain network) is inside the loop; R_iso keeps the bypass cap
  * off the OPAMP output (CLOAD <= 50 pF, DS12288 Table 80). */
 #define OPAMP3_CSR_FOLLOW_DAC3_CH2 ((0u << OPAMP_CSR_VMSEL_Pos) | (3u << OPAMP_CSR_VPSEL_Pos))
+/* IL_REF_DRIVE: VM_SEL = 11 follower (feedback inside the OPAMP, PB2 unused),
+ * VP_SEL = 11 DAC3_CH2, output on PB1.  The AD8410A's REF pins are a 30 kohm
+ * load with no capacitor on the node, inside OPAMP3's CLOAD / ILOAD limits. */
+#define OPAMP3_CSR_INT_FOLLOW_DAC3_CH2 ((3u << OPAMP_CSR_VMSEL_Pos) | (3u << OPAMP_CSR_VPSEL_Pos))
 
 void il_sense_ref_init(void)
 {
@@ -50,13 +54,30 @@ void il_sense_ref_init(void)
 
     /* OPAMP wake-up (t_WAKEUP, datasheet) and DAC settling: a few us. */
     for (volatile uint32_t d = 0u; d < 2000u; d++) { }
+#elif IL_REF_DRIVE
+    __HAL_RCC_SYSCFG_CLK_ENABLE();
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    GPIO_InitTypeDef g = {0};
+    g.Pin  = PIN_IL_REF_PIN;
+    g.Mode = GPIO_MODE_ANALOG;
+    g.Pull = GPIO_NOPULL;
+    HAL_GPIO_Init(GPIOB, &g);
+    (void)HAL_DAC_SetValue(&hdac3, DAC_CHANNEL_2, DAC_ALIGN_12B_R, IL_REF_DAC_COUNTS);
+    (void)HAL_DAC_Start(&hdac3, DAC_CHANNEL_2);
+    OPAMP3->CSR = OPAMP3_CSR_INT_FOLLOW_DAC3_CH2;
+    OPAMP3->CSR = OPAMP3_CSR_INT_FOLLOW_DAC3_CH2 | OPAMP_CSR_OPAMPxEN;
+    for (volatile uint32_t d = 0u; d < 2000u; d++) { }
 #endif
 }
 
 void il_sense_set_ref_mv(uint32_t mv)
 {
+#if IL_SENSE_DIFF || IL_REF_DRIVE
 #if IL_SENSE_DIFF
-    if (mv > IL_REF_MAX_MV) { mv = IL_REF_MAX_MV; }   /* the amp's REF range */
+    if (mv > IL_REF_MAX_MV) { mv = IL_REF_MAX_MV; }   /* the MCP6C02's REF range */
+#else
+    if (mv > 3000u) { mv = 3000u; }                   /* keep IL_MON inside the ADC / COMP1 range */
+#endif
     const uint32_t c = (mv * DAC_FULL_SCALE_COUNTS + 1650u) / 3300u;
     DAC3->DHR12R2 = c;   /* no trigger on CH2: DOR2 follows on the next APB clock */
 #else
