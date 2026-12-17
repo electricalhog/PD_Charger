@@ -187,24 +187,23 @@ float um_current_at(const UmInput *in, const UmPlan *p, float s)
 
 void um_anchor(const UmInput *in, const UmPlan *p, const UmAnchorCfg *c, UmAnchor *a)
 {
-    const float s3 = p->d1 + p->d2, e3 = s3 + p->d3;
-    const float m3 = in->v_out / in->l;            /* d3's downslope [A/s] */
-    a->t_blank = fmaxf(p->d1 + c->settle, s3 + c->edge_guard);
-    /* As late as the threshold floor and the shortest delay allow: the
-     * nearer the valley, the less the delay depends on the slope.  The
-     * sensed current is L1's c->sense_delay earlier. */
-    a->i_thr = fmaxf(c->i_thr_min, p->i_valley + m3 * (c->delay_min + c->sense_delay));
-    a->t_anchor = s3 + (p->i_b - a->i_thr) / m3 + c->sense_delay;
-    a->t_delay  = e3 - a->t_anchor;
-    a->usable = (a->i_thr < p->i_b) && (a->t_delay >= c->delay_min) &&
-                (a->t_anchor >= fmaxf(a->t_blank, s3 + c->sense_delay) + c->margin);
-    if (!a->usable)
+    const float m1 = in->v_in / in->l;   /* d1's slope [A/s] */
+    /* As late in d1 as the shortest delay allows: the delay then depends
+     * least on the slope.  Never under the floor or near the valley. */
+    const float hi = p->i_a - m1 * (c->sense_delay + c->delay_min);
+    const float lo = fmaxf(c->i_thr_min, p->i_valley + c->above_valley);
+    a->usable = hi >= lo;
+    if (a->usable)
     {
-        /* d3 ends at its time: the comparator blind through d3, the
-         * timeout (t_anchor) one shortest delay before the end. */
-        a->t_blank  = e3;
-        a->t_anchor = e3 - c->delay_min;
-        a->t_delay  = c->delay_min;
+        a->i_thr   = hi;
+        a->t_delay = c->delay_min;
+        a->t_timeout = (hi - p->i_valley) / m1 + c->sense_delay + c->window;
+    }
+    else
+    {
+        a->i_thr   = -1.0f;                   /* the caller parks COMP1 out of reach */
+        a->t_delay = c->delay_min;
+        a->t_timeout = p->d1 - c->delay_min;  /* E2 where planned */
     }
 }
 

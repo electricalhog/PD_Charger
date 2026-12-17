@@ -147,31 +147,38 @@ static void reach(void)
 
 static void anchor(void)
 {
-    const UmAnchorCfg c = { .settle = 900e-9f, .edge_guard = 100e-9f, .sense_delay = 200e-9f,
-                            .margin = 50e-9f, .i_thr_min = 0.4f, .delay_min = 100e-9f };
-    int usable = 0, total = 0;
-    for (float io = 0.0f; io < 4.0f; io += 0.05f)
+    const UmAnchorCfg c = { .sense_delay = 200e-9f, .window = 300e-9f, .i_thr_min = 0.3f,
+                            .above_valley = 0.5f, .delay_min = 50e-9f };
+    const float vins[] = { 12.0f, 24.0f };
+    for (int k = 0; k < 2; k++)
     {
-        const UmInput in = input(12.0f, 20.0f, io);
-        UmPlan p;
-        UmAnchor a;
-        if (!um_plan(&in, &p)) { continue; }
-        um_anchor(&in, &p, &c, &a);
-        total++;
-        const float e3 = p.d1 + p.d2 + p.d3;
-        CHECK(fabsf(a.t_anchor + a.t_delay - e3) < 1e-10f, "anchor + delay != d3 end");
-        CHECK(a.t_delay >= c.delay_min - 1e-12f, "delay %.1f ns", a.t_delay * 1e9);
-        if (a.usable)
+        int usable = 0, total = 0;
+        for (float io = -0.5f; io < 4.0f; io += 0.05f)
         {
-            usable++;
-            /* The sensed current at the anchor: L1's, sense_delay earlier. */
-            const float i_sensed = um_current_at(&in, &p, a.t_anchor - c.sense_delay);
-            CHECK(fabsf(i_sensed - a.i_thr) < 2e-3f, "threshold %.3f vs current %.3f A", a.i_thr, i_sensed);
-            CHECK(a.t_anchor >= a.t_blank + c.margin - 1e-12f && a.t_anchor > p.d1 + p.d2,
-                  "anchor %.0f ns before blank %.0f ns", a.t_anchor * 1e9, a.t_blank * 1e9);
+            const UmInput in = input(vins[k], 20.0f, io);
+            UmPlan p;
+            UmAnchor a;
+            if (!um_plan(&in, &p)) { continue; }
+            um_anchor(&in, &p, &c, &a);
+            total++;
+            if (a.usable)
+            {
+                usable++;
+                /* sensed crossing + delay lands on E2 = d1 */
+                const float t_true = (a.i_thr - p.i_valley) * in.l / in.v_in;
+                CHECK(fabsf(t_true + c.sense_delay + a.t_delay - p.d1) < 1e-9f, "E2 %.1f vs d1 %.1f ns",
+                      (t_true + c.sense_delay + a.t_delay) * 1e9, p.d1 * 1e9);
+                CHECK(a.i_thr >= c.i_thr_min && a.i_thr >= p.i_valley + c.above_valley, "threshold %.2f", a.i_thr);
+                CHECK(fabsf(um_current_at(&in, &p, t_true) - a.i_thr) < 2e-3f, "current at crossing");
+                CHECK(a.t_timeout + a.t_delay > p.d1, "timeout before the planned E2");
+            }
+            else
+            {
+                CHECK(fabsf(a.t_timeout + a.t_delay - p.d1) < 1e-10f, "fallback E2 not at d1");
+            }
         }
+        printf("anchor %.0f->20 V: usable %d of %d\n", vins[k], usable, total);
     }
-    printf("anchor 12->20 V: usable %d of %d\n", usable, total);
 }
 
 int main(void)

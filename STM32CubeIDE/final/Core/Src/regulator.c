@@ -3122,6 +3122,8 @@ static bool unified_cycle(uint32_t v_in_mv, uint32_t v_out_mv, uint32_t commande
     regulator_i_cmd_ma = i_cmd_ma;
 
     UcEdges e;
+    static UcEdges last;
+    if (!entering) { uc_anchor_poll(&last); }
     if (!uc_plan((float)v_in_mv * 1e-3f, (float)v_out_mv * 1e-3f, i_cmd_ma * 1e-3f, per, t_s, &e))
     {
         if (!entering) { unified_exit(v_out_mv, commanded_mv); }
@@ -3131,16 +3133,18 @@ static bool unified_cycle(uint32_t v_in_mv, uint32_t v_out_mv, uint32_t commande
     if (entering)
     {
         hrtim_disable_all_outputs();
+        hrtim_park_sr();   /* Timer C and D compares off; uc_enter writes D CMP3 */
         uc_enter(&e);
-        hrtim_park_sr();
     }
     else
     {
         uc_write(&e);
     }
     HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_C].CMP4xR = unified_adc_trigger(&e, per);
+    last = e;
     HRTIM1->sCommonRegs.CR1 &= ~HRTIM_TIMER_ABCD_UDIS;
-    const uint32_t protect = IL_MA_TO_DAC_COUNTS((uc_peak_protect_ma != 0u) ? uc_peak_protect_ma : PEAK_PROTECT_MAX_MA);
+    /* COMP1: the anchor's threshold, or the peak limit (unified_control.h) */
+    const uint32_t protect = IL_MA_TO_DAC_COUNTS((uint32_t)(e.thr_a * 1e3f));
     slope_comp_set_ramp(protect, 0u);
     if (entering)
     {

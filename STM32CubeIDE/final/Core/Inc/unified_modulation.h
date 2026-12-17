@@ -74,28 +74,31 @@ float um_current_at(const UmInput *in, const UmPlan *p, float s);
 float um_charge_out(const UmPlan *p);
 
 /**
- * Valley anchor for d3 (unified_control.c): COMP1 sees IL_MON fall through
- * a threshold at a known time in d3, and the HRTIM ends d3 a fixed delay
- * after that crossing, so the period ends at the planned valley whatever
- * current it started from.
+ * Anchor for d1 (unified_control.c): COMP1 sees IL_MON rise through a
+ * threshold in d1 (SW2 low since the last period's d3, so IL_MON has
+ * settled), Timer B captures the crossing and ends d1 (E2) a fixed delay
+ * later.  L1's current at E2 is then i_a whatever current the period started
+ * from: the anchor pins the waveform each period, which timed edges cannot
+ * (their volt-seconds balance, so L1's DC current has no restoring force).
+ * With no crossing by t_timeout, E2 = t_timeout + t_delay (later than
+ * planned, so L1 ends d1 higher: the direction that brings the crossing
+ * back).  Times from E1 (SW1 rising).
  */
 typedef struct
 {
-    float t_blank;    /**< comparator blind until here [s from period start] */
-    float t_anchor;   /**< planned crossing [s]                              */
-    float i_thr;      /**< COMP1 threshold, the sensed current at t_anchor [A] */
-    float t_delay;    /**< crossing -> d3 end [s]                            */
-    bool  usable;     /**< false: d3 ends at its time (no anchor this tick)  */
+    float i_thr;      /**< COMP1 threshold [A]                                    */
+    float t_delay;    /**< sensed crossing -> E2 [s]                              */
+    float t_timeout;  /**< no capture by here: E2 = t_timeout + t_delay [s from E1] */
+    bool  usable;     /**< false: no threshold fits; t_timeout puts E2 where planned */
 } UmAnchor;
 
 typedef struct
 {
-    float settle;      /**< IL_MON settles this long after SW2 rises [s]    */
-    float edge_guard;  /**< and this long after SW1 falls [s]               */
-    float sense_delay; /**< IL_MON + COMP1 lag behind L1's current [s]      */
-    float margin;      /**< the anchor at least this long after t_blank [s] */
-    float i_thr_min;   /**< lowest threshold IL_MON resolves [A]            */
-    float delay_min;   /**< shortest crossing -> edge delay [s]             */
+    float sense_delay; /**< IL_MON + COMP1 + resync lag behind L1's current [s] */
+    float window;      /**< t_timeout this long after the planned crossing [s] */
+    float i_thr_min;   /**< lowest threshold IL_MON resolves [A]              */
+    float above_valley;/**< the threshold at least this over the valley [A]   */
+    float delay_min;   /**< shortest crossing -> E2 delay [s]                 */
 } UmAnchorCfg;
 
 void um_anchor(const UmInput *in, const UmPlan *p, const UmAnchorCfg *c, UmAnchor *a);
