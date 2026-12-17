@@ -684,6 +684,12 @@ _Static_assert(PEAK_PROTECT_COUNTS <= PID_OUTPUT_MAX, "PEAK_PROTECT_COUNTS over 
  * (HRTIM_CMP_PARKED) never match: no rectifier that period.
  * =========================================================================*/
 volatile uint8_t  regulator_sr_enable = SR_ENABLE_DEFAULT;   /**< runtime switch */
+/** Buck DCM with Q3 held on (2026-12-17, bench, default 0): SW2 sits at V_out so
+ *  the AD8410A (common mode SW2) sees no step.  Timer B runs two switching periods;
+ *  Q2 and Q4 refresh together at its start (L1 sees 0 V), Q3 is on the rest.  The
+ *  pulse of the refresh period follows an SW2 step; the other one does not. */
+volatile uint8_t  regulator_buck_q3_hold = 0u;
+static bool       buck_q3_hold_on = false;
 volatile uint16_t regulator_sr_on_ns  = 0u;   /**< last window programmed, ns from */
 volatile uint16_t regulator_sr_off_ns = 0u;   /**< the period start; 0 = none       */
 /** Rectifier fade-in, 0 to SR_BLEND_FULL: switching it on at once steps the
@@ -1738,6 +1744,9 @@ static inline uint32_t skip_outputs(RegulatorMode mode)
      * through Q3's body diode and pumps the output: 2026-10-15, rectifier
      * on at 5 V, V_out climbed to the relative OVP (5.52 V) through 1121
      * skip transitions. */
+    /* With Q3 held a skipped pulse leaves SW2 at V_out and the Q4 refresh beside Q2's
+     * (L1 at 0 V): nothing rings, so Timer B keeps running. */
+    if (buck_q3_hold_on) { return HRTIM_OUTPUT_TA1; }
     return HRTIM_OUTPUT_TA1 | (buck_phase2_on ? (HRTIM_OUTPUT_TB1 | HRTIM_OUTPUT_TB2) : 0u);
 }
 
@@ -1750,6 +1759,51 @@ static void skip_state_reset_pulsing(void)
 }
 static uint32_t mode_switching_outputs(RegulatorMode mode);
 static void hrtim_disable_all_outputs(void);
+
+/**
+ * buck_q3_hold_step — regulator_buck_q3_hold in buck DCM (PID ISR, under the
+ * UDIS hold, after the cycle's DCM writes).
+ *   Timer B PER = 2 T (16-bit PER: 3 T does not fit at 200 kHz, 27200 ticks).
+ *   Q4 (TB2): on from Timer B's period start to CMP3 (BOOTSTRAP_REFRESH_TICKS).
+ *   Q3 (TB1): on at CMP4 (DCM_PULSE_START_TICKS, a dead time after Q4) to CMP2
+ *             (a dead time before Timer B's period end).
+ *   Q2 (TA2): its period-start refresh moves from Timer A PER to Timer B CMP1
+ *             (TIMEVNT1, the minimum compare): only in the refresh period, beside
+ *             Q4, so L1 never sees -V_out across a refresh.  The rectifier window
+ *             (TIMEVNT3/4) and the reset at Timer A CMP3 stay.
+ * Off again: buck's own legs (hrtim_apply_buck_mode_static_leg) and Timer B's
+ * outputs back to the rectifier switch.
+ */
+static void buck_q3_hold_step(void)
+{
+    const bool want = regulator_buck_q3_hold && regulator_mode == REGULATOR_MODE_BUCK && !regulator_ccm_active;
+    if (want)
+    {
+        const uint32_t per_b = 2u * sw_period_ticks;
+        HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_B].PERxR  = per_b;
+        HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_B].CMP1xR = 0x60u;
+        HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_B].CMP2xR = per_b - DCM_REFRESH_DEADTIME_TICKS;
+        HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_B].CMP3xR = BOOTSTRAP_REFRESH_TICKS;
+        HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_B].CMP4xR = DCM_PULSE_START_TICKS;
+        HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_B].SETx1R = HRTIM_SET1R_CMP4;
+        HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_B].RSTx1R = HRTIM_RST1R_CMP2;
+        HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_B].SETx2R = HRTIM_SET2R_PER;
+        HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_B].RSTx2R = HRTIM_RST2R_CMP3;
+        HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_A].SETx2R = HRTIM_SET2R_TIMEVNT1 | HRTIM_SET2R_TIMEVNT3;
+        HRTIM1->sCommonRegs.OENR = HRTIM_OUTPUT_TB1 | HRTIM_OUTPUT_TB2;   /* every cycle: a restart may have left them off */
+        buck_q3_hold_on = true;
+    }
+    else if (buck_q3_hold_on)
+    {
+        buck_q3_hold_on = false;
+        /* Other modes have set their own legs and outputs by now (mode change); only buck reverts. */
+        if (regulator_mode == REGULATOR_MODE_BUCK)
+        {
+            hrtim_apply_buck_mode_static_leg();
+            if (!buck_phase2_on) { HRTIM1->sCommonRegs.ODISR = HRTIM_OUTPUT_TB1 | HRTIM_OUTPUT_TB2; }
+        }
+    }
+}
 
 static void change_mode_while_running(RegulatorMode new_mode, uint32_t v_out_mv,
                                       uint32_t voltage_mv);
@@ -4249,7 +4303,7 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
     regulator_sr_on_ns  = (uint16_t)sr_on_ns;
     regulator_sr_off_ns = (uint16_t)sr_off_ns;
 
-    if (!regulator_ccm_active && !ccm_exit_now &&
+    if (!regulator_ccm_active && !ccm_exit_now && !buck_q3_hold_on &&
         regulator_mode == REGULATOR_MODE_BUCK && (regulator_sr_enable != 0u) != buck_phase2_on)
     {
         buck_phase2_on = (regulator_sr_enable != 0u);
@@ -4434,6 +4488,7 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
         HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_D].CMP3xR = q3_on;
         HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_D].CMP4xR = sr_off;
     }
+    buck_q3_hold_step();
     }   /* DCM */
     /* (an entry's handover releases its own, below) */
     if (!ccm_entry_pending) { HRTIM1->sCommonRegs.CR1 &= ~HRTIM_TIMER_ABCD_UDIS; }
