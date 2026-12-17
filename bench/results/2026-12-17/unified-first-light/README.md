@@ -97,6 +97,22 @@ estimate (`uc_valley_est_a`).  Two runs, both SW_OVP:
 `uc_20v_noload_izvs2p5.*`: a scope capture taken just before an earlier I_zvs 1 -> 2.5 A step tripped
 (same edges as section 1; IL_MON flat as in section 3).
 
+## 5. IL_MON re-check (Dan saw CH1 active on the scope; 4b5e538, valley tracking off)
+
+Entered at no load with `uc_i_zvs_a` 2.0 set beforehand (no step), CH1 at 0.1 V/div, bandwidth limit off:
+`ilmon_check_izvs2.0.csv`, `.png`.  SW_OVP again within 42 PID cycles; the capture is from before it, with
+the command already on its -300 mA floor (REVERSE: plan valley -3.76 A, i_a +0.24 A, d1 1604 ns).
+
+![IL_MON check](ilmon_check_izvs2.0.png)
+
+- CH1 is active at every switch-node edge: spikes to +0.69 V / -0.21 V ("6.9 A"), ringing out in ~100 ns.
+  That is coupling at the edges, not L1's current.
+- Between the edges CH1 sits at 0.0-0.02 V, through d1 as well.  With this plan's i_a of only +0.24 A
+  (a 24 mV ramp) that neither confirms nor rules out section 3's inference: **open**.
+- A second run at `uc_i_zvs_a` 1.0 was captured after the fault (no switching) and is not kept.
+
+Bench back on e33efd5 afterwards (RUNNING, 20 V, no fault).
+
 ## State left
 
 Pi back on `claude/regulator-epr-pps` e33efd5, EprPps rebuilt and flashed, `bringup.local.toml` pointing at
