@@ -2975,6 +2975,79 @@ static void ccm_mode_in_place(RegulatorMode new_mode, uint32_t v_out_mv, uint32_
     regulator_mode = new_mode;
 }
 
+/** Step 10b, the regulator trace (regulator.h, mailbox TRACE_ARM); u_mv is the
+ *  signed current command in unified modulation and buck CCM peak current mode. */
+static inline __attribute__((always_inline)) void trace_record(uint32_t v_out_mv)
+{
+    if (trace_run_cycles != 0xFFFFFFFFu) { trace_run_cycles++; }
+    if (regulator_trace_ctl.state == REGULATOR_TRACE_ARMED ||
+        regulator_trace_ctl.state == REGULATOR_TRACE_TRIGGERED)
+    {
+        volatile RegulatorTraceCtl *tc = &regulator_trace_ctl;
+        bool fire = false;
+        if (tc->state == REGULATOR_TRACE_ARMED)
+        {
+            int32_t err = regulator_pid_error_mv;
+            switch (tc->trigger)
+            {
+                case REGULATOR_TRACE_TRIG_NOW:     fire = true;                     break;
+                case REGULATOR_TRACE_TRIG_SWITCH:  fire = trace_switch_event;       break;
+                case REGULATOR_TRACE_TRIG_CEILING: fire = trace_at_limit;           break;
+                case REGULATOR_TRACE_TRIG_ERROR:
+                    fire = (uint32_t)(err < 0 ? -err : err) > tc->threshold_mv;      break;
+                case REGULATOR_TRACE_TRIG_CCM:     fire = regulator_ccm_active;     break;
+                case REGULATOR_TRACE_TRIG_AFTER:
+                    fire = trace_run_cycles >= tc->threshold_mv * (PID_EXECUTION_RATE_HZ / 1000u); break;
+                case REGULATOR_TRACE_TRIG_SWEEP:   fire = trace_sweep_turn;         break;
+                case REGULATOR_TRACE_TRIG_MODE:
+                    fire = trace_last_mode != 0xFFFFFFFFu && (uint32_t)regulator_mode != trace_last_mode;
+                    trace_last_mode = (uint32_t)regulator_mode;                  break;
+                default: break;
+            }
+        }
+        const float ic = regulator_i_cmd_ma, im = regulator_i_max_ma;
+        uint16_t flags = (uint16_t)((uint32_t)regulator_mode & REGULATOR_TRACE_FLAG_MODE_MASK);
+        if (regulator_pulses_skipped)    { flags |= REGULATOR_TRACE_FLAG_SKIPPING; }
+        if (output_switch_on)            { flags |= REGULATOR_TRACE_FLAG_SWITCH_ON; }
+        if (regulator_sr_blend != 0u)    { flags |= REGULATOR_TRACE_FLAG_RECTIFIER; }
+        if (trace_at_limit)              { flags |= REGULATOR_TRACE_FLAG_AT_LIMIT; }
+        if (switch_pulse_active)         { flags |= REGULATOR_TRACE_FLAG_PULSE_OPEN; }
+        if (regulator_ccm_active)        { flags |= REGULATOR_TRACE_FLAG_CCM; }
+        if (ilim_state.limiting)         { flags |= REGULATOR_TRACE_FLAG_ILIM; }
+        if (fire)                        { flags |= REGULATOR_TRACE_FLAG_TRIGGER; }
+        const uint32_t w = tc->write_index;
+        regulator_trace[w].v_out_mv = (uint16_t)(v_out_mv > 65535u ? 65535u : v_out_mv);
+        regulator_trace[w].i_cmd_ma = (uint16_t)(ic <= 0.0f ? 0.0f : (ic >= 65535.0f ? 65535.0f : ic));
+        regulator_trace[w].i_max_ma = (uint16_t)(im <= 0.0f ? 0.0f : (im >= 65535.0f ? 65535.0f : im));
+        regulator_trace[w].t_on_ns  = regulator_on_time_ns;
+        regulator_trace[w].flags    = flags;
+        {
+            /* in buck CCM peak current mode: u_mv is the signed command [mA] and i_max_ma COMP1's threshold */
+            const float vc = ilim_state.v_cmd_v * 1e3f,
+                        u = (regulator_pcmc_ccm_active || uc_active) ? ic : ccm_state.u_v * 1e3f;
+            if (regulator_pcmc_ccm_active)
+            {
+                const float th = regulator_pcmc_ccm_ithr_ma;
+                regulator_trace[w].i_max_ma = (uint16_t)(th <= 0.0f ? 0.0f : (th >= 65535.0f ? 65535.0f : th));
+            }
+            regulator_trace[w].v_cmd_mv = (uint16_t)(vc <= 0.0f ? 0.0f : (vc >= 65535.0f ? 65535.0f : vc));
+            regulator_trace[w].u_mv     = (int16_t)(u <= -32767.0f ? -32767.0f : (u >= 32767.0f ? 32767.0f : u));
+        }
+        tc->write_index = (w + 1u) % REGULATOR_TRACE_LEN;
+        tc->count++;
+        if (fire)
+        {
+            tc->trigger_index = w;
+            tc->state = (tc->remaining == 0u) ? REGULATOR_TRACE_DONE : REGULATOR_TRACE_TRIGGERED;
+        }
+        else if (tc->state == REGULATOR_TRACE_TRIGGERED && --tc->remaining == 0u)
+        {
+            tc->state = REGULATOR_TRACE_DONE;
+        }
+        trace_switch_event = false;
+    }
+}
+
 /* =========================================================================
  * Unified modulation (step 5u; unified_control.h)
  * =========================================================================*/
@@ -3034,6 +3107,13 @@ static bool unified_cycle(uint32_t v_in_mv, uint32_t v_out_mv, uint32_t commande
         const int32_t i0 = unified_i_out_ma();
         pid_state.integrator     = (i0 > (int32_t)uc_i_fwd_max_ma) ? (float)uc_i_fwd_max_ma : (i0 > 0 ? (float)i0 : 0.0f);
         pid_state.previous_error = 0.0f;
+    }
+    /* Its own crossover on the capacitance actually there (the plant is the charge into C) */
+    {
+        const float w_c = 6.2831853f * uc_loop_fc_hz;
+        pid_config.kp = w_c * uc_c_out_uf * 1e-6f;
+        pid_config.ki = pid_config.kp * w_c * 0.25f;
+        pid_config.kd = 0.0f;
     }
     pid_config.output_min = -(float)uc_i_rev_max_ma;
     pid_config.output_max =  (float)uc_i_fwd_max_ma;
@@ -3096,6 +3176,7 @@ static bool unified_cycle(uint32_t v_in_mv, uint32_t v_out_mv, uint32_t commande
     s.state         = (uint8_t)regulator_state;
     s.mode          = (uint8_t)regulator_mode;
     debug_log_record(&s);
+    trace_record(v_out_mv);
     return true;
 }
 
@@ -4533,72 +4614,7 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
     }
 
     /* --- 10b. Regulator trace (regulator.h, mailbox TRACE_ARM) --- */
-    if (trace_run_cycles != 0xFFFFFFFFu) { trace_run_cycles++; }
-    if (regulator_trace_ctl.state == REGULATOR_TRACE_ARMED ||
-        regulator_trace_ctl.state == REGULATOR_TRACE_TRIGGERED)
-    {
-        volatile RegulatorTraceCtl *tc = &regulator_trace_ctl;
-        bool fire = false;
-        if (tc->state == REGULATOR_TRACE_ARMED)
-        {
-            int32_t err = regulator_pid_error_mv;
-            switch (tc->trigger)
-            {
-                case REGULATOR_TRACE_TRIG_NOW:     fire = true;                     break;
-                case REGULATOR_TRACE_TRIG_SWITCH:  fire = trace_switch_event;       break;
-                case REGULATOR_TRACE_TRIG_CEILING: fire = trace_at_limit;           break;
-                case REGULATOR_TRACE_TRIG_ERROR:
-                    fire = (uint32_t)(err < 0 ? -err : err) > tc->threshold_mv;      break;
-                case REGULATOR_TRACE_TRIG_CCM:     fire = regulator_ccm_active;     break;
-                case REGULATOR_TRACE_TRIG_AFTER:
-                    fire = trace_run_cycles >= tc->threshold_mv * (PID_EXECUTION_RATE_HZ / 1000u); break;
-                case REGULATOR_TRACE_TRIG_SWEEP:   fire = trace_sweep_turn;         break;
-                case REGULATOR_TRACE_TRIG_MODE:
-                    fire = trace_last_mode != 0xFFFFFFFFu && (uint32_t)regulator_mode != trace_last_mode;
-                    trace_last_mode = (uint32_t)regulator_mode;                  break;
-                default: break;
-            }
-        }
-        const float ic = regulator_i_cmd_ma, im = regulator_i_max_ma;
-        uint16_t flags = (uint16_t)((uint32_t)regulator_mode & REGULATOR_TRACE_FLAG_MODE_MASK);
-        if (regulator_pulses_skipped)    { flags |= REGULATOR_TRACE_FLAG_SKIPPING; }
-        if (output_switch_on)            { flags |= REGULATOR_TRACE_FLAG_SWITCH_ON; }
-        if (regulator_sr_blend != 0u)    { flags |= REGULATOR_TRACE_FLAG_RECTIFIER; }
-        if (trace_at_limit)              { flags |= REGULATOR_TRACE_FLAG_AT_LIMIT; }
-        if (switch_pulse_active)         { flags |= REGULATOR_TRACE_FLAG_PULSE_OPEN; }
-        if (regulator_ccm_active)        { flags |= REGULATOR_TRACE_FLAG_CCM; }
-        if (ilim_state.limiting)         { flags |= REGULATOR_TRACE_FLAG_ILIM; }
-        if (fire)                        { flags |= REGULATOR_TRACE_FLAG_TRIGGER; }
-        const uint32_t w = tc->write_index;
-        regulator_trace[w].v_out_mv = (uint16_t)(v_out_mv > 65535u ? 65535u : v_out_mv);
-        regulator_trace[w].i_cmd_ma = (uint16_t)(ic <= 0.0f ? 0.0f : (ic >= 65535.0f ? 65535.0f : ic));
-        regulator_trace[w].i_max_ma = (uint16_t)(im <= 0.0f ? 0.0f : (im >= 65535.0f ? 65535.0f : im));
-        regulator_trace[w].t_on_ns  = regulator_on_time_ns;
-        regulator_trace[w].flags    = flags;
-        {
-            /* in buck CCM peak current mode: u_mv is the signed command [mA] and i_max_ma COMP1's threshold */
-            const float vc = ilim_state.v_cmd_v * 1e3f, u = regulator_pcmc_ccm_active ? ic : ccm_state.u_v * 1e3f;
-            if (regulator_pcmc_ccm_active)
-            {
-                const float th = regulator_pcmc_ccm_ithr_ma;
-                regulator_trace[w].i_max_ma = (uint16_t)(th <= 0.0f ? 0.0f : (th >= 65535.0f ? 65535.0f : th));
-            }
-            regulator_trace[w].v_cmd_mv = (uint16_t)(vc <= 0.0f ? 0.0f : (vc >= 65535.0f ? 65535.0f : vc));
-            regulator_trace[w].u_mv     = (int16_t)(u <= -32767.0f ? -32767.0f : (u >= 32767.0f ? 32767.0f : u));
-        }
-        tc->write_index = (w + 1u) % REGULATOR_TRACE_LEN;
-        tc->count++;
-        if (fire)
-        {
-            tc->trigger_index = w;
-            tc->state = (tc->remaining == 0u) ? REGULATOR_TRACE_DONE : REGULATOR_TRACE_TRIGGERED;
-        }
-        else if (tc->state == REGULATOR_TRACE_TRIGGERED && --tc->remaining == 0u)
-        {
-            tc->state = REGULATOR_TRACE_DONE;
-        }
-        trace_switch_event = false;
-    }
+    trace_record(v_out_mv);
     PCP_END();
     cyc_record(regulator_cyc_pid, DWT->CYCCNT - cyc0);
 }

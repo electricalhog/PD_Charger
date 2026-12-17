@@ -29,6 +29,8 @@ volatile uint16_t uc_dt_fixed_ns      = 0u;
 volatile uint16_t uc_dt_permille      = 1000u;
 volatile uint16_t uc_peak_protect_ma  = 12000u;
 volatile int16_t  uc_i_open_ma        = 0;
+volatile float    uc_loop_fc_hz       = 1000.0f;
+volatile float    uc_c_out_uf         = 80.0f;
 
 /* ---- Telemetry ---- */
 volatile uint8_t  uc_active    = 0u;

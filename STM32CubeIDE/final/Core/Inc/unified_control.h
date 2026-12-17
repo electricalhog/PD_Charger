@@ -45,7 +45,9 @@ extern volatile uint16_t uc_dt_max_ns;         /**< dead time ceiling           
 extern volatile uint16_t uc_dt_fixed_ns;       /**< != 0: every dead time this, ZVS times ignored   */
 extern volatile uint16_t uc_dt_permille;       /**< ZVS dead time = C V / |i| x this / 1000         */
 extern volatile uint16_t uc_peak_protect_ma;   /**< COMP1 cuts Q1 over this; 0 = off                */
-extern volatile int16_t  uc_i_open_ma;         /**< != 0 (bench): open loop at this i_out          */
+extern volatile int16_t  uc_i_open_ma;
+extern volatile float    uc_loop_fc_hz;        /**< loop crossover [Hz]                             */
+extern volatile float    uc_c_out_uf;          /**< output capacitance the gains assume [uF]        */         /**< != 0 (bench): open loop at this i_out          */
 
 /* ---- Telemetry ---- */
 extern volatile uint8_t  uc_active;
