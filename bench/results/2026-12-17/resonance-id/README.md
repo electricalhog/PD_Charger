@@ -2,7 +2,7 @@
 
 Firmware: e33efd5 (EprPps build, as flashed on the bench Pi), unchanged.  12 V supply (~11.77 V at VS),
 G431 sink asking fixed contracts, QT Py load (1 ohm ballast) for the loaded capture.  Scope: CH1 IL_MON
-(INA293, 0.1 V/A), CH2 SW1, CH3 SW2, CH4 off; raw captures at 500 MSa/s.
+(AD8410A adapter on R5, 0.1 V/A), CH2 SW1, CH3 SW2, CH4 off; raw captures at 500 MSa/s.
 
 Question behind it: what resonances does the power stage have for a soft-switched (ZVS) modulation to use,
 and can IL_MON anchor L1's valley current every period?  Design in `plans/zvs-unified-modulation.md`.
@@ -50,7 +50,7 @@ Files: `ring_<mV>.csv` (raw), `.json` (fit), `.png` (fit plot), `.status.json` (
 | mean | 0.254 V (2.54 A) | |
 | residual after a line fit | 12-20 mV rms (~0.15 A) | |
 
-- The falling slope matches only from ~0.8-1.0 us after SW2 rises: the INA293 settles that long after the
+- The falling slope matches only from ~0.8-1.0 us after SW2 rises: the AD8410A holds and settles that long after the
   common-mode step.  A comparator on IL_MON is usable in d3 only when Q3 has been on >= ~1.2 us.
 - IL_MON is unidirectional (0 V at 0 A): a valley below zero is never seen, only the falling crossing of a
   positive threshold (>= ~0.4 A) shortly before it.
