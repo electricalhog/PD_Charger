@@ -68,6 +68,9 @@ extern volatile uint32_t uc_ticks, uc_plan_fails, uc_entries, uc_exits;
 extern volatile uint32_t uc_anchor_hits, uc_anchor_misses, uc_anchor_off; /**< per PID cycle: Timer B CPT1 seen */
 extern volatile int16_t  uc_anchor_err_ns;   /**< last capture - planned crossing                */
 extern volatile uint16_t uc_thr_ma;          /**< COMP1 threshold written                       */
+extern volatile float    uc_valley_est_a;    /**< model: where L1's valley is now [A]           */
+extern volatile int16_t  uc_d1_extra_ns;     /**< d1 unbalanced by this to move the valley      */
+extern volatile float    uc_valley_slew_a;   /**< tunable: most valley move per PID cycle [A]   */
 
 /** One period's edges, ticks from the period start. */
 typedef struct
@@ -83,8 +86,9 @@ typedef struct
 } UcEdges;
 
 /** Plan one period: the law at (v_in, v_out, i_out), dead times, ticks.
- *  per_ticks / t_s: the running period.  False: out of reach (edges unchanged). */
-bool uc_plan(float v_in, float v_out, float i_out_a, uint32_t per_ticks, float t_s, UcEdges *e);
+ *  per_ticks / t_s: the running period; t_tick_s: until the next call (the
+ *  valley's move is spread over it).  False: out of reach (edges unchanged). */
+bool uc_plan(float v_in, float v_out, float i_out_a, uint32_t per_ticks, float t_s, float t_tick_s, UcEdges *e);
 
 /** Outputs off, the current program saved, Timers A and B's sources set to
  *  the unified program and *e written (preloaded; the caller updates). */

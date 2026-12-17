@@ -21,7 +21,7 @@ volatile uint8_t  uc_enable           = 0u;
 volatile float    uc_i_zvs_a          = 1.0f;
 volatile uint16_t uc_d4_min_ns        = 250u;
 volatile uint16_t uc_i_fwd_max_ma     = 6000u;
-volatile uint16_t uc_i_rev_max_ma     = 1000u;
+volatile uint16_t uc_i_rev_max_ma     = 300u;
 volatile float    uc_c_sw1_nf         = 2.5f;
 volatile float    uc_c_sw2_nf         = 2.6f;
 volatile uint16_t uc_dt_min_ns        = 12u;
@@ -29,7 +29,8 @@ volatile uint16_t uc_dt_max_ns        = 60u;
 volatile uint16_t uc_dt_fixed_ns      = 0u;
 volatile uint16_t uc_dt_permille      = 1000u;
 volatile uint16_t uc_peak_protect_ma  = 12000u;
-volatile uint8_t  uc_anchor_enable    = 1u;
+volatile uint8_t  uc_anchor_enable    = 0u;
+volatile float    uc_valley_slew_a    = 1.0f;
 volatile uint16_t uc_sense_delay_ns   = 200u;
 volatile uint16_t uc_anchor_window_ns = 300u;
 volatile uint16_t uc_anchor_min_ma    = 300u;
@@ -49,6 +50,8 @@ volatile uint32_t uc_ticks = 0u, uc_plan_fails = 0u, uc_entries = 0u, uc_exits =
 volatile uint32_t uc_anchor_hits = 0u, uc_anchor_misses = 0u, uc_anchor_off = 0u;
 volatile int16_t  uc_anchor_err_ns = 0;
 volatile uint16_t uc_thr_ma = 0u;
+volatile float    uc_valley_est_a = 0.0f;
+volatile int16_t  uc_d1_extra_ns = 0;
 
 /* ---- The program uc_enter() replaced ---- */
 typedef struct
@@ -75,7 +78,7 @@ static uint32_t uc_ticks_of(float s, float ticks_per_s)
     return (uint32_t)(s * ticks_per_s + 0.5f);
 }
 
-bool uc_plan(float v_in, float v_out, float i_out_a, uint32_t per_ticks, float t_s, UcEdges *e)
+bool uc_plan(float v_in, float v_out, float i_out_a, uint32_t per_ticks, float t_s, float t_tick_s, UcEdges *e)
 {
     const float base = UC_BASE_NS * 1e-9f;
     const float min_cmp_s = (float)UC_MIN_COMPARE * t_s / (float)per_ticks;
@@ -112,11 +115,37 @@ bool uc_plan(float v_in, float v_out, float i_out_a, uint32_t per_ticks, float t
         an.t_delay   = ac.delay_min;
     }
 
+    /* Timed edges balance volt-seconds, so L1's valley stays where it was
+     * whatever the plan says: a new valley (a branch lift, a new I) is
+     * reached by unbalancing d1 over this tick's periods, from the model's
+     * estimate of where the valley is.  With the anchor, the anchor does it. */
+    float d1_extra = 0.0f;
+    if (!anchored)
+    {
+        float dv = p.i_valley - uc_valley_est_a;
+        const float lim = uc_valley_slew_a;
+        if (dv >  lim) { dv =  lim; }
+        if (dv < -lim) { dv = -lim; }
+        float n = t_tick_s / t_s;
+        if (n < 1.0f) { n = 1.0f; }
+        d1_extra = dv / n * in.l / v_in;
+        /* d4 pays for a longer d1: never under its floor */
+        if (d1_extra > p.d4 - d4_min) { d1_extra = p.d4 - d4_min; dv = d1_extra * v_in / in.l * n; }
+        uc_valley_est_a += dv;
+        an.t_timeout += d1_extra;
+    }
+    else
+    {
+        uc_valley_est_a = p.i_valley;
+    }
+    uc_d1_extra_ns = (int16_t)(d1_extra * 1e9f);
+
     const float k = (float)per_ticks / t_s;
     const uint32_t e1 = uc_ticks_of(base, k);
-    const uint32_t e2 = uc_ticks_of(base + p.d1, k);
-    const uint32_t e3 = uc_ticks_of(base + p.d1 + p.d2, k);
-    const uint32_t e4 = uc_ticks_of(base + p.d1 + p.d2 + p.d3, k);
+    const float d1 = p.d1 + d1_extra;
+    const uint32_t e2 = uc_ticks_of(base + d1, k);
+    const uint32_t e3 = uc_ticks_of(base + d1 + p.d2, k);
+    const uint32_t e4 = uc_ticks_of(base + d1 + p.d2 + p.d3, k);
     const uint32_t t1 = uc_ticks_of(dt1, k), t2 = uc_ticks_of(dt2, k);
     const uint32_t t3 = uc_ticks_of(dt3, k), t4 = uc_ticks_of(dt4, k);
     uint32_t to = uc_ticks_of(base + an.t_timeout, k);

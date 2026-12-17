@@ -3107,6 +3107,7 @@ static bool unified_cycle(uint32_t v_in_mv, uint32_t v_out_mv, uint32_t commande
         const int32_t i0 = unified_i_out_ma();
         pid_state.integrator     = (i0 > (int32_t)uc_i_fwd_max_ma) ? (float)uc_i_fwd_max_ma : (i0 > 0 ? (float)i0 : 0.0f);
         pid_state.previous_error = 0.0f;
+        uc_valley_est_a = 0.0f;   /* from DCM: L1 at 0 A at the period start */
     }
     /* Its own crossover on the capacitance actually there (the plant is the charge into C) */
     {
@@ -3124,7 +3125,8 @@ static bool unified_cycle(uint32_t v_in_mv, uint32_t v_out_mv, uint32_t commande
     UcEdges e;
     static UcEdges last;
     if (!entering) { uc_anchor_poll(&last); }
-    if (!uc_plan((float)v_in_mv * 1e-3f, (float)v_out_mv * 1e-3f, i_cmd_ma * 1e-3f, per, t_s, &e))
+    if (!uc_plan((float)v_in_mv * 1e-3f, (float)v_out_mv * 1e-3f, i_cmd_ma * 1e-3f, per, t_s,
+                 1.0f / (float)PID_EXECUTION_RATE_HZ, &e))
     {
         if (!entering) { unified_exit(v_out_mv, commanded_mv); }
         return false;
