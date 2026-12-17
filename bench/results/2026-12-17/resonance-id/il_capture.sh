@@ -7,6 +7,8 @@
 # as stress.py) for 6 s, and 2.5 s in captures the three channels raw on a falling SW2 edge.
 # Writes NAME.csv, NAME.png (screen) and NAME.status.json (charger) next to this script.
 # Run from the repo root on the bench Pi.
+# IL_ZERO_V (default 0) centres CH1 on IL_MON's 0 A level, IL_VDIV (default 0.2) is CH1's V/div:
+#     IL_ZERO_V=1.65 IL_VDIV=0.2 .../il_capture.sh 20000 5000 name      # AD8410A, REF at 1.65 V
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BU=tools/bringup/bu
@@ -14,7 +16,7 @@ mv=$1; p=$2; name=$3; tb=${4:-1e-6}
 v=$((mv / 1000))
 $BU sink req "$mv" 3000 --until contract --timeout 8 >/dev/null || echo "contract $mv: no reply" >&2
 sleep 1
-$BU scope chan 1 --on --probe 10 --scale 0.2 --offset -0.6 >/dev/null
+$BU scope chan 1 --on --probe 10 --scale "${IL_VDIV:-0.2}" --offset "$(python3 -c "print(-${IL_ZERO_V:-0} - 3*${IL_VDIV:-0.2})")" >/dev/null
 $BU scope chan 2 --on --probe 10 --scale 5 --offset "$(python3 -c "print(-$v*0.6-10)")" >/dev/null
 $BU scope chan 3 --on --probe 10 --scale 5 --offset "$(python3 -c "print(-$v*0.6+5)")" >/dev/null
 $BU scope chan 4 --off >/dev/null
