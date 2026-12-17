@@ -63,6 +63,7 @@
 #include "regulator_config.h"
 #include "pid_controller.h"
 #include "buck_ccm.h"
+#include "unified_control.h"
 #include "slope_comp.h"
 #include "adc_monitor.h"
 #include "il_sense.h"
@@ -2144,6 +2145,7 @@ void regulator_stop(void)
 
     /* Disable all HRTIM switching outputs immediately (§11.3) */
     hrtim_disable_all_outputs();
+    uc_leave();   /* unified modulation's program out (preloaded, taken at the next start) */
     ccm_leave(REGULATOR_CCM_EXIT_STOP);
     bench_pwm_restore();
 
@@ -2744,6 +2746,12 @@ CCM_FUNC void regulator_adc1_awd_isr(void)
         ADC1->IER &= ~ADC_IER_AWD1IE;
         return;
     }
+    /* Unified modulation (step 5u): no skipping, both legs always switch. */
+    if (uc_active)
+    {
+        adc_monitor_awd_window(0u, 0xFFFu);
+        return;
+    }
     /* No pulse skipping in CCM: turning Q1 off alone would leave Q2 and Q3
      * on and pull the current negative.  In boost and buck-boost the window
      * is [0, regulator_ccm_ov_raw] instead (step 7b): the CCM over-voltage
@@ -2967,6 +2975,130 @@ static void ccm_mode_in_place(RegulatorMode new_mode, uint32_t v_out_mv, uint32_
     regulator_mode = new_mode;
 }
 
+/* =========================================================================
+ * Unified modulation (step 5u; unified_control.h)
+ * =========================================================================*/
+
+/** The output's current for the loop's seed: ID_MON with its trim [mA]. */
+static int32_t unified_i_out_ma(void)
+{
+    return ((int32_t)adc_measurements.i_out_ma * regulator_id_gain_permille) / 1000 + regulator_id_offset_ma;
+}
+
+/** Back to DCM in the mode the voltages call for. */
+static void unified_exit(uint32_t v_out_mv, uint32_t commanded_mv)
+{
+    uc_leave();
+    const int32_t i = unified_i_out_ma();
+    pid_state.integrator     = (i > 0) ? (float)i : 0.0f;
+    pid_state.previous_error = 0.0f;
+    change_mode_while_running(regulator_mode, v_out_mv, commanded_mv);
+}
+
+/** The synchronized ADC scan in the two longest quiet intervals. */
+static uint32_t unified_adc_trigger(const UcEdges *e, uint32_t per)
+{
+    uint32_t a = 0u, b = 1u;
+    for (uint32_t k = 0u; k < 4u; k++)
+    {
+        const uint32_t len = e->iv_e[k] - e->iv_s[k];
+        if (len > e->iv_e[a] - e->iv_s[a]) { b = a; a = k; }
+        else if (k != a && (b == a || len > e->iv_e[b] - e->iv_s[b])) { b = k; }
+    }
+    return adc_sync_place(per, e->iv_s[a], e->iv_e[a], e->iv_s[b], e->iv_e[b]);
+}
+
+/**
+ * One PID cycle in unified modulation, or false to run the DCM / CCM path.
+ * Enters with the output connected and DCM running (not CCM: its exit has
+ * its own handover), leaves on uc_enable 0 or V_out under 2.5 V.
+ */
+static bool unified_cycle(uint32_t v_in_mv, uint32_t v_out_mv, uint32_t commanded_mv,
+                          uint32_t effective_setpoint_mv, float v_cmd_mv)
+{
+    if (uc_active && (!uc_enable || v_out_mv < 2500u || softstart_active))
+    {
+        unified_exit(v_out_mv, commanded_mv);
+        return false;
+    }
+    const bool entering = !uc_active;
+    if (entering && !(uc_enable && output_switch_on && !softstart_active && !regulator_ccm_active &&
+                      !ccm_entry_pending && v_out_mv >= 3000u && v_in_mv >= 4500u))
+    {
+        return false;
+    }
+    const uint32_t per = sw_period_ticks;
+    const float t_s = (float)sw_period_ns * 1e-9f;
+    if (entering)
+    {
+        const int32_t i0 = unified_i_out_ma();
+        pid_state.integrator     = (i0 > (int32_t)uc_i_fwd_max_ma) ? (float)uc_i_fwd_max_ma : (i0 > 0 ? (float)i0 : 0.0f);
+        pid_state.previous_error = 0.0f;
+    }
+    pid_config.output_min = -(float)uc_i_rev_max_ma;
+    pid_config.output_max =  (float)uc_i_fwd_max_ma;
+    float i_cmd_ma = pid_update(&pid_state, &pid_config, v_cmd_mv, (float)v_out_mv);
+    if (uc_i_open_ma != 0) { i_cmd_ma = (float)uc_i_open_ma; }
+    regulator_i_cmd_ma = i_cmd_ma;
+
+    UcEdges e;
+    if (!uc_plan((float)v_in_mv * 1e-3f, (float)v_out_mv * 1e-3f, i_cmd_ma * 1e-3f, per, t_s, &e))
+    {
+        if (!entering) { unified_exit(v_out_mv, commanded_mv); }
+        return false;
+    }
+    HRTIM1->sCommonRegs.CR1 |= HRTIM_TIMER_ABCD_UDIS;
+    if (entering)
+    {
+        hrtim_disable_all_outputs();
+        uc_enter(&e);
+        hrtim_park_sr();
+    }
+    else
+    {
+        uc_write(&e);
+    }
+    HRTIM1->sTimerxRegs[HRTIM_TIMERINDEX_TIMER_C].CMP4xR = unified_adc_trigger(&e, per);
+    HRTIM1->sCommonRegs.CR1 &= ~HRTIM_TIMER_ABCD_UDIS;
+    const uint32_t protect = IL_MA_TO_DAC_COUNTS((uc_peak_protect_ma != 0u) ? uc_peak_protect_ma : PEAK_PROTECT_MAX_MA);
+    slope_comp_set_ramp(protect, 0u);
+    if (entering)
+    {
+        __disable_irq();
+        regulator_pulses_skipped = 0u;
+        adc_monitor_awd_window(0u, 0xFFFu);
+        __enable_irq();
+        hrtim_update_now();
+        hrtim_restart_counters();
+        hrtim_wait_timer_a_update();
+        HRTIM1->sCommonRegs.OENR = HRTIM_OUTPUT_TA1 | HRTIM_OUTPUT_TA2 | HRTIM_OUTPUT_TB1 | HRTIM_OUTPUT_TB2;
+    }
+    uc_ticks++;
+
+    regulator_pid_output_dac_counts = (uint16_t)protect;
+    regulator_pid_error_mv = (int32_t)effective_setpoint_mv - (int32_t)v_out_mv;
+    if (!software_safety_checks_pass(v_out_mv, v_in_mv, commanded_mv, regulator_ovp_ref_mv, regulator_mode))
+    {
+        return true;   /* fault entered (uc_leave there) */
+    }
+    if (effective_setpoint_mv > 0u)
+    {
+        const int32_t tol = (int32_t)(effective_setpoint_mv / 50u);
+        regulator_ready = regulator_pid_error_mv >= -tol && regulator_pid_error_mv <= tol;
+    }
+    DebugSample s;
+    s.v_out_mv      = v_out_mv;
+    s.v_in_mv       = adc_measurements.v_in_mv;
+    s.i_inductor_ma = (uint32_t)adc_measurements.i_inductor_ma;
+    s.i_out_ma      = (uint32_t)adc_measurements.i_out_ma;
+    s.dac_counts    = (uint16_t)protect;
+    s.error_mv      = regulator_pid_error_mv;
+    s.state         = (uint8_t)regulator_state;
+    s.mode          = (uint8_t)regulator_mode;
+    debug_log_record(&s);
+    return true;
+}
+
 CCM_FUNC void regulator_pid_tim7_isr(void)
 {
     if (regulator_state != REGULATOR_STATE_RUNNING)
@@ -3160,7 +3292,7 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
         const bool ccm_keeps_mode = regulator_ccm_active && regulator_ccm_kind == CCM_KIND_BOOST &&
                                     regulator_mode == REGULATOR_MODE_BUCK_BOOST &&
                                     new_mode == REGULATOR_MODE_BOOST;
-        if (new_mode != regulator_mode && !ccm_keeps_mode)
+        if (new_mode != regulator_mode && !ccm_keeps_mode && !uc_active)   /* unified: one law for all */
         {
             /* Out of CCM first (5b), then CCM_MODE_SETTLE cycles in DCM.  Buck CCM into
              * buck-boost: 5b may instead switch straight to band or boost CCM
@@ -3441,6 +3573,16 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
     /* The skip band (step 7b). */
     uint32_t skip_above_mv = (effective_setpoint_mv * regulator_skip_above_permille) / 1000u;
     if (skip_above_mv < PULSE_SKIP_ABOVE_MV) { skip_above_mv = PULSE_SKIP_ABOVE_MV; }
+
+    /* --- 5u. Unified modulation (unified_control.h, plans/zvs-unified-modulation.md) ---
+     * With uc_enable, once the output is connected and DCM is running, one
+     * edge law for every V_in / V_out: the loop's current command becomes
+     * the period's charge, both legs switch every period.  It does the rest
+     * of this cycle itself (safety, log) and returns. */
+    if (unified_cycle(v_in_mv, v_out_mv, commanded_mv, effective_setpoint_mv, v_cmd_mv))
+    {
+        return;
+    }
 
     PCP(6);
     /* --- 5b. Buck forced CCM: enter and leave (regulator_config.h section
@@ -5249,6 +5391,7 @@ static void enter_fault(RegulatorFaultSource source)
     /* Disable switching outputs (belt-and-suspenders: hardware fault logic
      * already forces them to INACTIVE, but also do it in software)          */
     hrtim_disable_all_outputs();
+    uc_leave();   /* unified modulation's program out (preloaded, taken at the next start) */
     ccm_leave(REGULATOR_CCM_EXIT_STOP);
     bench_pwm_restore();
 

@@ -53,6 +53,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/il_sense.c
     Core/Src/dbg_trig.c
     Core/Src/buck_ccm.c
+    Core/Src/unified_modulation.c
+    Core/Src/unified_control.c
     Core/Src/debug_log.c
     Core/Src/pd_interface.c
     Core/Src/pd_policy.c
