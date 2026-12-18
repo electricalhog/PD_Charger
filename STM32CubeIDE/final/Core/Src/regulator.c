@@ -2707,22 +2707,6 @@ RegulatorMode regulator_get_mode(void)
  * =========================================================================*/
 
 /**
- * regulator_hrtim_tima_period_isr — HRTIM Timer A period (REP) ISR.
- *
- * Fires at every switching period reset (200 kHz at default settings).
- * Reloads DAC3 CH1 with the PID peak value (§7.6).
- * Counts CMP2 backstop events (§10.4).
- *
- * Priority: NVIC_PRIORITY_HRTIM (1) — below TIM6 (0), above TIM7 (2).
- * No FreeRTOS API calls allowed.
- */
-CCM_FUNC void regulator_hrtim_tima_period_isr(void)
-{
-    /* Unused since 2026-09-28 evening: the Timer A period interrupt is no
-     * longer enabled (see "V_out sensing and pulse skipping" at the top).  */
-}
-
-/**
  * regulator_adc1_awd_isr — ADC1 analog watchdog 1: V_out crossed the skip
  * band (after AWD_FILTER_SAMPLES consecutive samples).  Toggles the pulse
  * outputs and swings the window to the other edge of the band.
@@ -3024,13 +3008,6 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
     uint32_t v_in_mv = adc_measurements.v_in_mv;
     uint32_t v_out_mv  = ((uint32_t)regulator_vout_est_raw
                           * VD_MON_FULL_SCALE_MV) / ADC_FULL_SCALE_COUNTS;
-    uint32_t i_l_ma    = adc_measurements.i_inductor_ma;
-    (void)i_l_ma;   /* telemetry only */
-
-    /* TODO(debug): If v_out_mv or v_in_mv reads zero, check ADC1/ADC2 DMA
-     * init in stm32g4xx_hal_msp.c and confirm INPUT_EN is asserted before
-     * regulator_start() powers the voltage-divider network (§5.1). */
-
     /* --- 2. Loop gains from the capacitance on the output (regulator_config.h,
      * LOOP_CROSSOVER_HZ): kp = 2 pi fc C [mA/mV], PI zero at fc / 4.  The
      * VBUS side counts once the output switch is on (step 4c).            */
@@ -4288,11 +4265,6 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
     }
     hx_pk_was = pcmc_ccm_run;
     hx_m3_flags = 0u;
-
-    /* TODO(debug): Verify slope_comp_step_counts in debugger watch.
-     * Expect ~1–5 DAC counts/tick at 2 MHz with default inductor value.
-     * If zero, check INDUCTOR_VALUE_UH / INDUCTOR_VALUE_UH_TENTHS in
-     * regulator_config.h (§7.2, §16). */
 
     PCP(10);
     /* --- 7. Update telemetry --- */

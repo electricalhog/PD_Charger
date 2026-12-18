@@ -23,9 +23,10 @@
  *   regulator_get_mode()            — read current operating mode
  *
  * ISR ownership (Appendix G):
- *   TIM6_DAC_IRQHandler            — slope compensation (priority 0)
- *   HRTIM1_TIMA_IRQHandler         — DAC Y-intercept reload + backstop count (priority 1)
+ *   TIM6_DAC_IRQHandler            — slope compensation (priority 0; shelved, not enabled)
  *   HRTIM1_FLT_IRQHandler          — fault handling (priority 1)
+ *   ADC1_2_IRQHandler              — VD_MON analog watchdog (priority 1)
+ *   TIM4_IRQHandler                — SWITCH_PULSE reconnect (priority 1)
  *   TIM7_DAC_IRQHandler            — PID computation (priority 2)
  *
  * NLSpec conformance: v0.1.2j §4–§12
@@ -743,13 +744,6 @@ RegulatorMode regulator_get_mode(void);
  * (Defined in regulator.c; called from stm32g4xx_it.c)
  * =========================================================================*/
 
-/**
- * regulator_hrtim_tima_period_isr — HRTIM Timer A period ISR body.
- *
- * Called from HRTIM1_TIMA_IRQHandler.  Reloads DAC3 CH1 with the current
- * PID peak value (§7.6) and counts CMP2 backstop events (§10.4).
- */
-void regulator_hrtim_tima_period_isr(void);
 
 /**
  * regulator_hrtim_fault_isr — HRTIM fault ISR body.

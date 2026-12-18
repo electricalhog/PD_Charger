@@ -154,7 +154,7 @@ bu regulator start MV        # set the target and start from IDLE (after stop / 
 SWD while the core runs (DWT PC sampling): time per ISR/task and per function.
 Contexts and functions are independent statistics (separate reads), so never
 read a function as belonging to the context printed next to it. Use it before
-adding work to an ISR: the 200 kHz Timer A ISR and the 20 kHz PID ISR share
+adding work to an ISR: the 20 kHz PID ISR and the VD_MON watchdog ISR share
 one core with FreeRTOS and the USBPD stack.
 
 `set-voltage` and `start` need firmware with the 20-byte `regulator_debug`

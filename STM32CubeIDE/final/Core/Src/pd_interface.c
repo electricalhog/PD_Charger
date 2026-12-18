@@ -49,9 +49,9 @@ void pd_interface_notify_voltage_contract(uint32_t voltage_mv)
     if (voltage_mv != 0u &&
         (voltage_mv < SETPOINT_MIN_MV || voltage_mv > SETPOINT_MAX_MV))
     {
-        /* Out-of-range setpoint: reject silently.
-         * TODO(hw): add a trace/log message here during bring-up to flag
-         * unexpected PD negotiation results.                                 */
+        /* Out-of-range setpoint: reject.  Not reachable from a contract:
+         * pd_bench_config.h's _Static_asserts keep every offered PDO and
+         * APDO inside [SETPOINT_MIN_MV, SETPOINT_MAX_MV].                    */
         return;
     }
 

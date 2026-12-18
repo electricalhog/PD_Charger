@@ -1716,8 +1716,10 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  * Ensures the converter can maintain regulation in buck mode (§10.2).
  *          V_in_min(buck) = V_out_target + MODE_HYSTERESIS_MV (used for mode
  *          selection); BUCK_VIN_MARGIN_MV is the fault-trigger margin.
- * TODO(hardware): Verify this margin is sufficient at the actual operating
- *                 point during bring-up.
+ *          A backstop: mode selection (BB_UP_PERMILLE, 88 % of V_in) moves
+ *          to buck-boost long before V_in falls to V_set + 0.5 V, so in
+ *          practice it latches SW_VIN_RANGE only when the supply drops out
+ *          (bench 2026-11-09).
  */
 #define BUCK_VIN_MARGIN_MV 500u
 
@@ -1725,7 +1727,7 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  * BOOST_VIN_MARGIN_MV — Additional V_out margin required above V_in in boost
  * mode. Units  : millivolts Value  : 500 mV (0.5 V guard band). Purpose:
  * Ensures the converter can maintain regulation in boost mode (§10.2).
- * TODO(hardware): Verify during bring-up.
+ * A backstop behind mode selection, like BUCK_VIN_MARGIN_MV.
  */
 #define BOOST_VIN_MARGIN_MV 500u
 
@@ -1960,7 +1962,9 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  * Cross-check at 20 V: step_float = (20/4.7e-6) × 310.2 / 2e6 = 0.660.
  * Integer approximation: 20000 × 31 / 940000 = 0.66 → truncates to 0!
  *
- * TODO: For a more accurate integer formula, scale the numerator/denominator.
+ * Shelved with slope_comp (SLOPE_COMP_ENABLED 0, section 7): the running
+ * firmware's compensation ramp is DAC3's hardware sawtooth (pcmc_ccm_prep).
+ * Open from the original design, if slope_comp is ever revived:
  * Recommend: step_counts = (uint32_t)(V_out_mv * 33) / 1000000;
  * Cross-check: 20000 × 33 / 1000000 = 0.66 → still 0 with integer division.
  * The correct approach is floating-point pre-computation in pid_isr (§7.2):
