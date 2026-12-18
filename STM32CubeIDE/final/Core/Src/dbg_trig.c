@@ -1,6 +1,6 @@
 /**
  * @file    dbg_trig.c
- * @brief   Scope trigger output on PC10; see dbg_trig.h.
+ * @brief   Scope trigger output on DBG_TRIG (PC10); see dbg_trig.h.
  */
 #include "dbg_trig.h"
 #include "main.h"
@@ -18,25 +18,13 @@ static uint32_t level_state;     /* DBG_TRIG_VOUT_* currently true */
 static uint32_t last_mode = 0xFFu;
 static uint32_t settled_since;   /* last tick the setpoint was off the target */
 
-void dbg_trig_init(void)
-{
-    __HAL_RCC_GPIOC_CLK_ENABLE();
-    GPIOC->BSRR = GPIO_PIN_10 << 16u;      /* low before it becomes an output */
-    GPIO_InitTypeDef g = {0};
-    g.Pin   = GPIO_PIN_10;
-    g.Mode  = GPIO_MODE_OUTPUT_PP;
-    g.Pull  = GPIO_NOPULL;
-    g.Speed = GPIO_SPEED_FREQ_HIGH;
-    HAL_GPIO_Init(GPIOC, &g);
-}
-
 void dbg_trig_fire(uint32_t bit)
 {
     if ((dbg_trig_mask & bit) == 0u || high)
     {
         return;
     }
-    GPIOC->BSRR = GPIO_PIN_10;
+    DBG_TRIG_GPIO_Port->BSRR = DBG_TRIG_Pin;
     high_tick = HAL_GetTick();
     high = 1u;
     dbg_trig_last = bit;
@@ -47,7 +35,7 @@ void dbg_trig_poll(void)
 {
     if (high && (HAL_GetTick() - high_tick) >= DBG_TRIG_HOLD_MS)
     {
-        GPIOC->BSRR = GPIO_PIN_10 << 16u;
+        DBG_TRIG_GPIO_Port->BSRR = (uint32_t)DBG_TRIG_Pin << 16u;
         high = 0u;
     }
 

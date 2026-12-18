@@ -114,7 +114,7 @@ static void pps_leave(void)
 
 static bool output_switch_closed(void)
 {
-    return (PIN_OUTPUT_EN_PORT->ODR & PIN_OUTPUT_EN_PIN) != 0u;
+    return (OUTPUT_EN_GPIO_Port->ODR & OUTPUT_EN_Pin) != 0u;
 }
 
 uint32_t pd_vbus_get_mv(void)
@@ -472,36 +472,21 @@ void BSP_USBPD_PWR_EventCallback(uint32_t Instance)
  * -------------------------------------------------------------------------*/
 
 #if PD_VCONN_ENABLE
-static bool vconn_gpio_ready;
-
-static void vconn_gpio_init(void)
-{
-    GPIO_InitTypeDef init = {0};
-    HAL_GPIO_WritePin(PD_VCONN_CC1_PORT, PD_VCONN_CC1_PIN, GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(PD_VCONN_CC2_PORT, PD_VCONN_CC2_PIN, GPIO_PIN_RESET);
-    init.Mode  = GPIO_MODE_OUTPUT_PP;
-    init.Pull  = GPIO_NOPULL;
-    init.Speed = GPIO_SPEED_FREQ_LOW;
-    init.Pin   = PD_VCONN_CC1_PIN;
-    HAL_GPIO_Init(PD_VCONN_CC1_PORT, &init);
-    init.Pin   = PD_VCONN_CC2_PIN;
-    HAL_GPIO_Init(PD_VCONN_CC2_PORT, &init);
-    vconn_gpio_ready = true;
-}
-
+/* VCONN_CC1_EN (PA7) and VCONN_CC2_EN (PB5): push-pull outputs, driven low by
+ * MX_GPIO_Init (final.ioc), in every build.  High -> NPN on -> PNP on -> +5V on
+ * that CC line (pd_bench_config.h, section 3). */
 static int32_t vconn_set(uint32_t CCPinId, GPIO_PinState level)
 {
-    if (!vconn_gpio_ready) { vconn_gpio_init(); }
     /* Never both: VCONN on the other line would sit on the PD (CC) wire. */
     if (CCPinId == USBPD_PWR_TYPE_C_CC1)
     {
-        if (level == GPIO_PIN_SET) { HAL_GPIO_WritePin(PD_VCONN_CC2_PORT, PD_VCONN_CC2_PIN, GPIO_PIN_RESET); }
-        HAL_GPIO_WritePin(PD_VCONN_CC1_PORT, PD_VCONN_CC1_PIN, level);
+        if (level == GPIO_PIN_SET) { HAL_GPIO_WritePin(VCONN_CC2_EN_GPIO_Port, VCONN_CC2_EN_Pin, GPIO_PIN_RESET); }
+        HAL_GPIO_WritePin(VCONN_CC1_EN_GPIO_Port, VCONN_CC1_EN_Pin, level);
     }
     else if (CCPinId == USBPD_PWR_TYPE_C_CC2)
     {
-        if (level == GPIO_PIN_SET) { HAL_GPIO_WritePin(PD_VCONN_CC1_PORT, PD_VCONN_CC1_PIN, GPIO_PIN_RESET); }
-        HAL_GPIO_WritePin(PD_VCONN_CC2_PORT, PD_VCONN_CC2_PIN, level);
+        if (level == GPIO_PIN_SET) { HAL_GPIO_WritePin(VCONN_CC1_EN_GPIO_Port, VCONN_CC1_EN_Pin, GPIO_PIN_RESET); }
+        HAL_GPIO_WritePin(VCONN_CC2_EN_GPIO_Port, VCONN_CC2_EN_Pin, level);
     }
     else
     {
@@ -514,8 +499,7 @@ int32_t BSP_USBPD_PWR_VCONNInit(uint32_t Instance, uint32_t CCPinId)
 {
     (void)CCPinId;
     if (Instance >= USBPD_PWR_INSTANCES_NBR) { return BSP_ERROR_WRONG_PARAM; }
-    if (!vconn_gpio_ready) { vconn_gpio_init(); }
-    return BSP_ERROR_NONE;
+    return BSP_ERROR_NONE;   /* pins set up and low since MX_GPIO_Init */
 }
 
 int32_t BSP_USBPD_PWR_VCONNDeInit(uint32_t Instance, uint32_t CCPinId)
@@ -540,11 +524,11 @@ int32_t BSP_USBPD_PWR_VCONNIsOn(uint32_t Instance, uint32_t CCPinId, uint8_t *pS
     if (Instance >= USBPD_PWR_INSTANCES_NBR || pState == NULL) { return BSP_ERROR_WRONG_PARAM; }
     if (CCPinId == USBPD_PWR_TYPE_C_CC1)
     {
-        *pState = (PD_VCONN_CC1_PORT->ODR & PD_VCONN_CC1_PIN) ? 1u : 0u;
+        *pState = (VCONN_CC1_EN_GPIO_Port->ODR & VCONN_CC1_EN_Pin) ? 1u : 0u;
     }
     else if (CCPinId == USBPD_PWR_TYPE_C_CC2)
     {
-        *pState = (PD_VCONN_CC2_PORT->ODR & PD_VCONN_CC2_PIN) ? 1u : 0u;
+        *pState = (VCONN_CC2_EN_GPIO_Port->ODR & VCONN_CC2_EN_Pin) ? 1u : 0u;
     }
     else
     {

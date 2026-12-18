@@ -912,7 +912,7 @@ static void MX_TIM7_Init(void)
   htim7.Instance = TIM7;
   htim7.Init.Prescaler = 0;
   htim7.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim7.Init.Period = 65535;
+  htim7.Init.Period = 8499;
   htim7.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
   if (HAL_TIM_Base_Init(&htim7) != HAL_OK)
   {
@@ -1059,14 +1059,34 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOC, INPUT_EN_Pin|OUTPUT_EN_Pin|OUTPUT_DIS_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOC, INPUT_EN_Pin|OUTPUT_EN_Pin|OUTPUT_DIS_Pin|DBG_TRIG_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : INPUT_EN_Pin OUTPUT_EN_Pin OUTPUT_DIS_Pin */
-  GPIO_InitStruct.Pin = INPUT_EN_Pin|OUTPUT_EN_Pin|OUTPUT_DIS_Pin;
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(VCONN_CC1_EN_GPIO_Port, VCONN_CC1_EN_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(VCONN_CC2_EN_GPIO_Port, VCONN_CC2_EN_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pins : INPUT_EN_Pin OUTPUT_EN_Pin OUTPUT_DIS_Pin DBG_TRIG_Pin */
+  GPIO_InitStruct.Pin = INPUT_EN_Pin|OUTPUT_EN_Pin|OUTPUT_DIS_Pin|DBG_TRIG_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : VCONN_CC1_EN_Pin */
+  GPIO_InitStruct.Pin = VCONN_CC1_EN_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(VCONN_CC1_EN_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : VCONN_CC2_EN_Pin */
+  GPIO_InitStruct.Pin = VCONN_CC2_EN_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(VCONN_CC2_EN_GPIO_Port, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
@@ -1103,18 +1123,27 @@ void vApplicationMallocFailedHook(void)
 
 /* USER CODE BEGIN Header_StartDefaultTask */
 /**
-  * @brief  Default task: test regulation without PD negotiation.
+  * @brief  Default task: the 10 ms service loop for everything that is not
+  *         an ISR or the USB-PD stack's own tasks.
   *
-  * Sets a fixed 12 V setpoint, starts the regulator, and monitors the
-  * debug_log circular buffer which is filled by the PID ISR at 20 kHz.
+  * After a 200 ms settle (regulator_init and the PD stack start):
+  *   - PD build (PD_OWNS_VBUS): nothing is started.  The regulator output is
+  *     the Type-C VBUS and runs only for a negotiated contract
+  *     (pd_vbus.c, BSP_USBPD_PWR_VBUSOn).
+  *   - Battery-load build (BATTERY_LOAD): nothing is started; only the
+  *     debugger mailbox (`bu battery`) starts the regulator.
+  *   - Old bench build (PD_VBUS_PATH_CHARGER=OFF, not battery): starts the
+  *     regulator at DEFAULT_TASK_TEST_VOLTAGE_MV (28 V) with no negotiation.
+  *     Only with nothing on the Type-C receptacle.
+  * Then every 10 ms:
+  *   - regulator_debug_poll: the regulator_debug mailbox (tools/bringup
+  *     `bu regulator ...`: clear fault, stop, start, set voltage, bench PWM).
+  *   - pd_vbus_poll (PD build): scope trigger (dbg_trig), bench high-voltage
+  *     time cap, VBUS-lost and PPS shutdown checks.
   *
-  * LPUART1 is claimed by the UCPD peripheral and must not be used for
-  * serial printing during closed-loop operation.  Instead, use a JTAG/SWD
-  * debugger to inspect the "debug_log" global variable in real time:
-  *   - STM32CubeIDE: Expressions window → add "debug_log"
-  *   - STM32CubeIDE: Memory window → address of debug_log
-  *   - Any GDB client: "print debug_log" or "x/NNxw &debug_log"
-  * At 20 kHz, 512 samples = 25.6 ms of continuous capture per wrap.
+  * Telemetry is in RAM, read over SWD (`bu mem read`, `bu regulator status`):
+  * LPUART1 carries the UCPD tracer, not text.  debug_log is filled by the
+  * TIM7 PID ISR at 20 kHz; 512 samples = 25.6 ms per wrap.
   *
   * @param  argument: Not used
   * @retval None

@@ -37,202 +37,63 @@ extern "C" {
 #endif
 
 /* =========================================================================
- * SECTION 1: ANALOG INPUT PIN MAPPINGS (Voltage and Current Sense)
+ * SECTIONS 1-5: PINS
+ *
+ * Pin assignment, mode and label are final.ioc's; code uses the generated
+ * names in main.h (<LABEL>_Pin, <LABEL>_GPIO_Port).  What CubeMX cannot hold
+ * is documented here: the circuit behind each pin.
+ *
+ * Analog inputs (ADC channels and sequences: adc_monitor.c)
+ *   VD_MON  PA0  ADC1_IN1   V_out.  100 kΩ / 5.82 kΩ divider (output.kicad_sch).
+ *                           (final.ioc labelled PA0 "VS_MON" until 2026-12-18.)
+ *   IL_MON  PA1  COMP1_INP  Inductor current, peak current mode only (ADC1_IN2
+ *                           not converted).  U7 output, 5 mΩ shunt R5.
+ *                           INA293A1 (20 V/V) since 2026-12-09; INA281A2
+ *                           (50 V/V) originally, AD8410A 2026-11-22
+ *                           (IL_MON_GAIN_VV, IL_MON_ZERO_MV).
+ *   VS_MON  PA4  ADC2_IN17  V_in.  100 kΩ / 5.82 kΩ divider (input.kicad_sch).
+ *                           On ADC2: PA4 has no ADC1 channel (§8.5).
+ *   ID_MON  PC1  ADC2_IN7   I_out.  INA281A2 (U8), 12 mΩ shunt R6, 50 V/V.
+ *                           (ADC1_IN7 / ADC2_IN7: converted on ADC2.)
+ *   IS_MON  PB0  ADC3_IN12  I_in.  INA293A2 (U6), 5 mΩ shunt R25 (by
+ *                           inspection; the schematic's 2 mΩ is stale), 50 V/V.
+ *                           Also ADC1_IN15, which ADC1 converts but nobody reads.
+ *
+ * Comparator
+ *   PA6  COMP1_OUT  -> HRTIM EEV4 (dc-dc.kicad_sch); no label in final.ioc.
+ *
+ * Gate drive (HRTIM1, uP1966E drivers U1/U3, EPC2306/EPC2302 FETs)
+ *   PHASE_1_P  PA8   CHA1  Q1, input-side high side.   Buck: switches.  Boost: held on.
+ *   PHASE_1_N  PA9   CHA2  Q2, input-side low side, complementary to CHA1.
+ *   PHASE_2_P  PA10  CHB1  Q3, output-side high side.  Buck: held on.  Boost: switches.
+ *   PHASE_2_N  PA11  CHB2  Q4, output-side low side, complementary to CHB1.
+ *
+ * HRTIM fault inputs (active low; either one forces every HRTIM output off in
+ * hardware.  The FLT interrupts are armed only in RUNNING, regulator.c.)
+ *   VS_GOOD  PA12  FLT1  ADM1270 (U5) PWRGD, open drain, R31 100k to +3V3
+ *                        (power board J1.16).  High while the switched input
+ *                        rail VS > 4.60 V rising / < 4.46 V falling (R28 100k
+ *                        + R29 4.3k over R32 29k, 1.0 V ref, 30 mV hyst).  Low
+ *                        whenever INPUT_EN is low, on VIN over-voltage
+ *                        (> 57.7 V, OV divider R34/R35), or after an ADM1270
+ *                        current trip.
+ *   IS_GOOD  PA15  FLT2  ADM1270 (U5) ~FAULT, open drain, R30 100k to +3V3
+ *                        (J1.17).  Low after the ADM1270 shuts its FET off:
+ *                        > 9.8 A (49 mV across R25 5 mΩ, ISET = VCAP) for 2 ms
+ *                        (C_TIMER 20 nF), or > 20 A at once (~2 µs).  Latch-off:
+ *                        low until TIMER_OFF has recharged
+ *                        (ADM1270_COOLDOWN_MS) and INPUT_EN goes low -> high.
+ *
+ * Power path outputs (push-pull, low at reset)
+ *   INPUT_EN    PC7   ADM1270 enable, active high (input.kicad_sch).
+ *   OUTPUT_EN   PC8   output switch Q5/Q6, active high.
+ *   OUTPUT_DIS  PC9   VBUS discharge, active high: on in FAULT and IDLE.
+ *
+ * Bench (pd_bench_config.h, dbg_trig.h)
+ *   VCONN_CC1_EN  PA7   VCONN switch on CC1 (PB6), active high.
+ *   VCONN_CC2_EN  PB5   VCONN switch on CC2 (PB4), active high.
+ *   DBG_TRIG      PC10  scope trigger, active high.
  * =========================================================================*/
-
-/**
- * VD_MON — Output voltage sense (V_out)
- * MCU pin : PA0 / ADC1_IN1
- * Net     : VD_MON (output.kicad_sch)
- * Physical: 100 kΩ / 5.82 kΩ resistive divider from V_out rail
- * Dir     : Analog input
- * NOTE    : IOC labels PA0 as VS_MON — this is an IOC labeling error.
- *           The schematic (higher priority) confirms PA0 = VD_MON (§2.2).
- */
-#define PIN_VD_MON_PORT GPIOA
-#define PIN_VD_MON_PIN GPIO_PIN_0
-#define ADC_CHANNEL_VD_MON ADC_CHANNEL_1
-
-/**
- * IL_MON — Inductor current sense
- * MCU pin : PA1 / ADC1_IN2 (shared with COMP1_INP)
- * Net     : IL_MON (dc-dc.kicad_sch)
- * Physical: U7 output; 5 mΩ shunt (R5).  Was INA281A2 (50 V/V); AD8410A
- *           on an adapter since 2026-11-22 (IL_MON_GAIN_VV, IL_MON_ZERO_MV);
- *           MCP6C02T-020 test part since 2026-12-08 (IL_SENSE_DIFF)
- * Dir     : Analog input (also COMP1 non-inverting input)
- */
-#define PIN_IL_MON_PORT GPIOA
-#define PIN_IL_MON_PIN GPIO_PIN_1
-#define ADC_CHANNEL_IL_MON ADC_CHANNEL_2
-
-/**
- * IL_MON_ADC / IL_REF — differential inductor-current sense (IL_SENSE_DIFF)
- * PB12 / ADC1_IN11 : IL_MON again (the amplifier output, wired to PA1 too)
- * PB1  / OPAMP3_VOUT = ADC1_INP12 = ADC1_INN11 : IL_REF, to the amp's REF pin
- * ADC1 channel 11 in differential mode converts PB12 - PB1: VINN[i] is the
- * pin of ADCx_INP[i+1] (RM0440 Table 163).  PA1's own pair (channel 2) would
- * need PA2 (LPUART1_TX), and OPAMP1/2's outputs (PA2, PA6) are taken.
- */
-#define PIN_IL_ADC_PORT GPIOB
-#define PIN_IL_ADC_PIN GPIO_PIN_12
-#define PIN_IL_REF_PORT GPIOB
-#define PIN_IL_REF_PIN GPIO_PIN_1
-/** PB2 / OPAMP3_VINM0: OPAMP3's feedback, wired to the REF node after the
- *  isolation resistor (il_sense.c), with a small cap from PB1. */
-#define PIN_IL_FB_PORT GPIOB
-#define PIN_IL_FB_PIN GPIO_PIN_2
-
-/**
- * VS_MON_A4 — Input voltage sense (V_in)
- * MCU pin : PA4 / ADC2_IN17
- * Net     : VS_MON (input.kicad_sch)
- * Physical: 100 kΩ / 5.82 kΩ resistive divider from V_in rail
- * Dir     : Analog input
- * NOTE    : V_in is on ADC2 because PA4 is not available on ADC1 for
- *           this package (§8.5).
- */
-#define PIN_VS_MON_PORT GPIOA
-#define PIN_VS_MON_PIN GPIO_PIN_4
-#define ADC_CHANNEL_VS_MON ADC_CHANNEL_17
-
-/**
- * ID_MON — Output current sense (I_out, delivery current)
- * MCU pin : PC1 / ADC1_IN7
- * Net     : ID_MON (output.kicad_sch)
- * Physical: INA281A2 (U8) output; 12 mΩ shunt (R6), 50 V/V gain
- * Dir     : Analog input
- * Resolved: Round 3 Q2, confirmed from final.ioc pin labels (§3.3).
- */
-#define PIN_ID_MON_PORT GPIOC
-#define PIN_ID_MON_PIN GPIO_PIN_1
-#define ADC_CHANNEL_ID_MON ADC_CHANNEL_7
-
-/**
- * IS_MON — Input current sense (I_in, source current)
- * MCU pin : PB0 / ADC1_IN15
- * Net     : IS_MON (input.kicad_sch)
- * Physical: INA293A2 (U6) output; 5 mΩ shunt (R25, confirmed physical
- *           inspection), 50 V/V gain
- * Dir     : Analog input
- * Resolved: Round 3 Q2 + Q3 — R25 = 5 mΩ (schematic shows 2 mΩ, stale).
- */
-#define PIN_IS_MON_PORT GPIOB
-#define PIN_IS_MON_PIN GPIO_PIN_0
-#define ADC_CHANNEL_IS_MON ADC_CHANNEL_15
-
-/* =========================================================================
- * SECTION 2: COMPARATOR OUTPUT PIN
- * =========================================================================*/
-
-/**
- * COMP1_OUT — Comparator 1 output (routes to HRTIM EEV4)
- * MCU pin : PA6
- * Net     : COMP1_OUT (dc-dc.kicad_sch)
- * Physical: COMP1 output pin; connects HRTIM external event 4 (EEV4)
- * Dir     : Digital output (from COMP1 peripheral)
- */
-#define PIN_COMP1_OUT_PORT GPIOA
-#define PIN_COMP1_OUT_PIN GPIO_PIN_6
-
-/* =========================================================================
- * SECTION 3: HRTIM OUTPUT PIN MAPPINGS (Gate Drive Signals)
- * =========================================================================*/
-
-/**
- * PHASE_1_P (CHA1) — Timer A Output 1, input-side high-side FET drive
- * MCU pin : PA8 / HRTIM1_CHA1
- * Net     : PHASE_1_P (dc-dc.kicad_sch)
- * Physical: uP1966E (U1) high-side input; drives Q1 (EPC2306/EPC2302)
- * Dir     : Digital output (HRTIM-controlled)
- * Buck    : Switches (Set=Period, Reset=EEV4)
- * Boost   : Static HIGH (forced)
- */
-#define PIN_CHA1_PORT GPIOA
-#define PIN_CHA1_PIN GPIO_PIN_8
-
-/**
- * PHASE_1_N (CHA2) — Timer A Output 2, input-side low-side FET drive
- * MCU pin : PA9 / HRTIM1_CHA2
- * Net     : PHASE_1_N (dc-dc.kicad_sch)
- * Physical: uP1966E (U1) low-side input; drives Q2 (EPC2306/EPC2302)
- * Dir     : Digital output (HRTIM-controlled, complementary to CHA1)
- */
-#define PIN_CHA2_PORT GPIOA
-#define PIN_CHA2_PIN GPIO_PIN_9
-
-/**
- * PHASE_2_P (CHB1) — Timer B Output 1, output-side high-side FET drive
- * MCU pin : PA10 / HRTIM1_CHB1
- * Net     : PHASE_2_P (dc-dc.kicad_sch)
- * Physical: uP1966E (U3) high-side input; drives Q3 (EPC2306/EPC2302)
- * Dir     : Digital output (HRTIM-controlled)
- * Buck    : Static HIGH (forced)
- * Boost   : Switches (Set=EEV4, Reset=Period)
- */
-#define PIN_CHB1_PORT GPIOA
-#define PIN_CHB1_PIN GPIO_PIN_10
-
-/**
- * PHASE_2_N (CHB2) — Timer B Output 2, output-side low-side FET drive
- * MCU pin : PA11 / HRTIM1_CHB2
- * Net     : PHASE_2_N (dc-dc.kicad_sch)
- * Physical: uP1966E (U3) low-side input; drives Q4 (EPC2306/EPC2302)
- * Dir     : Digital output (HRTIM-controlled, complementary to CHB1)
- */
-#define PIN_CHB2_PORT GPIOA
-#define PIN_CHB2_PIN GPIO_PIN_11
-
-/* =========================================================================
- * SECTION 4: HRTIM FAULT INPUT PIN MAPPINGS
- * =========================================================================*/
-
-/**
- * VS_GOOD — Input power-good (HRTIM FLT1)
- * MCU pin : PA12 / HRTIM1_FLT1  (power board J1.16)
- * Net     : VS_GOOD = ADM1270 (U5) PWRGD, open-drain, R31 100k to +3V3
- * Physical: High when the switched input rail VS is above the FB_PG
- *           threshold: VS > 4.60 V rising / < 4.46 V falling
- *           (R28 100k + R29 4.3k over R32 29k, 1.0 V ref, 30 mV hyst).
- *           LOW whenever INPUT_EN is low (VS off), on VIN over-voltage
- *           (> 57.7 V, OV divider R34/R35), or after an ADM1270 current trip.
- * Dir     : Digital input, active-low (fault asserts when input goes LOW)
- * Effect  : Any assertion forces ALL HRTIM outputs to safe state (all FETs off)
- * Note    : Only meaningful while the input path is enabled, so the FLT
- *           interrupts are armed only in RUNNING (see regulator.c).
- */
-#define PIN_VS_GOOD_PORT GPIOA
-#define PIN_VS_GOOD_PIN GPIO_PIN_12
-
-/**
- * IS_GOOD — Input over-current latch (HRTIM FLT2)
- * MCU pin : PA15 / HRTIM1_FLT2  (power board J1.17)
- * Net     : IS_GOOD = ADM1270 (U5) ~FAULT, open-drain, R30 100k to +3V3
- * Physical: Pulled LOW when the ADM1270 shuts its FET off after an SOA
- *           over-current: > 9.8 A (49 mV across R25 5 mΩ, ISET=VCAP) for
- *           2 ms (C_TIMER 20 nF), or > 20 A instantly (severe OC, ~2 µs).
- *           Latch-off mode (~FAULT not tied to ENABLE): stays low until
- *           TIMER_OFF has recharged (ADM1270_COOLDOWN_MS) AND INPUT_EN is
- *           toggled low → high.
- * Dir     : Digital input, active-low (fault asserts when input goes LOW)
- */
-#define PIN_IS_GOOD_PORT GPIOA
-#define PIN_IS_GOOD_PIN GPIO_PIN_15
-
-/* =========================================================================
- * SECTION 5: POWER PATH CONTROL GPIO
- * =========================================================================*/
-
-/**
- * INPUT_EN — Enables input power path
- * MCU pin : PC7
- * Net     : INPUT_EN (input.kicad_sch)
- * Physical: ADM1270 gate control enable signal, active HIGH (confirmed)
- * Dir     : GPIO output
- * Usage   : Assert HIGH before enabling switching; deassert on fault/shutdown.
- */
-#define PIN_INPUT_EN_PORT GPIOC
-#define PIN_INPUT_EN_PIN GPIO_PIN_7
 
 /**
  * ADM1270_COOLDOWN_MS — Minimum INPUT_EN low time after an ADM1270 current
@@ -250,28 +111,6 @@ extern "C" {
  * VIN, VIN over-voltage, or the ADM1270 tripped charging VS (short on VS).
  */
 #define INPUT_PGOOD_TIMEOUT_MS 50u
-
-/**
- * OUTPUT_EN — Enables output power path
- * MCU pin : PC8
- * Net     : OUTPUT_EN
- * Physical: Output path enable signal, active HIGH (confirmed)
- * Dir     : GPIO output
- * Usage   : Assert HIGH before switching; deassert on fault/shutdown.
- */
-#define PIN_OUTPUT_EN_PORT GPIOC
-#define PIN_OUTPUT_EN_PIN GPIO_PIN_8
-
-/**
- * OUTPUT_DIS — Discharges output path
- * MCU pin : PC9
- * Net     : OUTPUT_DIS
- * Physical: Output path discharge signal, active HIGH (confirmed)
- * Dir     : GPIO output
- * Usage   : Assert (HIGH) during FAULT and IDLE states to bleed VBUS.
- */
-#define PIN_OUTPUT_DIS_PORT GPIOC
-#define PIN_OUTPUT_DIS_PIN GPIO_PIN_9
 
 /* =========================================================================
  * SECTION 6: HRTIM TIMING CONSTANTS
@@ -1653,17 +1492,13 @@ _Static_assert(PID_EXECUTION_RATE_HZ >= 1000u &&
                "PID_EXECUTION_RATE_HZ out of valid range [1000, 500000]");
 
 /**
- * TIM7_PRESCALER — TIM7 prescaler register value (PSC).
- * Units  : register value (0 = ÷1)
- */
-#define TIM7_PRESCALER 0u
-
-/**
- * TIM7_PERIOD_COUNTS — TIM7 auto-reload register value (ARR).
+ * TIM7_PERIOD_COUNTS — The TIM7 auto-reload value PID_EXECUTION_RATE_HZ
+ * needs, with PSC 0 and TIM7 clocked at SYSCLK (APB1 ÷1).
  * Units  : timer counts
  * Derive : ARR = SYSCLK_HZ / PID_EXECUTION_RATE_HZ − 1
  *          = 170e6 / 20e3 − 1 = 8499. (§8.2)
- *          Period = (0+1)(8499+1)/SYSCLK_HZ = 8500/170e6 = 50 µs = 20 kHz ✓
+ * The registers are set by final.ioc (TIM7.Period = 8499) through
+ * MX_TIM7_Init; regulator_init stops in Error_Handler if they differ.
  */
 #define TIM7_PERIOD_COUNTS ((SYSCLK_HZ / PID_EXECUTION_RATE_HZ) - 1u)
 
@@ -2061,82 +1896,27 @@ _Static_assert(BATTERY_CEILING_MAX_MV * OVP_RELATIVE_PCT / 100u < 40000u,
  *                    board's 3V3 rail was down and IL_MON idled at 0.53 V.)
  * Old part: -DIL_MON_GAIN_VV=50 -DIL_MON_ZERO_MV=0 (DAC_COUNTS_PER_AMP 310).
  * 2026-12-09: INA293A1 (20 V/V, 0 V at 0 A, one direction only): the
- * defaults, IL_SENSE_DIFF 0, gain 20, zero 0 (DAC_COUNTS_PER_AMP 124).
+ * defaults: gain 20, zero 0 (DAC_COUNTS_PER_AMP 124).
  *
- * 2026-12-08: test part MCP6C02T-020 in the AD8410A's place (IL_SENSE_DIFF).
- * Its 0 A output is its REF pin, which the MCU drives (il_sense.c): DAC3 CH2
- * -> OPAMP3 (PB1 out, PB2 feedback from the REF node after an isolation
- * resistor) -> REF.  IL_MON_ZERO_MV is then IL_REF_MV.
- * AD8410A again: -DIL_SENSE_DIFF=0.
- * From DS20006129B (rev B, 2018-2019, a third-party mirror copy): G_DM 20 V/V
- * for -020 (Table 1-2); REF range 0 to VDD - 1.25 V; REF needs a low-impedance
- * source (RWR <= 1 ohm, op-amp buffer >= 1 MHz, 5.1.6): OPAMP3's GBW is
- * 13 MHz typ.  Not checked on the bench:
- *   - VIP (R5's common mode is SW2) must stay at 3.0-65 V (HV POR off below
- *     1.7-1.95 V) and slew under +-25 V/us.  SW2 goes to 0 V at each output
- *     bootstrap refresh and in boost, with fast GaN edges.
- *   - BW 500 kHz, chopping at 25 kHz: slow against a 200 kHz ramp.
- * G474 OPAMP: CLOAD <= 50 pF, ILOAD <= 500 uA (DS12288 Table 80), so no
- * large bypass capacitor directly on PB1.
+ * 2026-12-08: an MCP6C02T-020 with an MCU-driven REF and a differential ADC1
+ * conversion (IL_SENSE_DIFF, il_sense.c) was tried in the AD8410A's place and
+ * was not viable on R5 (bench/results/2026-12-08/il-mcp6c02); that code was
+ * removed 2026-12-18 (last in commit 6ad12bd).
  */
-/** IL_SENSE_DIFF — 1: MCP6C02T-020 with MCU-driven REF and a differential
- *  ADC1 conversion of IL_MON against that REF (il_sense.h).  0: single-ended
- *  IL_MON (COMP1 only), the INA293A1 since 2026-12-09.  The MCP6C02 was not
- *  viable on R5 (bench/results/2026-12-08/il-mcp6c02). */
-#ifndef IL_SENSE_DIFF
-#define IL_SENSE_DIFF 0u
-#endif
-/** IL_REF_MV — the REF level (0 A output).  Mid-supply: the G4's differential
- *  ADC wants both inputs near VREF+/2 (RM0440 21.4.7), and it leaves equal
- *  swing for current in both directions. */
-#ifndef IL_REF_MV
-#define IL_REF_MV 1650u
-#endif
-/** IL_AMP_VDD_MV — the MCP6C02T's VDD (assumed the 3V3 rail).  Its REF range
- *  ends at VDD - 1.25 V (DS20006129B Table 1-2, VRH): 2050 mV at 3.3 V. */
-#ifndef IL_AMP_VDD_MV
-#define IL_AMP_VDD_MV 3300u
-#endif
-#define IL_REF_MAX_MV (IL_AMP_VDD_MV - 1250u)
-#if IL_SENSE_DIFF && (IL_REF_MV > IL_REF_MAX_MV)
-#error "IL_REF_MV is above the MCP6C02's REF range (VDD - 1.25 V)"
-#endif
 #ifndef IL_MON_GAIN_VV
 #define IL_MON_GAIN_VV 20u
 #endif
-/** IL_ZERO_TRIM_MV — the MCP6C02's 0 A output against REF [mV, signed]
- *  (IL_SENSE_DIFF).  Bench 2026-12-08, SW2 biased to 4.8 V, no switching: the
- *  differential ADC read 2038 against 2048 (-10 counts, 1.611 mV each), i.e.
- *  -16 mV / -160 mA, steady to +-6 mA over three reads.  Applied to the ADC's
- *  zero (il_sense_zero_counts) and to COMP1's (IL_MON_ZERO_MV); the split
- *  between the amp's offset, OPAMP3's and the ADC's own differential offset
- *  was not measured, so the two can differ by the ADC's share. */
-#ifndef IL_ZERO_TRIM_MV
-#define IL_ZERO_TRIM_MV (-16)
-#endif
 #ifndef IL_MON_ZERO_MV
-#if IL_SENSE_DIFF
-#define IL_MON_ZERO_MV ((uint32_t)((int32_t)IL_REF_MV + (IL_ZERO_TRIM_MV)))
-#else
 /* INA293A1 (20 V/V, unidirectional, 0 V at 0 A); 1636 for the AD8410A. */
 #define IL_MON_ZERO_MV 0u
-#endif
 #endif
 
 /** IL_MON_ZERO_DAC_COUNTS — DAC3 code at IL_MON's 0 A level (3.3 V ref). */
 #define IL_MON_ZERO_DAC_COUNTS ((IL_MON_ZERO_MV * DAC_FULL_SCALE_COUNTS + 1650u) / 3300u)
 
 /** IL_ZERO_SEARCH_COUNTS — il_zero_measure's window either side of
- *  IL_MON_ZERO_DAC_COUNTS (+-1.6 A at 124 counts/A).  With the MCP6C02
- *  (IL_SENSE_DIFF) +-40 (+-0.32 A): at a start SW2, the amp's VIP, is under its
- *  3 V minimum (HV POR below 1.7-1.95 V) and IL_MON sits 0.2-0.4 V under REF
- *  (bench 2026-12-08), so a wide search would latch that as the zero; the
- *  narrow one fails and IL_MON_ZERO_DAC_COUNTS (with IL_ZERO_TRIM_MV) stands. */
-#if IL_SENSE_DIFF
-#define IL_ZERO_SEARCH_COUNTS 40u
-#else
+ *  IL_MON_ZERO_DAC_COUNTS (+-1.6 A at 124 counts/A). */
 #define IL_ZERO_SEARCH_COUNTS 200u
-#endif
 
 /**
  * DAC_COUNTS_PER_AMP — DAC counts per ampere of peak inductor current.

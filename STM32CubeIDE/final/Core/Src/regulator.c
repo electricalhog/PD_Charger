@@ -65,7 +65,6 @@
 #include "buck_ccm.h"
 #include "slope_comp.h"
 #include "adc_monitor.h"
-#include "il_sense.h"
 #include "pd_interface.h"
 #include "debug_log.h"
 #include "main.h"           /* hhrtim1, hdac3, htim6, htim7, hcomp1 handles */
@@ -82,7 +81,7 @@
 #if OUTPUT_EN_SHARED_WITH_TCPP
 #define OUTPUT_EN_WRITE(state) ((void)(state))
 #else
-#define OUTPUT_EN_WRITE(state) HAL_GPIO_WritePin(PIN_OUTPUT_EN_PORT, PIN_OUTPUT_EN_PIN, (state))
+#define OUTPUT_EN_WRITE(state) HAL_GPIO_WritePin(OUTPUT_EN_GPIO_Port, OUTPUT_EN_Pin, (state))
 #endif
 
 /* OUTPUT_DIS discharges VBUS after the output switch.  In the battery-load
@@ -91,10 +90,10 @@
 #if defined(BATTERY_LOAD) && (BATTERY_LOAD)
 #define BATTERY 1u
 #define OUTPUT_DIS_WRITE(state) \
-    ((void)(state), HAL_GPIO_WritePin(PIN_OUTPUT_DIS_PORT, PIN_OUTPUT_DIS_PIN, GPIO_PIN_RESET))
+    ((void)(state), HAL_GPIO_WritePin(OUTPUT_DIS_GPIO_Port, OUTPUT_DIS_Pin, GPIO_PIN_RESET))
 #else
 #define BATTERY 0u
-#define OUTPUT_DIS_WRITE(state) HAL_GPIO_WritePin(PIN_OUTPUT_DIS_PORT, PIN_OUTPUT_DIS_PIN, (state))
+#define OUTPUT_DIS_WRITE(state) HAL_GPIO_WritePin(OUTPUT_DIS_GPIO_Port, OUTPUT_DIS_Pin, (state))
 #endif
 
 /* Outputs of the buck switching leg (Timer A).  Both outputs are always
@@ -1764,8 +1763,6 @@ static void record_fault_snapshot(uint32_t v_out_mv, uint32_t v_in_mv, uint32_t 
 
 void regulator_init(void)
 {
-    dbg_trig_init();   /* PC10 scope trigger, low (dbg_trig.h) */
-
     /* --- Step 1: Reconfigure HRTIM output fault levels and enable fault
      *             response on Timer A and Timer B (§5.5, §10.1).
      *  CubeMX sets FaultLevel = NONE and FaultEnable = NONE — this must
@@ -1796,7 +1793,6 @@ void regulator_init(void)
     DWT->CTRL  |= DWT_CTRL_CYCCNTENA_Msk;
 
     /* --- Step 5: Initialise ADC subsystem --- */
-    il_sense_ref_init();                       /* IL amp REF up first (IL_SENSE_DIFF) */
     adc_monitor_init();
     adc_monitor_awd_init();                    /* interrupt armed by regulator_start */
     adc_monitor_start_adc1_dma();              /* waits for HRTIM ADC trigger 1 */
@@ -1805,13 +1801,15 @@ void regulator_init(void)
      *             NVIC priority 0, does NOT start TIM6 yet)              --- */
     slope_comp_init();
 
-    /* --- Step 7: Configure TIM7 (PID) for 20 kHz --- */
-    TIM7->PSC = TIM7_PRESCALER;
-    TIM7->ARR = TIM7_PERIOD_COUNTS;
-    TIM7->EGR = TIM_EGR_UG;   /* force update event to load PSC/ARR */
-
-    /* TODO(debug): During bring-up, verify TIM7 period by scoping a GPIO
-     * toggled in regulator_pid_tim7_isr().  Expect ~50 µs (20 kHz). */
+    /* --- Step 7: TIM7 (PID).  PSC 0 and ARR 8499 (20 kHz at 170 MHz) come
+     *             from final.ioc via MX_TIM7_Init; stop here if the .ioc and
+     *             PID_EXECUTION_RATE_HZ, which the loop gains assume, disagree.
+     *             The NVIC is set here, not in final.ioc: CubeMX would
+     *             generate its own TIM7_DAC_IRQHandler over the PID one. --- */
+    if (TIM7->PSC != 0u || TIM7->ARR != TIM7_PERIOD_COUNTS)
+    {
+        Error_Handler();   /* gate outputs are not enabled yet */
+    }
     HAL_NVIC_SetPriority(TIM7_DAC_IRQn, NVIC_PRIORITY_PID_TIM7, 0u);
     HAL_NVIC_EnableIRQ(TIM7_DAC_IRQn);
 
@@ -1856,7 +1854,7 @@ void regulator_init(void)
     pd_interface_init();
 
     /* --- Step 13: Power path GPIO — ensure both paths are disabled at init --- */
-    HAL_GPIO_WritePin(PIN_INPUT_EN_PORT,  PIN_INPUT_EN_PIN,  GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(INPUT_EN_GPIO_Port,  INPUT_EN_Pin,  GPIO_PIN_RESET);
     OUTPUT_EN_WRITE(GPIO_PIN_RESET);
     OUTPUT_DIS_WRITE(GPIO_PIN_SET);
 
@@ -1881,8 +1879,8 @@ void regulator_init(void)
  * back.  Bench 2026-11-22: 2083 against IL_MON_ZERO_DAC_COUNTS 2031, i.e.
  * COMP1 saw 0.42 A more than flowed and peak current mode ran its average
  * that much under the command.  Each code: 4 us to settle, 8 reads, majority.
- * Only CH1's half of DAC3_CR is touched: CH2 is the IL amp's REF (il_sense.h),
- * and switching it off would move the 0 A level being searched for.
+ * Only CH1's half of DAC3_CR is touched (CH2 was the MCP6C02's REF until
+ * 2026-12-18 and is unused now).
  */
 #define DAC3_CR_CH2_HALF 0xFFFF0000u
 static uint32_t il_zero_measure(void)
@@ -1985,7 +1983,7 @@ void regulator_start(void)
      * The synchronized ADC2 ring runs from init (the HRTIM counters run
      * while IDLE), so the last scans, taken in the 2 ms above, give mode
      * selection a valid V_in reading.                                     */
-    (void)adc_monitor_update(VOUT_MEDIAN_SAMPLES);
+    (void)adc_monitor_update();
 
     /* --- No input: stay IDLE (2026-11-09) ---
      * VS_GOOD passed above, but on 2026-11-09 a start 136 ms after boot
@@ -2326,7 +2324,7 @@ static uint32_t battery_measure_pack(void)
 {
     OUTPUT_EN_WRITE(GPIO_PIN_SET);
     HAL_Delay(BATTERY_MEASURE_MS);
-    const uint32_t raw = adc_monitor_update(VOUT_MEDIAN_SAMPLES);
+    const uint32_t raw = adc_monitor_update();
     OUTPUT_EN_WRITE(GPIO_PIN_RESET);
     return (raw * VD_MON_FULL_SCALE_MV) / ADC_FULL_SCALE_COUNTS;
 }
@@ -2552,7 +2550,7 @@ RegulatorBenchResult regulator_bench_pwm(bool on)
     {
         return REGULATOR_BENCH_NOT_IDLE;
     }
-    if (HAL_GPIO_ReadPin(PIN_INPUT_EN_PORT, PIN_INPUT_EN_PIN) == GPIO_PIN_SET)
+    if (HAL_GPIO_ReadPin(INPUT_EN_GPIO_Port, INPUT_EN_Pin) == GPIO_PIN_SET)
     {
         return REGULATOR_BENCH_INPUT_PATH_ON;
     }
@@ -2600,7 +2598,7 @@ RegulatorBenchResult regulator_bench_ccm_pwm(uint32_t t_on_ns, uint32_t fsw_khz)
     {
         return REGULATOR_BENCH_NOT_IDLE;
     }
-    if (HAL_GPIO_ReadPin(PIN_INPUT_EN_PORT, PIN_INPUT_EN_PIN) == GPIO_PIN_SET)
+    if (HAL_GPIO_ReadPin(INPUT_EN_GPIO_Port, INPUT_EN_Pin) == GPIO_PIN_SET)
     {
         return REGULATOR_BENCH_INPUT_PATH_ON;
     }
@@ -3020,7 +3018,7 @@ CCM_FUNC void regulator_pid_tim7_isr(void)
      * trimmed mean of the last ADC_SYNC_AVG_SCANS VS_MON samples, taken at
      * the same instants.                                                  */
     const uint32_t cyc_poll = DWT->CYCCNT;
-    regulator_vout_est_raw = adc_monitor_update(VOUT_MEDIAN_SAMPLES);   /* also V_in and the currents */
+    regulator_vout_est_raw = adc_monitor_update();   /* also V_in and the currents */
     cyc_record(regulator_cyc_vin_poll, DWT->CYCCNT - cyc_poll);
     PCP(2);
     uint32_t v_in_mv = adc_measurements.v_in_mv;
@@ -4710,12 +4708,12 @@ static void hrtim_fault_irq_rearm(void)
  */
 static bool vs_good(void)
 {
-    return HAL_GPIO_ReadPin(PIN_VS_GOOD_PORT, PIN_VS_GOOD_PIN) == GPIO_PIN_SET;
+    return HAL_GPIO_ReadPin(VS_GOOD_GPIO_Port, VS_GOOD_Pin) == GPIO_PIN_SET;
 }
 
 static bool is_good(void)
 {
-    return HAL_GPIO_ReadPin(PIN_IS_GOOD_PORT, PIN_IS_GOOD_PIN) == GPIO_PIN_SET;
+    return HAL_GPIO_ReadPin(IS_GOOD_GPIO_Port, IS_GOOD_Pin) == GPIO_PIN_SET;
 }
 
 /**
@@ -4730,7 +4728,7 @@ static bool is_good(void)
  */
 static bool input_path_power_up(RegulatorFaultSource *failure)
 {
-    HAL_GPIO_WritePin(PIN_INPUT_EN_PORT, PIN_INPUT_EN_PIN, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(INPUT_EN_GPIO_Port, INPUT_EN_Pin, GPIO_PIN_SET);
 
     uint32_t t0 = HAL_GetTick();
     while (!vs_good() && is_good() && (HAL_GetTick() - t0) < INPUT_PGOOD_TIMEOUT_MS)
@@ -5151,7 +5149,7 @@ static void hrtim_disable_all_outputs(void)
  */
 static void power_path_enable(void)
 {
-    HAL_GPIO_WritePin(PIN_INPUT_EN_PORT,  PIN_INPUT_EN_PIN,  GPIO_PIN_SET);
+    HAL_GPIO_WritePin(INPUT_EN_GPIO_Port,  INPUT_EN_Pin,  GPIO_PIN_SET);
     /* OUTPUT_EN stays low here: the PID ISR (step 4c) connects VBUS once
      * V_out is regulating, if OUTPUT_SWITCH_ENABLED (regulator_config.h). */
     switch_pulse_cancel();
@@ -5167,7 +5165,7 @@ static void power_path_disable(void)
 {
     switch_pulse_cancel();
     output_switch_on = false;
-    HAL_GPIO_WritePin(PIN_INPUT_EN_PORT,  PIN_INPUT_EN_PIN,  GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(INPUT_EN_GPIO_Port,  INPUT_EN_Pin,  GPIO_PIN_RESET);
     OUTPUT_EN_WRITE(GPIO_PIN_RESET);
     OUTPUT_DIS_WRITE(GPIO_PIN_SET);   /* discharge VBUS (never in the battery-load build) */
 }
