@@ -307,8 +307,9 @@ float buck_ccm_exit_seed_ma(float i_avg_ma, float i_newest_ma, bool handover, fl
 
 /* ---- Buck CCM peak current mode (plans/peak-current-mode.md, regulator.c step 6c) ----
  * COMP1 (IL_MON against DAC3 CH1) ends Q1 through EEV4.  The DAC is a falling sawtooth from the period start
- * (Timer E), so the level COMP1 meets at time t is reset - m_a t.  The AD8410A holds IL_MON for ~1-1.7 us after
- * an SW2 step (bench 2026-11-22), so Q4's refresh runs every second period: in that period COMP1 is blind and
+ * (Timer E), so the level COMP1 meets at time t is reset - m_a t.  The IL_MON amplifier holds for ~1-1.7 us after
+ * an SW2 step (measured with the AD8410A, bench 2026-11-22; the INA293A1 fitted since 2026-12-09 was not measured
+ * for this), so Q4's refresh runs every second period: in that period COMP1 is blind and
  * Timer B CMP1 ends Q1 at the tracked on-time; in the other COMP1 does.  Q2 still turns on a dead time after the
  * CMP2 backstop (Timer C), so the backstop is the tracked on-time plus a margin, never a loose bound. */
 typedef struct
