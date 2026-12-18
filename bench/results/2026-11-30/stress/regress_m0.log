@@ -1,0 +1,93 @@
+              pps 5000 RUNNING  v=4915 sink=4920 tgt=5000 ccm=0 ent=0 ex=0/NONE icmd=273 iout=166 on=388 ev=['request', 'contract'] ok
+              pps 6000 RUNNING  v=5967 sink=5886 tgt=6000 ccm=0 ent=0 ex=0/NONE icmd=316 iout=205 on=471 ev=['request', 'contract'] ok
+              pps 7000 RUNNING  v=7019 sink=6900 tgt=7000 ccm=0 ent=0 ex=0/NONE icmd=367 iout=244 on=549 ev=['request', 'contract'] ok
+              pps 8000 RUNNING  v=7933 sink=7830 tgt=8000 ccm=0 ent=0 ex=0/NONE icmd=404 iout=283 on=632 ev=['request', 'contract'] ok
+              pps 9000 RUNNING  v=8985 sink=8790 tgt=9000 ccm=0 ent=0 ex=0/NONE icmd=443 iout=322 on=719 ev=['request', 'contract'] ok
+             pps 10000 RUNNING  v=9951 sink=9762 tgt=10000 ccm=0 ent=0 ex=0/NONE icmd=471 iout=361 on=811 ev=['request', 'contract'] ok
+             pps 11000 RUNNING  v=10934 sink=10758 tgt=11000 ccm=0 ent=0 ex=0/NONE icmd=510 iout=401 on=907 ev=['request', 'contract'] ok
+             pps 12000 RUNNING  v=12004 sink=11748 tgt=12000 ccm=0 ent=0 ex=0/NONE icmd=545 iout=441 on=1006 ev=['request', 'contract'] ok
+             pps 13000 RUNNING  v=12918 sink=12774 tgt=13000 ccm=0 ent=0 ex=0/NONE icmd=581 iout=481 on=1120 ev=['request', 'contract'] ok
+             pps 14000 RUNNING  v=13970 sink=13752 tgt=14000 ccm=0 ent=0 ex=0/NONE icmd=589 iout=522 on=1242 ev=['request', 'contract'] ok
+             pps 15000 RUNNING  v=14901 sink=14724 tgt=15000 ccm=0 ent=0 ex=0/NONE icmd=636 iout=561 on=1400 ev=['request', 'contract'] ok
+             pps 16000 RUNNING  v=16091 sink=15720 tgt=16000 ccm=0 ent=0 ex=0/NONE icmd=687 iout=600 on=1568 ev=['request', 'contract'] ok
+             pps 17000 RUNNING  v=17040 sink=16596 tgt=17000 ccm=0 ent=0 ex=0/NONE icmd=707 iout=639 on=1752 ev=['request', 'contract'] ok
+             pps 18000 RUNNING  v=18126 sink=17616 tgt=18000 ccm=0 ent=0 ex=0/NONE icmd=733 iout=679 on=1971 ev=['request', 'contract'] ok
+             pps 19000 RUNNING  v=18989 sink=18702 tgt=19000 ccm=0 ent=0 ex=0/NONE icmd=783 iout=719 on=2268 ev=['request', 'contract'] ok
+             pps 20000 RUNNING  v=19886 sink=19566 tgt=20000 ccm=0 ent=0 ex=0/NONE icmd=847 iout=761 on=2681 ev=['request', 'contract'] ok
+             pps 21000 RUNNING  v=21041 sink=None tgt=21000 ccm=0 ent=0 ex=0/NONE icmd=942 iout=800 on=3256 ev=['request', 'warn', 'contract'] ok
+             pps 21000 RUNNING  v=20679 sink=None tgt=21000 ccm=0 ent=0 ex=0/NONE icmd=946 iout=801 on=3309 ev=['request', 'contract'] ok
+             pps 20000 RUNNING  v=20127 sink=19626 tgt=20000 ccm=0 ent=0 ex=0/NONE icmd=839 iout=801 on=2677 ev=['request', 'contract'] ok
+             pps 19000 RUNNING  v=19023 sink=18570 tgt=19000 ccm=0 ent=0 ex=0/NONE icmd=782 iout=777 on=2267 ev=['request', 'contract'] ok
+             pps 18000 RUNNING  v=17937 sink=17766 tgt=18000 ccm=0 ent=0 ex=0/NONE icmd=738 iout=737 on=1975 ev=['request', 'contract'] ok
+             pps 17000 RUNNING  v=16954 sink=16656 tgt=17000 ccm=0 ent=0 ex=0/NONE icmd=697 iout=698 on=1751 ev=['request', 'contract'] ok
+             pps 16000 RUNNING  v=16057 sink=15678 tgt=16000 ccm=0 ent=0 ex=0/NONE icmd=680 iout=659 on=1566 ev=['request', 'contract'] ok
+             pps 15000 RUNNING  v=14970 sink=14772 tgt=15000 ccm=0 ent=0 ex=0/NONE icmd=639 iout=561 on=1402 ev=['detach', 'attach', 'caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+             pps 14000 RUNNING  v=13987 sink=13770 tgt=14000 ccm=0 ent=0 ex=0/NONE icmd=602 iout=561 on=1249 ev=['request', 'contract'] ok
+             pps 13000 RUNNING  v=12952 sink=12738 tgt=13000 ccm=0 ent=0 ex=0/NONE icmd=574 iout=542 on=1121 ev=['request', 'contract'] ok
+             pps 12000 RUNNING  v=11900 sink=11820 tgt=12000 ccm=0 ent=0 ex=0/NONE icmd=540 iout=500 on=1013 ev=['request', 'contract'] ok
+             pps 11000 RUNNING  v=10952 sink=10782 tgt=11000 ccm=0 ent=0 ex=0/NONE icmd=516 iout=460 on=905 ev=['request', 'contract'] ok
+             pps 10000 RUNNING  v=9951 sink=9786 tgt=10000 ccm=0 ent=0 ex=0/NONE icmd=472 iout=420 on=806 ev=['request', 'contract'] ok
+              pps 9000 RUNNING  v=8882 sink=8766 tgt=9000 ccm=0 ent=0 ex=0/NONE icmd=446 iout=381 on=712 ev=['request', 'contract'] ok
+              pps 8000 RUNNING  v=7985 sink=7818 tgt=8000 ccm=0 ent=0 ex=0/NONE icmd=404 iout=343 on=630 ev=['request', 'contract'] ok
+              pps 7000 RUNNING  v=6985 sink=6882 tgt=7000 ccm=0 ent=0 ex=0/NONE icmd=381 iout=303 on=547 ev=['request', 'contract'] ok
+              pps 6000 RUNNING  v=5967 sink=5946 tgt=6000 ccm=0 ent=0 ex=0/NONE icmd=326 iout=263 on=464 ev=['request', 'contract'] ok
+              pps 5000 RUNNING  v=4260 sink=4956 tgt=5000 ccm=0 ent=0 ex=0/NONE icmd=281 iout=225 on=391 ev=['request', 'contract'] V_OUT_OFF
+              pps 9000 RUNNING  v=9141 sink=8766 tgt=9000 ccm=0 ent=0 ex=0/NONE icmd=434 iout=320 on=716 ev=['request', 'contract'] ok
+              pps 9020 RUNNING  v=9158 sink=8790 tgt=9020 ccm=0 ent=0 ex=0/NONE icmd=428 iout=322 on=712 ev=['request', 'contract'] ok
+              pps 9040 RUNNING  v=8882 sink=8820 tgt=9040 ccm=0 ent=0 ex=0/NONE icmd=446 iout=323 on=710 ev=['request', 'contract'] ok
+              pps 9100 RUNNING  v=9003 sink=8934 tgt=9100 ccm=0 ent=0 ex=0/NONE icmd=440 iout=324 on=723 ev=['request', 'contract'] ok
+              pps 9000 RUNNING  v=8951 sink=8838 tgt=9000 ccm=0 ent=0 ex=0/NONE icmd=433 iout=324 on=716 ev=['request', 'contract'] ok
+              pps 8980 RUNNING  v=9106 sink=8784 tgt=8980 ccm=0 ent=0 ex=0/NONE icmd=449 iout=324 on=714 ev=['request', 'contract'] ok
+              pps 8900 RUNNING  v=9003 sink=8748 tgt=8900 ccm=0 ent=0 ex=0/NONE icmd=437 iout=324 on=706 ev=['request', 'contract'] ok
+              pps 9000 RUNNING  v=9089 sink=8784 tgt=9000 ccm=0 ent=0 ex=0/NONE icmd=444 iout=324 on=708 ev=['request', 'contract'] ok
+             pps 11620 RUNNING  v=11659 sink=11352 tgt=11620 ccm=0 ent=0 ex=0/NONE icmd=532 iout=426 on=971 ev=['request', 'contract'] ok
+              pps 8080 RUNNING  v=8192 sink=7950 tgt=8080 ccm=0 ent=0 ex=0/NONE icmd=413 iout=346 on=638 ev=['request', 'contract'] ok
+             pps 13080 RUNNING  v=13056 sink=12798 tgt=13080 ccm=0 ent=0 ex=0/NONE icmd=562 iout=485 on=1130 ev=['request', 'contract'] ok
+             pps 18320 RUNNING  v=18351 sink=18042 tgt=18320 ccm=0 ent=0 ex=0/NONE icmd=762 iout=690 on=2062 ev=['request', 'contract'] ok
+              pps 5980 RUNNING  v=6036 sink=5910 tgt=5980 ccm=0 ent=0 ex=0/NONE icmd=325 iout=264 on=467 ev=['request', 'contract'] ok
+              pps 6480 RUNNING  v=6605 sink=6396 tgt=6480 ccm=0 ent=0 ex=0/NONE icmd=350 iout=264 on=505 ev=['request', 'contract'] ok
+             pps 15960 RUNNING  v=15902 sink=15756 tgt=15960 ccm=0 ent=0 ex=0/NONE icmd=678 iout=598 on=1563 ev=['request', 'contract'] ok
+              pps 6920 RUNNING  v=6743 sink=6798 tgt=6920 ccm=0 ent=0 ex=0/NONE icmd=362 iout=300 on=540 ev=['request', 'contract'] ok
+             pps 12480 RUNNING  v=12504 sink=12198 tgt=12480 ccm=0 ent=0 ex=0/NONE icmd=554 iout=461 on=1064 ev=['request', 'contract'] ok
+             pps 16920 RUNNING  v=17023 sink=16686 tgt=16920 ccm=0 ent=0 ex=0/NONE icmd=699 iout=636 on=1735 ev=['request', 'contract'] ok
+              pps 6180 RUNNING  v=6174 sink=6048 tgt=6180 ccm=0 ent=0 ex=0/NONE icmd=326 iout=272 on=481 ev=['request', 'contract'] ok
+             pps 15380 RUNNING  v=15384 sink=15162 tgt=15380 ccm=0 ent=0 ex=0/NONE icmd=656 iout=575 on=1460 ev=['request', 'contract'] ok
+              pps 9380 RUNNING  v=9348 sink=9204 tgt=9380 ccm=0 ent=0 ex=0/NONE icmd=456 iout=336 on=746 ev=['detach', 'attach', 'caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+              pps 5760 RUNNING  v=5743 sink=5676 tgt=5760 ccm=0 ent=0 ex=0/NONE icmd=320 iout=256 on=452 ev=['request', 'contract'] ok
+              pps 6760 RUNNING  v=6812 sink=6684 tgt=6760 ccm=0 ent=0 ex=0/NONE icmd=356 iout=255 on=528 ev=['request', 'contract'] ok
+             pps 13880 RUNNING  v=13849 sink=13578 tgt=13880 ccm=0 ent=0 ex=0/NONE icmd=591 iout=516 on=1230 ev=['request', 'contract'] ok
+             pps 13560 RUNNING  v=13590 sink=13284 tgt=13560 ccm=0 ent=0 ex=0/NONE icmd=588 iout=516 on=1197 ev=['request', 'contract'] ok
+              pps 6420 RUNNING  v=6329 sink=6348 tgt=6420 ccm=0 ent=0 ex=0/NONE icmd=340 iout=282 on=498 ev=['request', 'contract'] ok
+              pps 9920 RUNNING  v=9899 sink=9732 tgt=9920 ccm=0 ent=0 ex=0/NONE icmd=471 iout=358 on=802 ev=['request', 'contract'] ok
+              pps 6840 RUNNING  v=6795 sink=6708 tgt=6840 ccm=0 ent=0 ex=0/NONE icmd=368 iout=298 on=530 ev=['request', 'contract'] ok
+              req 5000 RUNNING  v=5001 sink=4962 tgt=5000 ccm=0 ent=0 ex=0/NONE icmd=281 iout=225 on=389 ev=['request', 'contract'] ok
+                   END RUNNING  v=4967 sink=4926 tgt=5000 ccm=0 ent=0 ex=0/NONE icmd=272 iout=225 on=386 ev= 
+isr max us [TIM6 TIM7_PID TIM4 HRTIM_A ADC12 HRTIM_FLT]: [0.0, 61.4, 0.0, 0.0, 2.2, 0.0]
+        epr enter 140W RUNNING  v=5001 sink=4980 tgt=5000 ccm=0 ent=0 ex=0/NONE icmd=281 iout=225 on=386 ev=['epr_enter', 'caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+             req 28000 RUNNING  v=28009 sink=None tgt=28000 ccm=1 ent=1 ex=0/NONE icmd=1131 iout=1162 on=826 ev=['request', 'warn', 'contract'] ok
+             req 20000 RUNNING  v=20024 sink=19746 tgt=20000 ccm=0 ent=1 ex=1/LIGHT_LOAD icmd=872 iout=815 on=2698 ev=['request', 'contract'] ok
+             req 28000 RUNNING  v=27957 sink=None tgt=28000 ccm=1 ent=2 ex=1/LIGHT_LOAD icmd=1137 iout=1162 on=831 ev=['request', 'warn', 'contract'] ok
+              req 9000 RUNNING  v=8916 sink=8826 tgt=9000 ccm=0 ent=2 ex=2/LIGHT_LOAD icmd=444 iout=381 on=720 ev=['request', 'contract'] ok
+             req 28000 RUNNING  v=27819 sink=None tgt=28000 ccm=1 ent=3 ex=2/LIGHT_LOAD icmd=1128 iout=1161 on=832 ev=['request', 'warn', 'contract'] ok
+              req 5000 RUNNING  v=5018 sink=4932 tgt=5000 ccm=0 ent=3 ex=3/LIGHT_LOAD icmd=287 iout=225 on=393 ev=['request', 'contract'] ok
+             req 15000 RUNNING  v=14953 sink=14730 tgt=15000 ccm=0 ent=3 ex=3/LIGHT_LOAD icmd=642 iout=561 on=1405 ev=['request', 'contract'] ok
+             req 28000 RUNNING  v=28044 sink=None tgt=28000 ccm=1 ent=4 ex=3/LIGHT_LOAD icmd=1127 iout=1162 on=833 ev=['request', 'warn', 'contract'] ok
+             req 20000 RUNNING  v=19955 sink=19620 tgt=20000 ccm=1 ent=4 ex=3/LIGHT_LOAD icmd=780 iout=815 on=3717 ev=['request', 'contract'] ok
+              req 9000 RUNNING  v=8951 sink=8784 tgt=9000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=441 iout=381 on=720 ev=['request', 'contract'] ok
+              req 5000 RUNNING  v=4915 sink=4950 tgt=5000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=280 iout=225 on=391 ev=['request', 'contract'] ok
+              epr exit RUNNING  v=4949 sink=4926 tgt=5000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=280 iout=225 on=392 ev=['epr_exit', 'caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+              req 5000 RUNNING  v=4984 sink=4950 tgt=5000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=280 iout=225 on=391 ev=['request', 'contract'] ok
+                   END RUNNING  v=4777 sink=4932 tgt=5000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=283 iout=225 on=388 ev= 
+isr max us [TIM6 TIM7_PID TIM4 HRTIM_A ADC12 HRTIM_FLT]: [0.0, 58.2, 0.0, 0.0, 2.0, 0.0]
+          attach->5000 RUNNING  v=5053 sink=4914 tgt=5000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=285 iout=165 on=389 ev=['hard_reset_rx', 'hard_reset', 'detach', 'attach', 'caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] HARD_RESET
+         attach->15000 RUNNING  v=15022 sink=14766 tgt=15000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=648 iout=561 on=1403 ev=['caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+          attach->9000 RUNNING  v=9054 sink=8766 tgt=9000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=450 iout=322 on=717 ev=['caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+          attach->5000 RUNNING  v=4984 sink=4968 tgt=5000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=279 iout=165 on=389 ev=['caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+          attach->5000 RUNNING  v=5087 sink=4956 tgt=5000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=278 iout=165 on=389 ev=['caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+         attach->20000 RUNNING  v=19903 sink=19602 tgt=20000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=866 iout=759 on=2693 ev=['caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+          attach->5000 RUNNING  v=4880 sink=4926 tgt=5000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=276 iout=166 on=393 ev=['caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+          attach->9000 RUNNING  v=8968 sink=8754 tgt=9000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=438 iout=322 on=715 ev=['caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+          attach->5000 RUNNING  v=4949 sink=4926 tgt=5000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=281 iout=165 on=391 ev=['caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+          attach->9000 RUNNING  v=8934 sink=8838 tgt=9000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=436 iout=322 on=717 ev=['caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+                   END RUNNING  v=5105 sink=4926 tgt=5000 ccm=0 ent=4 ex=4/LIGHT_LOAD icmd=279 iout=225 on=391 ev= 
+isr max us [TIM6 TIM7_PID TIM4 HRTIM_A ADC12 HRTIM_FLT]: [0.0, 56.9, 0.0, 0.0, 2.2, 0.0]

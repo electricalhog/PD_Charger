@@ -1,0 +1,27 @@
+{
+ "ok": true,
+ "state": "TRIGGERED",
+ "trigger": "ccm",
+ "post": 1600,
+ "threshold_mv": 0,
+ "samples": 527,
+ "count": 527,
+ "remaining": 1594,
+ "trigger_sample": 520,
+ "file": "bringup_out/20261130-063244_regulator_trace.csv",
+ "v_out_mv": {
+  "min": 0,
+  "max": 5691,
+  "first": 0,
+  "last": 5691
+ },
+ "i_cmd_ma_max": 275,
+ "at_limit_samples": 0,
+ "skipping_samples": 19,
+ "ccm_samples": 7,
+ "ilim_samples": 0,
+ "switch_edges_ms": [
+  -19.95
+ ],
+ "note": "trace not DONE yet: still waiting for the trigger or the post-trigger samples"
+}

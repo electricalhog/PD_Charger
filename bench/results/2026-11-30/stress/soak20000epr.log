@@ -1,0 +1,54 @@
+             epr enter RUNNING  v=4984 tgt=5000 ccm=0 ent=22 ex=22/LIGHT_LOAD icmd=278 iout=225 on=387 ev=['epr_enter', 'caps', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'pdo', 'request', 'contract'] ok
+             req 20000 RUNNING  v=19868 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=527 iout=763 on=2865 ev=['request', 'contract'] ok
+              soak 10s RUNNING  v=20058 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=522 iout=763 on=2920 ev=None ok
+              soak 22s RUNNING  v=19886 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=495 iout=763 on=2868 ev=None ok
+              soak 34s RUNNING  v=19903 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=523 iout=763 on=2913 ev=None ok
+              soak 47s None  v=None tgt=None ccm=None ent=None ex=None/None icmd=0 iout=None on=None ev=None NOT_RUNNING
+              soak 59s RUNNING  v=20024 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=526 iout=763 on=2920 ev=None ok
+              soak 71s RUNNING  v=20127 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=508 iout=763 on=2918 ev=None ok
+              soak 84s RUNNING  v=20024 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=496 iout=763 on=2845 ev=None ok
+              soak 96s RUNNING  v=19868 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=524 iout=763 on=2847 ev=None ok
+             soak 108s RUNNING  v=19868 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=524 iout=763 on=2921 ev=None ok
+             soak 121s RUNNING  v=19972 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=508 iout=763 on=2842 ev=None ok
+             soak 133s RUNNING  v=19868 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=506 iout=763 on=2919 ev=None ok
+             soak 145s RUNNING  v=20075 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=496 iout=763 on=2847 ev=None ok
+             soak 157s RUNNING  v=20127 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=526 iout=763 on=2919 ev=None ok
+             soak 170s RUNNING  v=19903 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=522 iout=763 on=2917 ev=None ok
+             soak 182s RUNNING  v=20075 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=515 iout=763 on=2895 ev=None ok
+             soak 194s RUNNING  v=19886 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=502 iout=763 on=2845 ev=None ok
+             soak 206s RUNNING  v=20006 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=510 iout=763 on=2859 ev=None ok
+             soak 219s RUNNING  v=19989 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=499 iout=763 on=2920 ev=None ok
+             soak 231s RUNNING  v=19886 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=541 iout=763 on=2919 ev=None ok
+             soak 243s RUNNING  v=19868 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=498 iout=763 on=2852 ev=None ok
+             soak 255s RUNNING  v=19834 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=535 iout=763 on=2848 ev=None ok
+             soak 268s RUNNING  v=19903 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=495 iout=763 on=2918 ev=None ok
+             soak 280s RUNNING  v=19592 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=512 iout=763 on=2917 ev=None ok
+             soak 292s RUNNING  v=19937 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=521 iout=763 on=2927 ev=None ok
+             soak 304s RUNNING  v=19765 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=506 iout=763 on=2768 ev=None ok
+             soak 317s RUNNING  v=19765 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=491 iout=763 on=2920 ev=None ok
+             soak 329s RUNNING  v=19972 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=531 iout=763 on=2844 ev=None ok
+             soak 341s RUNNING  v=19886 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=502 iout=763 on=2845 ev=None ok
+             soak 353s RUNNING  v=20024 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=515 iout=763 on=2920 ev=None ok
+             soak 366s RUNNING  v=19972 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=509 iout=763 on=2919 ev=None ok
+             soak 378s RUNNING  v=19955 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=506 iout=763 on=2922 ev=None ok
+             soak 390s RUNNING  v=20058 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=533 iout=763 on=2919 ev=None ok
+             soak 403s RUNNING  v=20420 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=526 iout=763 on=2844 ev=None ok
+             soak 415s RUNNING  v=19920 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=514 iout=763 on=2918 ev=None ok
+             soak 427s RUNNING  v=19851 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=501 iout=763 on=2918 ev=None ok
+             soak 439s RUNNING  v=20024 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=493 iout=763 on=2920 ev=None ok
+             soak 451s RUNNING  v=19765 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=502 iout=763 on=2920 ev=None ok
+             soak 464s RUNNING  v=20041 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=525 iout=763 on=2918 ev=None ok
+             soak 476s RUNNING  v=19851 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=494 iout=763 on=2845 ev=None ok
+             soak 488s RUNNING  v=20093 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=489 iout=763 on=2842 ev=None ok
+             soak 500s RUNNING  v=19955 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=520 iout=763 on=2919 ev=None ok
+             soak 513s RUNNING  v=19868 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=496 iout=763 on=2850 ev=None ok
+             soak 525s RUNNING  v=20041 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=497 iout=763 on=2845 ev=None ok
+             soak 537s RUNNING  v=19903 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=515 iout=763 on=2905 ev=None ok
+             soak 549s RUNNING  v=19851 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=530 iout=763 on=2860 ev=None ok
+             soak 562s RUNNING  v=19989 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=484 iout=763 on=2896 ev=None ok
+             soak 574s RUNNING  v=19972 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=514 iout=763 on=2881 ev=None ok
+             soak 586s RUNNING  v=19972 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=509 iout=763 on=2919 ev=None ok
+             soak 598s RUNNING  v=19834 tgt=20000 ccm=1 ent=23 ex=22/LIGHT_LOAD icmd=499 iout=763 on=2773 ev=None ok
+              req 5000 RUNNING  v=5036 tgt=5000 ccm=0 ent=23 ex=23/LIGHT_LOAD icmd=282 iout=225 on=393 ev=['request', 'warn', 'contract'] ok
+                   END RUNNING  v=4967 tgt=5000 ccm=0 ent=23 ex=23/LIGHT_LOAD icmd=282 iout=225 on=391 ev= 
+isr max us [TIM6 TIM7_PID TIM4 HRTIM_A ADC12 HRTIM_FLT]: [0.0, 66.5, 0.0, 0.0, 2.2, 0.0]

@@ -137,7 +137,7 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef* hadc)
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     HAL_GPIO_Init(ID_MON_GPIO_Port, &GPIO_InitStruct);
 
-    GPIO_InitStruct.Pin = VS_MON_Pin|IL_MON_Pin;
+    GPIO_InitStruct.Pin = VD_MON_Pin|IL_MON_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
@@ -194,10 +194,10 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef* hadc)
     /**ADC2 GPIO Configuration
     PA4     ------> ADC2_IN17
     */
-    GPIO_InitStruct.Pin = VS_MONA4_Pin;
+    GPIO_InitStruct.Pin = VS_MON_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
-    HAL_GPIO_Init(VS_MONA4_GPIO_Port, &GPIO_InitStruct);
+    HAL_GPIO_Init(VS_MON_GPIO_Port, &GPIO_InitStruct);
 
     /* ADC2 DMA Init */
     /* ADC2 Init */
@@ -251,7 +251,7 @@ void HAL_ADC_MspDeInit(ADC_HandleTypeDef* hadc)
     */
     HAL_GPIO_DeInit(ID_MON_GPIO_Port, ID_MON_Pin);
 
-    HAL_GPIO_DeInit(GPIOA, VS_MON_Pin|IL_MON_Pin);
+    HAL_GPIO_DeInit(GPIOA, VD_MON_Pin|IL_MON_Pin);
 
     HAL_GPIO_DeInit(IS_MON_GPIO_Port, IS_MON_Pin);
 
@@ -275,7 +275,7 @@ void HAL_ADC_MspDeInit(ADC_HandleTypeDef* hadc)
     /**ADC2 GPIO Configuration
     PA4     ------> ADC2_IN17
     */
-    HAL_GPIO_DeInit(VS_MONA4_GPIO_Port, VS_MONA4_Pin);
+    HAL_GPIO_DeInit(VS_MON_GPIO_Port, VS_MON_Pin);
 
     /* ADC2 DMA DeInit */
     HAL_DMA_DeInit(hadc->DMA_Handle);
@@ -422,7 +422,7 @@ void HAL_HRTIM_MspInit(HRTIM_HandleTypeDef* hhrtim)
     */
     GPIO_InitStruct.Pin = VS_GOOD_Pin|IS_GOOD_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
     GPIO_InitStruct.Alternate = GPIO_AF13_HRTIM1;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);

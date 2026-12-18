@@ -1,0 +1,13 @@
+13:20:11 out bench/results/2026-12-12/stress/run1; charger IDLE, PD watchdog reboots 4, load NTC 1825 mV
+13:20:16 staircase: contract | P set | charger in -> out (eta) | sink VBUS (p2p) | drop (R) | load pvi -> pout (eta)
+13:20:19 -- PPS 9.0 V contract, sink VBUS 8.85 V; steps [3.0, 6.0, 9.0] W
+13:21:24 PPS 9    3.0 W |    4.7 ->    3.5 W ( 74.9 %) |  8.782 V ( 307 mV p2p) |   175 mV ( 446 mohm) |    2.1 ->    1.7 W (81.6 %) BUCK ccm 0/6 lim 0
+13:21:25 PPS 9    6.0 W |    7.4 ->    5.3 W ( 71.7 %) |  8.811 V ( 299 mV p2p) |   100 mV ( 167 mohm) |    4.0 ->    3.4 W (85.8 %) BUCK ccm 0/6 lim 0
+13:21:26 PPS 9    9.0 W |    9.4 ->    6.4 W ( 68.3 %) |  8.736 V ( 540 mV p2p) |    56 mV (  77 mohm) |    8.5 ->    3.6 W (41.9 %) BUCK ccm 0/6 lim 0
+13:21:33 -- FIX 15.0 V contract, sink VBUS 14.75 V; steps [10.0, 20.0, 30.0, 40.0] W
+13:22:58 FIX15   10.0 W |   10.7 ->    9.1 W ( 85.6 %) | 14.667 V ( 606 mV p2p) |   340 mV ( 559 mohm) |    6.1 ->    5.5 W (91.3 %) BUCK ccm 0/6 lim 0
+13:22:59 FIX15   20.0 W |   19.4 ->   18.9 W ( 97.0 %) | 14.558 V (1894 mV p2p) |   579 mV ( 465 mohm) |   15.2 ->   13.6 W (90.0 %) BUCK ccm 0/6 lim 0
+13:23:01 FIX15   30.0 W |   29.7 ->   29.3 W ( 98.9 %) | 14.714 V ( 100 mV p2p) |   259 mV ( 132 mohm) |   33.9 ->   22.6 W (66.6 %) BUCK ccm 6/6 lim 0
+13:23:02 FIX15   40.0 W |   38.1 ->   38.4 W (100.8 %) | 14.608 V ( 100 mV p2p) |   357 mV ( 139 mohm) |   47.4 ->   30.8 W (65.0 %) BUCK ccm 6/6 lim 0
+13:23:03 STOP: FIX 15000: load ok=False fault=None last=none err=
+13:23:12 parked. charger IDLE [], PD watchdog reboots 4 -> 4

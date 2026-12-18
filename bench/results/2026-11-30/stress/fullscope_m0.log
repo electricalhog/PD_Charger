@@ -1,0 +1,87 @@
+m0 up    5000 RUNNING ccm=0 adc=5070 avg=4.976 pp_med=0.1400003 pp_max=0.21 min=4.896
+m0 up    5500 RUNNING ccm=0 adc=5398 avg=5.473 pp_med=0.1700001 pp_max=0.3199997 min=5.304
+m0 up    6000 RUNNING ccm=0 adc=5950 avg=5.958 pp_med=0.1599998 pp_max=0.2800002 min=5.84
+m0 up    6500 RUNNING ccm=0 adc=6364 avg=6.443 pp_med=0.1300001 pp_max=0.29 min=6.28
+m0 up    7000 RUNNING ccm=0 adc=6967 avg=6.922 pp_med=0.1399999 pp_max=0.1400003 min=6.848001
+m0 up    7500 RUNNING ccm=0 adc=7468 avg=7.402 pp_med=0.1100001 pp_max=0.1399999 min=7.328001
+m0 up    8000 RUNNING ccm=0 adc=7985 avg=7.898 pp_med=0.08999968 pp_max=0.1099997 min=7.84
+m0 up    8500 RUNNING ccm=0 adc=8554 avg=8.388 pp_med=0.1300001 pp_max=0.1400003 min=8.320001
+m0 up    9000 RUNNING ccm=0 adc=9123 avg=8.828 pp_med=0.1100006 pp_max=0.1300001 min=8.736
+m0 up    9500 RUNNING ccm=0 adc=9537 avg=9.319 pp_med=0.1700001 pp_max=0.1899996 min=9.184
+m0 up   10000 RUNNING ccm=0 adc=9934 avg=9.814 pp_med=0.1499996 pp_max=0.3899994 min=9.472
+m0 up   10500 RUNNING ccm=0 adc=10503 avg=10.305 pp_med=0.1199999 pp_max=0.1600008 min=10.232
+m0 up   11000 RUNNING ccm=0 adc=11021 avg=10.802 pp_med=0.1300001 pp_max=0.1500006 min=10.68
+m0 up   11500 RUNNING ccm=0 adc=11521 avg=11.304 pp_med=0.1400003 pp_max=0.1700001 min=11.224
+m0 up   12000 RUNNING ccm=0 adc=11900 avg=11.803 pp_med=0.1200008 pp_max=0.1599998 min=11.72
+m0 up   12500 RUNNING ccm=0 adc=12418 avg=12.304 pp_med=0.1199999 pp_max=0.1400003 min=12.24
+m0 up   13000 RUNNING ccm=0 adc=12952 avg=12.803 pp_med=0.1599998 pp_max=0.4200001 min=12.44
+m0 up   13500 RUNNING ccm=0 adc=13383 avg=13.282 pp_med=0.2999992 pp_max=0.3599997 min=13.06
+m0 up   14000 RUNNING ccm=0 adc=13935 avg=13.771 pp_med=0.1399994 pp_max=0.1399994 min=13.68
+m0 up   14500 RUNNING ccm=0 adc=14556 avg=14.253 pp_med=0.1199999 pp_max=0.1399994 min=14.18
+m0 up   15000 RUNNING ccm=0 adc=14936 avg=14.73 pp_med=0.1599998 pp_max=0.5 min=14.26
+m0 up   15500 RUNNING ccm=0 adc=15436 avg=15.228 pp_med=0.1999998 pp_max=0.2999992 min=15.06
+m0 up   16000 RUNNING ccm=0 adc=15867 avg=15.691 pp_med=0.1199999 pp_max=0.2199993 min=15.52
+m0 up   16500 RUNNING ccm=0 adc=16471 avg=16.158 pp_med=0.1200008 pp_max=0.1399994 min=16.08
+Traceback (most recent call last):
+  File "/home/daniel/GitHub/PD_Charger/bench/results/2026-11-30/stress/midscope.py", line 32, in <module>
+    s = scope()
+  File "/home/daniel/GitHub/PD_Charger/bench/results/2026-11-30/stress/midscope.py", line 16, in scope
+    "vmin": min((x["VMIN"] for x in r), default=None), "vmax": max((x["VMAX"] for x in r), default=None)}
+            ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '<' not supported between instances of 'NoneType' and 'float'
+m0 up   17000 RUNNING ccm=0 adc=16919 avg=16.674 pp_med=0.1599998 pp_max=0.2399998 min=16.56
+m0 up   17500 RUNNING ccm=0 adc=17575 avg=17.179 pp_med=0.2399998 pp_max=0.2399998 min=17.06
+m0 up   18000 RUNNING ccm=0 adc=18006 avg=17.637 pp_med=0.1200008 pp_max=0.1599998 min=17.58
+m0 up   18500 RUNNING ccm=0 adc=18558 avg=18.108 pp_med=0.1800003 pp_max=0.1800003 min=17.98
+m0 up   19000 RUNNING ccm=0 adc=19058 avg=18.627 pp_med=0.1399994 pp_max=0.1400013 min=18.56
+m0 up   19500 RUNNING ccm=0 adc=19437 avg=19.159 pp_med=0.2800007 pp_max=0.3400002 min=18.98
+m0 up   20000 RUNNING ccm=0 adc=20024 avg=19.676 pp_med=0.1199989 pp_max=0.1399994 min=19.62
+m0 up   20500 RUNNING ccm=0 adc=20524 avg=20.181 pp_med=0.4000015 pp_max=0.4200001 min=19.96
+m0 up   21000 RUNNING ccm=0 adc=21024 avg=20.675 pp_med=0.2799988 pp_max=0.2799988 min=20.52
+m0 down 21000 RUNNING ccm=0 adc=21162 avg=20.68 pp_med=0.1599998 pp_max=0.2799988 min=20.52
+m0 down 20500 RUNNING ccm=0 adc=20507 avg=20.183 pp_med=0.1599998 pp_max=0.3800011 min=19.98
+m0 down 20000 RUNNING ccm=0 adc=19937 avg=19.664 pp_med=0.1199989 pp_max=0.1199989 min=19.6
+m0 down 19500 RUNNING ccm=0 adc=19420 avg=19.174 pp_med=0.1599998 pp_max=0.3400002 min=18.96
+m0 down 19000 RUNNING ccm=0 adc=19023 avg=18.641 pp_med=0.1400013 pp_max=0.1800003 min=18.56
+m0 down 18500 RUNNING ccm=0 adc=18506 avg=18.118 pp_med=0.2000008 pp_max=0.2399998 min=17.98
+m0 down 18000 RUNNING ccm=0 adc=17954 avg=17.651 pp_med=0.2000008 pp_max=0.2799988 min=17.5
+m0 down 17500 RUNNING ccm=0 adc=17368 avg=17.183 pp_med=0.1599998 pp_max=0.1999989 min=17.02
+m0 down 17000 RUNNING ccm=0 adc=16988 avg=16.681 pp_med=0.1800003 pp_max=0.1800003 min=16.58
+m0 fixed      5000 RUNNING ccm=0 adc=5122 avg=4.99 pp_med=0.1100001 pp_max=0.1399999 min=4.92 max=5.064
+m0 fixed      9000 RUNNING ccm=0 adc=9020 avg=8.843 pp_med=0.1400003 pp_max=0.1600008 min=8.736 max=8.904
+m0 fixed     15000 RUNNING ccm=0 adc=14815 avg=14.725 pp_med=0.1599998 pp_max=0.1800003 min=14.58 max=14.82
+m0 fixed     20000 RUNNING ccm=0 adc=20041 avg=19.659 pp_med=0.1200008 pp_max=0.4000015 min=19.3 max=19.72
+m0 fixed_epr 28000 RUNNING ccm=1 adc=28009 avg=None pp_med=None pp_max=None min=None max=None
+m0 fixed_epr 20000 RUNNING ccm=0 adc=19955 avg=19.677 pp_med=0.1200008 pp_max=0.2799988 min=19.52 max=19.8
+m0 fixed_epr  9000 RUNNING ccm=0 adc=9020 avg=8.845 pp_med=0.1000004 pp_max=0.1300001 min=8.76 max=8.888
+m0 fixed_epr 28000 RUNNING ccm=1 adc=27940 avg=None pp_med=None pp_max=None min=None max=None
+m0 fixed_epr  5000 RUNNING ccm=0 adc=5001 avg=4.991 pp_med=0.1300001 pp_max=0.1599998 min=4.904 max=5.056
+m0 down      16500 RUNNING ccm=0 adc=16471 avg=16.167 pp_med=0.1199989 pp_max=0.1399994 min=16.08 max=16.26
+m0 down      16000 RUNNING ccm=0 adc=16108 avg=15.708 pp_med=0.1199999 pp_max=0.1599998 min=15.62 max=15.8
+m0 down      15500 RUNNING ccm=0 adc=15539 avg=15.227 pp_med=0.1399994 pp_max=0.1599998 min=15.14 max=15.3
+m0 down      15000 RUNNING ccm=0 adc=14970 avg=14.738 pp_med=0.1400003 pp_max=0.5 min=14.36 max=14.86
+m0 down      14500 RUNNING ccm=0 adc=14504 avg=14.254 pp_med=0.1399994 pp_max=0.1399994 min=14.18 max=14.34
+m0 down      14000 RUNNING ccm=0 adc=13987 avg=13.78 pp_med=0.1799994 pp_max=0.1999998 min=13.68 max=13.88
+m0 down      13500 RUNNING ccm=0 adc=13539 avg=13.291 pp_med=0.1399994 pp_max=0.1399994 min=13.22 max=13.36
+m0 down      13000 RUNNING ccm=0 adc=12883 avg=12.808 pp_med=0.1799994 pp_max=0.1800003 min=12.74 max=12.94
+m0 down      12500 RUNNING ccm=0 adc=12469 avg=12.309 pp_med=0.1400003 pp_max=0.1999998 min=12.18 max=12.38
+m0 down      12000 RUNNING ccm=0 adc=11952 avg=11.824 pp_med=0.1400003 pp_max=0.1699991 min=11.736 max=11.944
+m0 down      11500 RUNNING ccm=0 adc=11555 avg=11.323 pp_med=0.1400003 pp_max=0.1599998 min=11.232 max=11.4
+m0 down      11000 RUNNING ccm=0 adc=11021 avg=10.814 pp_med=0.1300001 pp_max=0.2299995 min=10.744 max=10.912
+m0 down      10500 RUNNING ccm=0 adc=10434 avg=10.314 pp_med=0.1300001 pp_max=0.1300001 min=10.248 max=10.392
+m0 down      10000 RUNNING ccm=0 adc=10124 avg=9.82 pp_med=0.1099997 pp_max=0.1199999 min=9.76 max=9.888
+m0 down       9500 RUNNING ccm=0 adc=9537 avg=9.335 pp_med=0.1000004 pp_max=0.1000004 min=9.280001 max=9.384001
+m0 down       9000 RUNNING ccm=0 adc=8761 avg=8.839 pp_med=0.1000004 pp_max=0.1199999 min=8.76 max=8.904
+m0 down       8500 RUNNING ccm=0 adc=8416 avg=8.397 pp_med=0.1400003 pp_max=0.21 min=8.320001 max=8.552
+m0 down       8000 RUNNING ccm=0 adc=7968 avg=7.908 pp_med=0.1199999 pp_max=0.1300001 min=7.848001 max=7.984
+m0 down       7500 RUNNING ccm=0 adc=7485 avg=7.416 pp_med=0.1100001 pp_max=0.1500001 min=7.352 max=7.496
+m0 down       7000 RUNNING ccm=0 adc=7105 avg=6.928 pp_med=0.1099997 pp_max=0.1900001 min=6.872 max=7.064
+m0 down       6500 RUNNING ccm=0 adc=6398 avg=6.451 pp_med=0.1400003 pp_max=0.1599998 min=6.344 max=6.528
+m0 down       6000 RUNNING ccm=0 adc=6002 avg=5.964 pp_med=0.1300001 pp_max=0.1400003 min=5.888 max=6.032
+m0 down       5500 RUNNING ccm=0 adc=5381 avg=5.484 pp_med=0.09000015 pp_max=0.1200004 min=5.408 max=5.552
+m0 down       5000 RUNNING ccm=0 adc=4984 avg=4.977 pp_med=0.1200004 pp_max=0.1399999 min=4.904 max=5.04
+m0 epr1.0/-28.0 28000 RUNNING ccm=1 adc=28044 avg=None pp_med=None pp_max=None min=None max=None
+m0 epr1.0/-20.0 28000 RUNNING ccm=1 adc=28044 avg=None pp_med=None pp_max=None min=None max=None
+m0 epr2.0/-28.0 28000 RUNNING ccm=1 adc=28044 avg=27.432 pp_med=1.040001 pp_max=1.440001 min=26.72 max=28.16
+m0 epr2.0/-20.0 28000 RUNNING ccm=1 adc=28061 avg=27.426 pp_med=1.280001 pp_max=2.879999 min=25.68 max=28.56
+m0 epr        5000 RUNNING ccm=0 adc=5018 avg=4.976 pp_med=0.1300001 pp_max=0.1300001 min=4.792 max=5.152

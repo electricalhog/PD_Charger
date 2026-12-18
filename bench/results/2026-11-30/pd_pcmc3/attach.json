@@ -1,0 +1,145 @@
+{
+ "ok": false,
+ "port": "/dev/ttyACM0",
+ "command": "rd both",
+ "reply": [
+  {
+   "kind": "OK"
+  }
+ ],
+ "events": [
+  {
+   "kind": "EVT",
+   "event": "detach"
+  },
+  {
+   "kind": "EVT",
+   "cc": "CC1",
+   "event": "attach"
+  },
+  {
+   "kind": "EVT",
+   "epr_mode": 0,
+   "n": 4,
+   "event": "caps"
+  },
+  {
+   "kind": "EVT",
+   "pos": 1,
+   "type": "fixed",
+   "mv": 5000,
+   "ma": 3000,
+   "epr_capable": 1,
+   "event": "pdo"
+  },
+  {
+   "kind": "EVT",
+   "pos": 2,
+   "type": "fixed",
+   "mv": 9000,
+   "ma": 3000,
+   "event": "pdo"
+  },
+  {
+   "kind": "EVT",
+   "pos": 3,
+   "type": "fixed",
+   "mv": 15000,
+   "ma": 3000,
+   "event": "pdo"
+  },
+  {
+   "kind": "EVT",
+   "pos": 4,
+   "type": "fixed",
+   "mv": 20000,
+   "ma": 3000,
+   "event": "pdo"
+  },
+  {
+   "kind": "EVT",
+   "pos": 1,
+   "mv": 5000,
+   "ma": 500,
+   "epr_request": 0,
+   "pps": 0,
+   "event": "request"
+  },
+  {
+   "kind": "EVT",
+   "event": "hard_reset_rx"
+  },
+  {
+   "kind": "EVT",
+   "event": "hard_reset"
+  },
+  {
+   "kind": "EVT",
+   "event": "detach"
+  },
+  {
+   "kind": "EVT",
+   "cc": "CC1",
+   "event": "attach"
+  },
+  {
+   "kind": "EVT",
+   "epr_mode": 0,
+   "n": 4,
+   "event": "caps"
+  },
+  {
+   "kind": "EVT",
+   "pos": 1,
+   "type": "fixed",
+   "mv": 5000,
+   "ma": 3000,
+   "epr_capable": 1,
+   "event": "pdo"
+  },
+  {
+   "kind": "EVT",
+   "pos": 2,
+   "type": "fixed",
+   "mv": 9000,
+   "ma": 3000,
+   "event": "pdo"
+  },
+  {
+   "kind": "EVT",
+   "pos": 3,
+   "type": "fixed",
+   "mv": 15000,
+   "ma": 3000,
+   "event": "pdo"
+  },
+  {
+   "kind": "EVT",
+   "pos": 4,
+   "type": "fixed",
+   "mv": 20000,
+   "ma": 3000,
+   "event": "pdo"
+  },
+  {
+   "kind": "EVT",
+   "pos": 1,
+   "mv": 5000,
+   "ma": 500,
+   "epr_request": 0,
+   "pps": 0,
+   "event": "request"
+  },
+  {
+   "kind": "EVT",
+   "event": "hard_reset_rx"
+  },
+  {
+   "kind": "EVT",
+   "event": "hard_reset"
+  }
+ ],
+ "seconds": 2.01,
+ "matched": false,
+ "error": "no EVT contract within 2.0 s"
+}

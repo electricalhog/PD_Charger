@@ -1,0 +1,87 @@
+{
+ "ok": true,
+ "port": "/dev/ttyACM1",
+ "ballast_ohm": 1,
+ "max_stages": 3,
+ "limit_ma": 2500,
+ "contract_ma": 2500,
+ "firmware": "VERSION buck-load-qtpy 0.4.0 power_stage=1 ballasts=10,1 max_stages=3",
+ "errors": [],
+ "error_count": 0,
+ "frames": 126,
+ "t0_unix": 1797078488.94,
+ "stopped_early": false,
+ "fault": null,
+ "last": {
+  "kind": "TEL",
+  "seq": 125,
+  "state": "off",
+  "fault": "none",
+  "enable": 0,
+  "ballast": 1,
+  "stages": 0,
+  "vin_mv": 15027,
+  "vout_mv": 0,
+  "iout_ma": -84,
+  "pout_mw": 0,
+  "pvi_mw": 0,
+  "psrc_mw": 0,
+  "duty_pm": 0,
+  "temp_mv": 1773,
+  "t_s": 6.155,
+  "p_target": 0
+ },
+ "steps": [
+  {
+   "p_mw": 15000,
+   "frames": 60,
+   "vin_mv": {
+    "min": 14334,
+    "max": 14880,
+    "mean": 14705
+   },
+   "vout_mv": {
+    "min": 2904,
+    "max": 3066,
+    "mean": 2996
+   },
+   "iout_ma": {
+    "min": 2696,
+    "max": 3820,
+    "mean": 3206
+   },
+   "pout_mw": {
+    "min": 8308,
+    "max": 9261,
+    "mean": 8847
+   },
+   "pvi_mw": {
+    "min": 8198,
+    "max": 11417,
+    "mean": 9608
+   },
+   "psrc_mw": {
+    "min": 14307,
+    "max": 15468,
+    "mean": 14970
+   },
+   "duty_pm": {
+    "min": 252,
+    "max": 259,
+    "mean": 254
+   },
+   "stages": {
+    "min": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "temp_mv": {
+    "min": 1738,
+    "max": 1799,
+    "mean": 1775
+   }
+  }
+ ],
+ "other_lines": [],
+ "file": "bringup_out/20261212-072815_load_run.json"
+}

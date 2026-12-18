@@ -1,0 +1,19 @@
+17:49:45 out bench/results/2026-12-12/stress/run3_12vin; charger RUNNING, PD watchdog reboots 4, load NTC 1827 mV
+17:49:51 staircase: contract | P set | charger in -> out (eta) | sink VBUS (p2p) | drop (R) | load pvi -> pout (eta)
+17:49:54 -- PPS 9.0 V contract, sink VBUS 8.85 V; steps [3.0, 6.0, 9.0] W
+17:50:59 PPS 9    3.0 W |    3.8 ->    3.3 W ( 88.1 %) |  8.804 V ( 282 mV p2p) |   104 mV ( 276 mohm) |    2.1 ->    1.7 W (80.9 %) BUCK ccm 5/6 lim 0
+17:51:00 PPS 9    6.0 W |    5.2 ->    5.3 W (101.6 %) |  8.794 V (  91 mV p2p) |   197 mV ( 333 mohm) |    3.8 ->    3.3 W (87.0 %) BUCK ccm 6/6 lim 0
+17:51:02 PPS 9    9.0 W |    7.0 ->    7.2 W (102.6 %) |  8.775 V ( 100 mV p2p) |   265 mV ( 333 mohm) |    5.6 ->    5.0 W (89.1 %) BUCK ccm 6/6 lim 0
+17:51:02    (PPS 9000: load ok=False with no fault: ['usage: cmd'])
+17:51:09 -- FIX 15.0 V contract, sink VBUS 14.70 V; steps [10.0, 20.0, 30.0, 40.0] W
+17:52:34 FIX15   10.0 W |    9.3 ->    9.1 W ( 97.9 %) | 14.654 V ( 116 mV p2p) |   299 mV ( 491 mohm) |    6.1 ->    5.5 W (90.8 %) BUCK_BOOST ccm 6/6 lim 0
+17:52:35 FIX15   20.0 W |   17.6 ->   18.0 W (102.4 %) | 14.600 V ( 108 mV p2p) |   445 mV ( 372 mohm) |   15.1 ->   13.6 W (89.8 %) BUCK_BOOST ccm 6/6 lim 0
+17:52:36 FIX15   30.0 W |   29.2 ->   29.6 W (101.4 %) | 14.511 V ( 125 mV p2p) |   391 mV ( 197 mohm) |   34.2 ->   22.6 W (65.9 %) BUCK_BOOST ccm 6/6 lim 0
+17:52:37 FIX15   40.0 W |   37.9 ->   38.8 W (102.4 %) | 14.444 V ( 133 mV p2p) |   514 mV ( 198 mohm) |   47.7 ->   30.8 W (64.5 %) BUCK_BOOST ccm 6/6 lim 0
+17:52:45 -- FIX 20.0 V contract, sink VBUS 19.77 V; steps [15.0, 30.0, 45.0, 60.0] W
+17:54:09 FIX20   15.0 W |   14.2 ->   13.5 W ( 95.1 %) | 19.530 V ( 125 mV p2p) |   450 mV ( 665 mohm) |    9.4 ->    8.9 W (94.4 %) BOOST ccm 6/6 lim 0
+17:54:11 FIX20   30.0 W |   30.6 ->   30.5 W ( 99.8 %) | 19.438 V ( 150 mV p2p) |   569 mV ( 372 mohm) |   28.6 ->   22.6 W (79.1 %) BOOST ccm 6/6 lim 0
+17:54:12 FIX20   45.0 W |   43.9 ->   44.3 W (100.9 %) | 19.351 V ( 150 mV p2p) |   564 mV ( 253 mohm) |   44.3 ->   35.0 W (79.1 %) BOOST ccm 6/6 lim 0
+17:54:13 FIX20   60.0 W |   56.7 ->   58.1 W (102.4 %) | 19.281 V ( 166 mV p2p) |   694 mV ( 239 mohm) |   61.5 ->   47.4 W (77.1 %) BOOST ccm 6/6 lim 0
+17:54:14 STOP: FIX 20000: sink Hard Reset(s) +7
+17:54:59 parked. charger FAULT ['SW_OVP'], PD watchdog reboots 4 -> 4

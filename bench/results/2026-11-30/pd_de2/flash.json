@@ -1,0 +1,7 @@
+{
+ "ok": true,
+ "backend": "openocd",
+ "image": "STM32CubeIDE/final/build/PdPcmcDe/final.elf",
+ "verified": true,
+ "reset": true
+}

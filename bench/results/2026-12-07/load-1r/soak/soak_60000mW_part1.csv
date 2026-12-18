@@ -1,0 +1,5 @@
+chunk,t_end_s,load_ok,fault,vin_mv,vout_mv,iout_ma,pout_mw,stages,temp_mv_mean,temp_mv_last,ch1_v,ch1_w,charger_state,charger_w,charger_i_ma,run_file
+1,61,1,none,27861,7746,4438,60009,2,1604,1567,7.756187,60.2,RUNNING,70.4,2528,bringup_out/20261207-210240_load_run.json
+2,123,1,none,27876,7745,4577,59997,2,1458,1434,7.563412,57.2,RUNNING,70.7,2513,bringup_out/20261207-210342_load_run.json
+3,184,1,none,27894,7747,4658,60022,2,1341,1322,7.549029,57.0,RUNNING,70.0,2508,bringup_out/20261207-210443_load_run.json
+4,246,1,none,27899,7746,4722,60014,2,1243,1234,7.54796,57.0,RUNNING,70.6,2531,bringup_out/20261207-210545_load_run.json

@@ -1,0 +1,36 @@
+# Paths `bu cubemx generate` keeps from the project instead of taking from
+# CubeMX.  CubeMX generates these, but each needs something no .ioc setting
+# or USER CODE section can express.  The report still lists what CubeMX would
+# have changed here (exempt_diffs), so a .ioc change meant for one of these
+# files is not dropped silently.
+#
+# One glob per line, relative to this folder.  Keep the list short: anything
+# the .ioc, a USER CODE section or the root CMakeLists.txt can carry goes there.
+
+# USB-PD core v5.4.1 from ST's GitHub, needed for EPR.  CubeMX copies the
+# older core from its G4 package: no usbpd_pe_epr.h (and three more headers),
+# another USBPDCORE_PD3_FULL_CM4_wc32.a, other tPSSourceOn/Off values.  The
+# PHY sources also carry the UCPD event ring (ucpd_dbg, ucpd_ring) from
+# bench 2026-11-03, kept for the open stuck-stack issue.
+Middlewares/ST/STM32_USBPD_Library/**
+
+# Ships with the same core: gui_os_port.h, and gui_api.c differs from CubeMX's.
+Utilities/GUI_INTERFACE/**
+
+# UCPD1 IRQ priority 5 and the atomic TIMX_SETEVENT.  CubeMX's template
+# writes priority 4 whatever the .ioc NVIC setting (5) says.  That is above
+# the FreeRTOS syscall ceiling, and configASSERT fires.  Its timer-server arm
+# has the race behind the 2026-11-03 EPR drops.  The template has no USER
+# CODE section after these macros.
+USBPD/usbpd_devices_conf.h
+
+# USBPD_DPM_RequestDPMWhatToDo in the dpmCallbacks table: core v5 calls it
+# without a NULL check during EPR entry.  The table is outside USER CODE.
+USBPD/App/usbpd_dpm_core.c
+
+# Tracer driver.  CubeMX's template has no USER CODE in these files, and its
+# version drops TRACER_EMB_DeInit (usbpd_trace.c calls it, so the Debug/PD
+# build fails), hard-codes the RX interrupt priority to 3, and removes the
+# trace_initialized guard and the DeInit body.  The .ioc keeps LPUART1 and
+# the priorities come from the root CMakeLists.txt, so nothing here can move.
+Utilities/TRACER_EMB/**

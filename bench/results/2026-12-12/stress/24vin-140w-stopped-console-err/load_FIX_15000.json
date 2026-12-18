@@ -1,0 +1,268 @@
+{
+ "ok": false,
+ "port": "/dev/ttyACM1",
+ "ballast_ohm": 1,
+ "max_stages": 3,
+ "limit_ma": 3000,
+ "contract_ma": 3000,
+ "firmware": "VERSION buck-load-qtpy 0.4.0 power_stage=1 ballasts=10,1 max_stages=3",
+ "errors": [
+  {
+   "kind": "ERR",
+   "seq": "N",
+   "arm": "0|1",
+   "clear": "0|1",
+   "p_mw": "N",
+   "limit_ma": "N",
+   "contract_mv": "N",
+   "vin_min_mv": "N",
+   "[ballast": "10|1]",
+   "[stages": "1..3]",
+   "[src": "0|1]",
+   "text": "usage: cmd",
+   "t_s": 10.251,
+   "p_target": 10000
+  }
+ ],
+ "error_count": 1,
+ "frames": 1604,
+ "t0_unix": 1797099696.191,
+ "stopped_early": false,
+ "fault": null,
+ "last": {
+  "kind": "TEL",
+  "seq": 69,
+  "state": "off",
+  "fault": "none",
+  "enable": 0,
+  "ballast": 1,
+  "stages": 0,
+  "vin_mv": 14841,
+  "vout_mv": 0,
+  "iout_ma": 133,
+  "pout_mw": 0,
+  "pvi_mw": 0,
+  "psrc_mw": 0,
+  "duty_pm": 0,
+  "temp_mv": 1799,
+  "t_s": 80.155,
+  "p_target": 0
+ },
+ "steps": [
+  {
+   "p_mw": 10000,
+   "frames": 198,
+   "vin_mv": {
+    "min": 14373,
+    "max": 14965,
+    "mean": 14722
+   },
+   "vout_mv": {
+    "min": 2253,
+    "max": 2471,
+    "mean": 2370
+   },
+   "iout_ma": {
+    "min": 1887,
+    "max": 3337,
+    "mean": 2561
+   },
+   "pout_mw": {
+    "min": 5000,
+    "max": 6015,
+    "mean": 5533
+   },
+   "pvi_mw": {
+    "min": 4325,
+    "max": 7771,
+    "mean": 6070
+   },
+   "psrc_mw": {
+    "min": 9025,
+    "max": 10857,
+    "mean": 9987
+   },
+   "duty_pm": {
+    "min": 208,
+    "max": 214,
+    "mean": 210
+   },
+   "stages": {
+    "min": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "temp_mv": {
+    "min": 1795,
+    "max": 1846,
+    "mean": 1828
+   }
+  },
+  {
+   "p_mw": 20000,
+   "frames": 200,
+   "vin_mv": {
+    "min": 13016,
+    "max": 15241,
+    "mean": 14586
+   },
+   "vout_mv": {
+    "min": 3339,
+    "max": 4061,
+    "mean": 3715
+   },
+   "iout_ma": {
+    "min": 3263,
+    "max": 4702,
+    "mean": 4090
+   },
+   "pout_mw": {
+    "min": 10984,
+    "max": 16248,
+    "mean": 13614
+   },
+   "pvi_mw": {
+    "min": 11652,
+    "max": 18668,
+    "mean": 15200
+   },
+   "psrc_mw": {
+    "min": 17397,
+    "max": 22698,
+    "mean": 20034
+   },
+   "duty_pm": {
+    "min": 294,
+    "max": 336,
+    "mean": 305
+   },
+   "stages": {
+    "min": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "temp_mv": {
+    "min": 1776,
+    "max": 1844,
+    "mean": 1823
+   }
+  },
+  {
+   "p_mw": 30000,
+   "frames": 200,
+   "vin_mv": {
+    "min": 14563,
+    "max": 14839,
+    "mean": 14703
+   },
+   "vout_mv": {
+    "min": 4680,
+    "max": 4902,
+    "mean": 4787
+   },
+   "iout_ma": {
+    "min": 6888,
+    "max": 7398,
+    "mean": 7086
+   },
+   "pout_mw": {
+    "min": 21578,
+    "max": 23674,
+    "mean": 22581
+   },
+   "pvi_mw": {
+    "min": 32722,
+    "max": 35739,
+    "mean": 33924
+   },
+   "psrc_mw": {
+    "min": 28699,
+    "max": 31320,
+    "mean": 29957
+   },
+   "duty_pm": {
+    "min": 360,
+    "max": 367,
+    "mean": 363
+   },
+   "stages": {
+    "min": 2,
+    "max": 2,
+    "mean": 2
+   },
+   "temp_mv": {
+    "min": 1706,
+    "max": 1863,
+    "mean": 1807
+   }
+  },
+  {
+   "p_mw": 40000,
+   "frames": 200,
+   "vin_mv": {
+    "min": 14426,
+    "max": 14699,
+    "mean": 14556
+   },
+   "vout_mv": {
+    "min": 5456,
+    "max": 5695,
+    "mean": 5592
+   },
+   "iout_ma": {
+    "min": 8097,
+    "max": 8828,
+    "mean": 8476
+   },
+   "pout_mw": {
+    "min": 29328,
+    "max": 31953,
+    "mean": 30807
+   },
+   "pvi_mw": {
+    "min": 44622,
+    "max": 50275,
+    "mean": 47396
+   },
+   "psrc_mw": {
+    "min": 38251,
+    "max": 41365,
+    "mean": 40010
+   },
+   "duty_pm": {
+    "min": 424,
+    "max": 431,
+    "mean": 428
+   },
+   "stages": {
+    "min": 2,
+    "max": 2,
+    "mean": 2
+   },
+   "temp_mv": {
+    "min": 1707,
+    "max": 1861,
+    "mean": 1799
+   }
+  }
+ ],
+ "other_lines": [
+  {
+   "kind": "ERR",
+   "seq": "N",
+   "arm": "0|1",
+   "clear": "0|1",
+   "p_mw": "N",
+   "limit_ma": "N",
+   "contract_mv": "N",
+   "vin_min_mv": "N",
+   "[ballast": "10|1]",
+   "[stages": "1..3]",
+   "[src": "0|1]",
+   "text": "usage: cmd",
+   "t_s": 10.251,
+   "p_target": 10000
+  }
+ ],
+ "file": "bringup_out/20261212-132256_load_run.json"
+}

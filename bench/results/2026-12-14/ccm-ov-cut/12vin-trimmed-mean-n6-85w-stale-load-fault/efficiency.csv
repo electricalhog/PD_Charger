@@ -1,0 +1,4 @@
+contract,P_set_W,charger_vin_V,charger_iin_A,charger_pin_W,charger_vout_V,charger_iout_A,charger_pout_W,charger_eta_pct,sink_vbus_V,sink_p2p_mV,sink_min_V,sink_max_V,drop_mV,cable_mohm,load_vin_V,load_pvi_W,load_pout_W,load_psrc_W,load_eta_pct,mode,ccm,limiting,n_chg
+PPS9,3,11.64,0.3263,3.797,9.008,0.3808,3.431,90.34,8.795,307.3,8.588,9.012,213,559.2,8.889,2.083,1.705,3.077,81.85,BUCK,3,0,6
+PPS9,6,11.58,0.4795,5.554,9.014,0.6208,5.596,100.8,8.786,91.37,8.705,8.871,227.6,366.5,8.872,3.901,3.323,5.998,85.18,BUCK,6,0,6
+PPS9,9,11.59,0.5253,6.087,8.98,0.6612,5.937,97.54,8.763,99.67,8.671,8.838,216.2,327,8.839,5.691,5,9.024,87.85,BUCK,5,0,6

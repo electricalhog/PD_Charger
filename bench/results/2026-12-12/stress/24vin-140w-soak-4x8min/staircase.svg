@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="720" viewBox="0 0 1020 720" font-family="system-ui, sans-serif">
+<style>.t{font-size:13px;font-weight:600;fill:#222}.a{font-size:11px;fill:#666}.l{font-size:11px;fill:#222}.h{font-size:15px;font-weight:600;fill:#222}</style>
+<rect width="1020" height="720" fill="#fff"/>
+<text x="20" y="24" class="h">Stress staircase, 24vin-140w-soak-4x8min: one point per 20 s load step</text>
+<rect x="20" y="36" width="12" height="12" rx="2" fill="#0072B2"/>
+<text x="37" y="46" class="l">9 V PPS</text>
+<rect x="99" y="36" width="12" height="12" rx="2" fill="#E69F00"/>
+<text x="116" y="46" class="l">15 V</text>
+<rect x="157" y="36" width="12" height="12" rx="2" fill="#009E73"/>
+<text x="174" y="46" class="l">20 V</text>
+<rect x="215" y="36" width="12" height="12" rx="2" fill="#D55E00"/>
+<text x="232" y="46" class="l">28 V AVS</text>
+<text x="80" y="86" class="t">VBUS ripple at the receptacle (sink, p-p)</text>
+<line x1="80" x2="480" y1="330.0" y2="330.0" stroke="#e3e3e3"/>
+<text x="74" y="334.0" class="a" text-anchor="end">0</text>
+<line x1="80" x2="480" y1="270.8" y2="270.8" stroke="#e3e3e3"/>
+<text x="74" y="274.8" class="a" text-anchor="end">500</text>
+<line x1="80" x2="480" y1="211.7" y2="211.7" stroke="#e3e3e3"/>
+<text x="74" y="215.7" class="a" text-anchor="end">1000</text>
+<line x1="80" x2="480" y1="152.5" y2="152.5" stroke="#e3e3e3"/>
+<text x="74" y="156.5" class="a" text-anchor="end">1500</text>
+<text x="80.0" y="346" class="a" text-anchor="middle">0</text>
+<text x="226.7" y="346" class="a" text-anchor="middle">50</text>
+<text x="373.5" y="346" class="a" text-anchor="middle">100</text>
+<line x1="80" x2="480" y1="330" y2="330" stroke="#666"/>
+<text x="280.0" y="364" class="a" text-anchor="middle">charger P_out (W)</text>
+<text x="36" y="215.0" class="a" text-anchor="middle" transform="rotate(-90 36 215.0)">mV p-p</text>
+<polyline points="90.1,290.7 96.0,293.6 99.4,275.0" fill="none" stroke="#0072B2" stroke-width="2"/>
+<circle cx="90.1" cy="290.7" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 3 W: out 3.426 W, VBUS 8.79 V, 332.2 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="96.0" cy="293.6" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 6 W: out 5.451 W, VBUS 8.812 V, 307.3 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="99.4" cy="275.0" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 9 W: out 6.61 W, VBUS 8.72 V, 465.1 mV p-p, BUCK ccm=0</title></circle>
+<polyline points="106.5,265.1 133.4,100.0 165.6,317.2 192.7,317.2" fill="none" stroke="#E69F00" stroke-width="2"/>
+<circle cx="106.5" cy="265.1" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 10 W: out 9.03 W, VBUS 14.67 V, 548.2 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="133.4" cy="100.0" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 20 W: out 18.18 W, VBUS 14.57 V, 1944 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="165.6" cy="317.2" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 30 W: out 29.17 W, VBUS 14.7 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="192.7" cy="317.2" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 40 W: out 38.39 W, VBUS 14.6 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<polyline points="119.5,283.8 169.6,317.2 208.9,315.3 248.9,317.2" fill="none" stroke="#009E73" stroke-width="2"/>
+<circle cx="119.5" cy="283.8" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 15 W: out 13.46 W, VBUS 19.61 V, 390.4 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="169.6" cy="317.2" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 30 W: out 30.52 W, VBUS 19.63 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="208.9" cy="315.3" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 45 W: out 43.91 W, VBUS 19.54 V, 124.6 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="248.9" cy="317.2" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 60 W: out 57.56 W, VBUS 19.45 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<polyline points="141.8,317.2 201.1,317.2 259.6,314.3 317.5,315.3 380.2,315.3 434.2,313.3 461.2,314.3 480.0,311.3" fill="none" stroke="#D55E00" stroke-width="2"/>
+<circle cx="141.8" cy="317.2" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 20 W: out 21.06 W, VBUS 27.35 V, 108 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="201.1" cy="317.2" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 40 W: out 41.25 W, VBUS 27.27 V, 108 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="259.6" cy="314.3" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 60 W: out 61.21 W, VBUS 27.19 V, 132.9 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="317.5" cy="315.3" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 80 W: out 80.93 W, VBUS 27.14 V, 124.6 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="380.2" cy="315.3" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 100 W: out 102.3 W, VBUS 27.04 V, 124.6 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="434.2" cy="313.3" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 120 W: out 120.7 W, VBUS 26.96 V, 141.2 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="461.2" cy="314.3" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 130 W: out 129.9 W, VBUS 26.95 V, 132.9 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="480.0" cy="311.3" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 140 W: out 136.3 W, VBUS 26.9 V, 157.8 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<text x="139.4" y="104.0" class="l" text-anchor="start">15 V 20 W, DCM: 1944 mV</text>
+<text x="580" y="86" class="t">VBUS at the receptacle, change from first step</text>
+<line x1="580" x2="980" y1="288.2" y2="288.2" stroke="#e3e3e3"/>
+<text x="574" y="292.2" class="a" text-anchor="end">-400</text>
+<line x1="580" x2="980" y1="204.5" y2="204.5" stroke="#e3e3e3"/>
+<text x="574" y="208.5" class="a" text-anchor="end">-200</text>
+<line x1="580" x2="980" y1="120.9" y2="120.9" stroke="#e3e3e3"/>
+<text x="574" y="124.9" class="a" text-anchor="end">0</text>
+<text x="580.0" y="346" class="a" text-anchor="middle">0</text>
+<text x="726.7" y="346" class="a" text-anchor="middle">50</text>
+<text x="873.5" y="346" class="a" text-anchor="middle">100</text>
+<line x1="580" x2="980" y1="330" y2="330" stroke="#666"/>
+<text x="780.0" y="364" class="a" text-anchor="middle">charger P_out (W)</text>
+<text x="536" y="215.0" class="a" text-anchor="middle" transform="rotate(-90 536 215.0)">mV</text>
+<polyline points="590.1,120.9 596.0,111.7 599.4,150.2" fill="none" stroke="#0072B2" stroke-width="2"/>
+<circle cx="590.1" cy="120.9" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 3 W: out 3.426 W, VBUS 8.79 V, 332.2 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="596.0" cy="111.7" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 6 W: out 5.451 W, VBUS 8.812 V, 307.3 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="599.4" cy="150.2" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 9 W: out 6.61 W, VBUS 8.72 V, 465.1 mV p-p, BUCK ccm=0</title></circle>
+<polyline points="606.5,120.9 633.4,162.7 665.6,108.4 692.7,150.2" fill="none" stroke="#E69F00" stroke-width="2"/>
+<circle cx="606.5" cy="120.9" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 10 W: out 9.03 W, VBUS 14.67 V, 548.2 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="633.4" cy="162.7" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 20 W: out 18.18 W, VBUS 14.57 V, 1944 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="665.6" cy="108.4" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 30 W: out 29.17 W, VBUS 14.7 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="692.7" cy="150.2" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 40 W: out 38.39 W, VBUS 14.6 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<polyline points="619.5,120.9 669.6,112.5 708.9,150.2 748.9,187.8" fill="none" stroke="#009E73" stroke-width="2"/>
+<circle cx="619.5" cy="120.9" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 15 W: out 13.46 W, VBUS 19.61 V, 390.4 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="669.6" cy="112.5" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 30 W: out 30.52 W, VBUS 19.63 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="708.9" cy="150.2" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 45 W: out 43.91 W, VBUS 19.54 V, 124.6 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="748.9" cy="187.8" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 60 W: out 57.56 W, VBUS 19.45 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<polyline points="641.8,120.9 701.1,154.4 759.6,187.8 817.5,208.7 880.2,250.5 934.2,284.0 961.2,288.2 980.0,309.1" fill="none" stroke="#D55E00" stroke-width="2"/>
+<circle cx="641.8" cy="120.9" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 20 W: out 21.06 W, VBUS 27.35 V, 108 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="701.1" cy="154.4" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 40 W: out 41.25 W, VBUS 27.27 V, 108 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="759.6" cy="187.8" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 60 W: out 61.21 W, VBUS 27.19 V, 132.9 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="817.5" cy="208.7" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 80 W: out 80.93 W, VBUS 27.14 V, 124.6 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="880.2" cy="250.5" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 100 W: out 102.3 W, VBUS 27.04 V, 124.6 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="934.2" cy="284.0" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 120 W: out 120.7 W, VBUS 26.96 V, 141.2 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="961.2" cy="288.2" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 130 W: out 129.9 W, VBUS 26.95 V, 132.9 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="980.0" cy="309.1" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 140 W: out 136.3 W, VBUS 26.9 V, 157.8 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<text x="80" y="406" class="t">Charger P_out vs load setpoint (dashed: equal)</text>
+<line x1="80" x2="480" y1="650.0" y2="650.0" stroke="#e3e3e3"/>
+<text x="74" y="654.0" class="a" text-anchor="end">0</text>
+<line x1="80" x2="480" y1="567.9" y2="567.9" stroke="#e3e3e3"/>
+<text x="74" y="571.9" class="a" text-anchor="end">50</text>
+<line x1="80" x2="480" y1="485.7" y2="485.7" stroke="#e3e3e3"/>
+<text x="74" y="489.7" class="a" text-anchor="end">100</text>
+<text x="80.0" y="666" class="a" text-anchor="middle">0</text>
+<text x="222.9" y="666" class="a" text-anchor="middle">50</text>
+<text x="365.7" y="666" class="a" text-anchor="middle">100</text>
+<line x1="80" x2="480" y1="650" y2="650" stroke="#666"/>
+<text x="280.0" y="684" class="a" text-anchor="middle">load P_set (W)</text>
+<text x="36" y="535.0" class="a" text-anchor="middle" transform="rotate(-90 36 535.0)">charger P_out (W)</text>
+<polyline points="80.0,650.0 480.0,420.0" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="4 4"/>
+<polyline points="88.6,644.4 97.1,641.0 105.7,639.1" fill="none" stroke="#0072B2" stroke-width="2"/>
+<circle cx="88.6" cy="644.4" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 3 W: out 3.426 W, VBUS 8.79 V, 332.2 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="97.1" cy="641.0" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 6 W: out 5.451 W, VBUS 8.812 V, 307.3 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="105.7" cy="639.1" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 9 W: out 6.61 W, VBUS 8.72 V, 465.1 mV p-p, BUCK ccm=0</title></circle>
+<polyline points="108.6,635.2 137.1,620.1 165.7,602.1 194.3,586.9" fill="none" stroke="#E69F00" stroke-width="2"/>
+<circle cx="108.6" cy="635.2" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 10 W: out 9.03 W, VBUS 14.67 V, 548.2 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="137.1" cy="620.1" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 20 W: out 18.18 W, VBUS 14.57 V, 1944 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="165.7" cy="602.1" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 30 W: out 29.17 W, VBUS 14.7 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="194.3" cy="586.9" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 40 W: out 38.39 W, VBUS 14.6 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<polyline points="122.9,627.9 165.7,599.9 208.6,577.9 251.4,555.4" fill="none" stroke="#009E73" stroke-width="2"/>
+<circle cx="122.9" cy="627.9" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 15 W: out 13.46 W, VBUS 19.61 V, 390.4 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="165.7" cy="599.9" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 30 W: out 30.52 W, VBUS 19.63 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="208.6" cy="577.9" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 45 W: out 43.91 W, VBUS 19.54 V, 124.6 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="251.4" cy="555.4" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 60 W: out 57.56 W, VBUS 19.45 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<polyline points="137.1,615.4 194.3,582.2 251.4,549.4 308.6,517.0 365.7,481.9 422.9,451.7 451.4,436.6 480.0,426.1" fill="none" stroke="#D55E00" stroke-width="2"/>
+<circle cx="137.1" cy="615.4" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 20 W: out 21.06 W, VBUS 27.35 V, 108 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="194.3" cy="582.2" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 40 W: out 41.25 W, VBUS 27.27 V, 108 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="251.4" cy="549.4" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 60 W: out 61.21 W, VBUS 27.19 V, 132.9 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="308.6" cy="517.0" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 80 W: out 80.93 W, VBUS 27.14 V, 124.6 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="365.7" cy="481.9" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 100 W: out 102.3 W, VBUS 27.04 V, 124.6 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="422.9" cy="451.7" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 120 W: out 120.7 W, VBUS 26.96 V, 141.2 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="451.4" cy="436.6" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 130 W: out 129.9 W, VBUS 26.95 V, 132.9 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="480.0" cy="426.1" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 140 W: out 136.3 W, VBUS 26.9 V, 157.8 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<text x="472.0" y="440.1" class="l" text-anchor="end">136.3 W</text>
+<text x="580" y="406" class="t">Charger V_out minus receptacle VBUS (cable + shield)</text>
+<line x1="580" x2="980" y1="650.0" y2="650.0" stroke="#e3e3e3"/>
+<text x="574" y="654.0" class="a" text-anchor="end">0</text>
+<line x1="580" x2="980" y1="596.0" y2="596.0" stroke="#e3e3e3"/>
+<text x="574" y="600.0" class="a" text-anchor="end">250</text>
+<line x1="580" x2="980" y1="541.9" y2="541.9" stroke="#e3e3e3"/>
+<text x="574" y="545.9" class="a" text-anchor="end">500</text>
+<line x1="580" x2="980" y1="487.9" y2="487.9" stroke="#e3e3e3"/>
+<text x="574" y="491.9" class="a" text-anchor="end">750</text>
+<line x1="580" x2="980" y1="433.8" y2="433.8" stroke="#e3e3e3"/>
+<text x="574" y="437.8" class="a" text-anchor="end">1000</text>
+<text x="580.0" y="666" class="a" text-anchor="middle">0</text>
+<text x="662.1" y="666" class="a" text-anchor="middle">1</text>
+<text x="744.1" y="666" class="a" text-anchor="middle">2</text>
+<text x="826.2" y="666" class="a" text-anchor="middle">3</text>
+<text x="908.3" y="666" class="a" text-anchor="middle">4</text>
+<line x1="580" x2="980" y1="650" y2="650" stroke="#666"/>
+<text x="780.0" y="684" class="a" text-anchor="middle">charger I_out (A)</text>
+<text x="536" y="535.0" class="a" text-anchor="middle" transform="rotate(-90 536 535.0)">mV</text>
+<polyline points="611.1,597.9 630.1,623.6 640.7,603.2" fill="none" stroke="#0072B2" stroke-width="2"/>
+<circle cx="611.1" cy="597.9" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 3 W: out 3.426 W, VBUS 8.79 V, 332.2 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="630.1" cy="623.6" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 6 W: out 5.451 W, VBUS 8.812 V, 307.3 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="640.7" cy="603.2" r="4" fill="#0072B2" stroke="#fff" stroke-width="2"><title>9 V PPS set 9 W: out 6.61 W, VBUS 8.72 V, 465.1 mV p-p, BUCK ccm=0</title></circle>
+<polyline points="629.9,607.9 679.8,569.4 740.0,594.8 790.3,567.7" fill="none" stroke="#E69F00" stroke-width="2"/>
+<circle cx="629.9" cy="607.9" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 10 W: out 9.03 W, VBUS 14.67 V, 548.2 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="679.8" cy="569.4" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 20 W: out 18.18 W, VBUS 14.57 V, 1944 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="740.0" cy="594.8" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 30 W: out 29.17 W, VBUS 14.7 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="790.3" cy="567.7" r="4" fill="#E69F00" stroke="#fff" stroke-width="2"><title>15 V set 40 W: out 38.39 W, VBUS 14.6 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<polyline points="635.2,563.9 704.3,534.4 760.1,549.9 815.7,522.0" fill="none" stroke="#009E73" stroke-width="2"/>
+<circle cx="635.2" cy="563.9" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 15 W: out 13.46 W, VBUS 19.61 V, 390.4 mV p-p, BUCK ccm=0</title></circle>
+<circle cx="704.3" cy="534.4" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 30 W: out 30.52 W, VBUS 19.63 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="760.1" cy="549.9" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 45 W: out 43.91 W, VBUS 19.54 V, 124.6 mV p-p, BUCK ccm=6</title></circle>
+<circle cx="815.7" cy="522.0" r="4" fill="#009E73" stroke="#fff" stroke-width="2"><title>20 V set 60 W: out 57.56 W, VBUS 19.45 V, 108 mV p-p, BUCK ccm=6</title></circle>
+<polyline points="640.9,422.6 701.6,528.3 759.9,490.4 816.9,458.1 879.4,435.2 933.6,420.9 961.0,427.3 980.0,420.0" fill="none" stroke="#D55E00" stroke-width="2"/>
+<circle cx="640.9" cy="422.6" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 20 W: out 21.06 W, VBUS 27.35 V, 108 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="701.6" cy="528.3" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 40 W: out 41.25 W, VBUS 27.27 V, 108 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="759.9" cy="490.4" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 60 W: out 61.21 W, VBUS 27.19 V, 132.9 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="816.9" cy="458.1" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 80 W: out 80.93 W, VBUS 27.14 V, 124.6 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="879.4" cy="435.2" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 100 W: out 102.3 W, VBUS 27.04 V, 124.6 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="933.6" cy="420.9" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 120 W: out 120.7 W, VBUS 26.96 V, 141.2 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="961.0" cy="427.3" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 130 W: out 129.9 W, VBUS 26.95 V, 132.9 mV p-p, BUCK_BOOST ccm=6</title></circle>
+<circle cx="980.0" cy="420.0" r="4" fill="#D55E00" stroke="#fff" stroke-width="2"><title>28 V AVS set 140 W: out 136.3 W, VBUS 26.9 V, 157.8 mV p-p, BUCK_BOOST ccm=6</title></circle>
+</svg>

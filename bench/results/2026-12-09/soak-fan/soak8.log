@@ -1,0 +1,37 @@
+rest NTC before chunk 1: 1766 mV
+chunk 1 min 1: psrc 133.831 W, NTC mean 1676 mV (min 1523), charger RUNNING
+chunk 1 min 2: psrc 137.109 W, NTC mean 1584 mV (min 1475), charger RUNNING
+chunk 1 min 3: psrc 136.929 W, NTC mean 1561 mV (min 1454), charger RUNNING
+chunk 1 min 4: psrc 137.045 W, NTC mean 1552 mV (min 1442), charger RUNNING
+chunk 1 min 5: psrc 137.08 W, NTC mean 1541 mV (min 1428), charger RUNNING
+chunk 1 min 6: psrc 136.962 W, NTC mean 1531 mV (min 1412), charger RUNNING
+chunk 1 min 7: psrc 136.975 W, NTC mean 1527 mV (min 1418), charger RUNNING
+chunk 1 min 8: psrc 136.979 W, NTC mean 1526 mV (min 1416), charger RUNNING
+rest NTC before chunk 2: 1566 mV
+chunk 2 min 1: psrc 133.871 W, NTC mean 1547 mV (min 1428), charger RUNNING
+chunk 2 min 2: psrc 137.076 W, NTC mean 1532 mV (min 1413), charger RUNNING
+chunk 2 min 3: psrc 137.073 W, NTC mean 1531 mV (min 1416), charger RUNNING
+chunk 2 min 4: psrc 137.118 W, NTC mean 1526 mV (min 1413), charger RUNNING
+chunk 2 min 5: psrc 137.103 W, NTC mean 1522 mV (min 1412), charger RUNNING
+chunk 2 min 6: psrc 136.929 W, NTC mean 1512 mV (min 1404), charger RUNNING
+chunk 2 min 7: psrc 136.988 W, NTC mean 1516 mV (min 1407), charger RUNNING
+chunk 2 min 8: psrc 137.043 W, NTC mean 1516 mV (min 1397), charger RUNNING
+rest NTC before chunk 3: 1545 mV
+chunk 3 min 1: psrc 133.846 W, NTC mean 1528 mV (min 1411), charger RUNNING
+chunk 3 min 2: psrc 136.996 W, NTC mean 1519 mV (min 1398), charger RUNNING
+chunk 3 min 3: psrc 136.994 W, NTC mean 1516 mV (min 1413), charger RUNNING
+chunk 3 min 4: psrc 137.093 W, NTC mean 1518 mV (min 1406), charger RUNNING
+chunk 3 min 5: psrc 136.918 W, NTC mean 1511 mV (min 1405), charger RUNNING
+chunk 3 min 6: psrc 137.083 W, NTC mean 1505 mV (min 1384), charger RUNNING
+chunk 3 min 7: psrc 137.003 W, NTC mean 1501 mV (min 1385), charger RUNNING
+chunk 3 min 8: psrc 136.951 W, NTC mean 1502 mV (min 1386), charger RUNNING
+rest NTC before chunk 4: 1536 mV
+chunk 4 min 1: psrc 133.925 W, NTC mean 1522 mV (min 1395), charger RUNNING
+chunk 4 min 2: psrc 136.98 W, NTC mean 1515 mV (min 1398), charger RUNNING
+chunk 4 min 3: psrc 136.908 W, NTC mean 1509 mV (min 1393), charger RUNNING
+chunk 4 min 4: psrc 137.025 W, NTC mean 1506 mV (min 1389), charger RUNNING
+chunk 4 min 5: psrc 136.965 W, NTC mean 1502 mV (min 1389), charger RUNNING
+chunk 4 min 6: psrc 137.035 W, NTC mean 1507 mV (min 1387), charger RUNNING
+chunk 4 min 7: psrc 136.898 W, NTC mean 1497 mV (min 1387), charger RUNNING
+chunk 4 min 8: psrc 136.954 W, NTC mean 1495 mV (min 1384), charger RUNNING
+DONE

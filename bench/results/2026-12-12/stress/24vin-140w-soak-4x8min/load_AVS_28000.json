@@ -1,0 +1,430 @@
+{
+ "ok": true,
+ "port": "/dev/ttyACM1",
+ "ballast_ohm": 1,
+ "max_stages": 3,
+ "limit_ma": 5000,
+ "contract_ma": 5000,
+ "firmware": "VERSION buck-load-qtpy 0.4.0 power_stage=1 ballasts=10,1 max_stages=3",
+ "errors": [],
+ "error_count": 0,
+ "frames": 3206,
+ "t0_unix": 1797100099.496,
+ "stopped_early": false,
+ "fault": null,
+ "last": {
+  "kind": "TEL",
+  "seq": 133,
+  "state": "off",
+  "fault": "none",
+  "enable": 0,
+  "ballast": 1,
+  "stages": 0,
+  "vin_mv": 27653,
+  "vout_mv": 0,
+  "iout_ma": -13,
+  "pout_mw": 0,
+  "pvi_mw": 0,
+  "psrc_mw": 0,
+  "duty_pm": 0,
+  "temp_mv": 1674,
+  "t_s": 160.158,
+  "p_target": 0
+ },
+ "steps": [
+  {
+   "p_mw": 20000,
+   "frames": 200,
+   "vin_mv": {
+    "min": 27396,
+    "max": 27640,
+    "mean": 27515
+   },
+   "vout_mv": {
+    "min": 3609,
+    "max": 3850,
+    "mean": 3717
+   },
+   "iout_ma": {
+    "min": 3159,
+    "max": 4549,
+    "mean": 3738
+   },
+   "pout_mw": {
+    "min": 12832,
+    "max": 14603,
+    "mean": 13613
+   },
+   "pvi_mw": {
+    "min": 11669,
+    "max": 17013,
+    "mean": 13895
+   },
+   "psrc_mw": {
+    "min": 19257,
+    "max": 21048,
+    "mean": 20010
+   },
+   "duty_pm": {
+    "min": 179,
+    "max": 180,
+    "mean": 180
+   },
+   "stages": {
+    "min": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "temp_mv": {
+    "min": 1729,
+    "max": 1816,
+    "mean": 1782
+   }
+  },
+  {
+   "p_mw": 40000,
+   "frames": 200,
+   "vin_mv": {
+    "min": 27206,
+    "max": 27713,
+    "mean": 27386
+   },
+   "vout_mv": {
+    "min": 5452,
+    "max": 5793,
+    "mean": 5590
+   },
+   "iout_ma": {
+    "min": 5377,
+    "max": 6312,
+    "mean": 5848
+   },
+   "pout_mw": {
+    "min": 29285,
+    "max": 33062,
+    "mean": 30794
+   },
+   "pvi_mw": {
+    "min": 29880,
+    "max": 35485,
+    "mean": 32695
+   },
+   "psrc_mw": {
+    "min": 38199,
+    "max": 42666,
+    "mean": 39994
+   },
+   "duty_pm": {
+    "min": 226,
+    "max": 230,
+    "mean": 228
+   },
+   "stages": {
+    "min": 2,
+    "max": 2,
+    "mean": 2
+   },
+   "temp_mv": {
+    "min": 1604,
+    "max": 1851,
+    "mean": 1774
+   }
+  },
+  {
+   "p_mw": 60000,
+   "frames": 200,
+   "vin_mv": {
+    "min": 27015,
+    "max": 27594,
+    "mean": 27287
+   },
+   "vout_mv": {
+    "min": 6829,
+    "max": 7186,
+    "mean": 7013
+   },
+   "iout_ma": {
+    "min": 6819,
+    "max": 7697,
+    "mean": 7271
+   },
+   "pout_mw": {
+    "min": 45946,
+    "max": 50875,
+    "mean": 48466
+   },
+   "pvi_mw": {
+    "min": 47593,
+    "max": 54770,
+    "mean": 50996
+   },
+   "psrc_mw": {
+    "min": 57212,
+    "max": 62733,
+    "mean": 59981
+   },
+   "duty_pm": {
+    "min": 278,
+    "max": 284,
+    "mean": 281
+   },
+   "stages": {
+    "min": 2,
+    "max": 2,
+    "mean": 2
+   },
+   "temp_mv": {
+    "min": 1591,
+    "max": 1838,
+    "mean": 1756
+   }
+  },
+  {
+   "p_mw": 80000,
+   "frames": 200,
+   "vin_mv": {
+    "min": 26877,
+    "max": 27497,
+    "mean": 27153
+   },
+   "vout_mv": {
+    "min": 8021,
+    "max": 8371,
+    "mean": 8203
+   },
+   "iout_ma": {
+    "min": 8106,
+    "max": 9053,
+    "mean": 8610
+   },
+   "pout_mw": {
+    "min": 63385,
+    "max": 69038,
+    "mean": 66292
+   },
+   "pvi_mw": {
+    "min": 65982,
+    "max": 75474,
+    "mean": 70628
+   },
+   "psrc_mw": {
+    "min": 76842,
+    "max": 83191,
+    "mean": 80058
+   },
+   "duty_pm": {
+    "min": 324,
+    "max": 331,
+    "mean": 327
+   },
+   "stages": {
+    "min": 2,
+    "max": 2,
+    "mean": 2
+   },
+   "temp_mv": {
+    "min": 1628,
+    "max": 1835,
+    "mean": 1767
+   }
+  },
+  {
+   "p_mw": 100000,
+   "frames": 200,
+   "vin_mv": {
+    "min": 26870,
+    "max": 27224,
+    "mean": 27020
+   },
+   "vout_mv": {
+    "min": 8942,
+    "max": 9311,
+    "mean": 9161
+   },
+   "iout_ma": {
+    "min": 8711,
+    "max": 9441,
+    "mean": 9144
+   },
+   "pout_mw": {
+    "min": 78777,
+    "max": 85413,
+    "mean": 82692
+   },
+   "pvi_mw": {
+    "min": 78886,
+    "max": 87717,
+    "mean": 83774
+   },
+   "psrc_mw": {
+    "min": 95070,
+    "max": 103179,
+    "mean": 99855
+   },
+   "duty_pm": {
+    "min": 349,
+    "max": 354,
+    "mean": 352
+   },
+   "stages": {
+    "min": 3,
+    "max": 3,
+    "mean": 3
+   },
+   "temp_mv": {
+    "min": 1599,
+    "max": 1844,
+    "mean": 1737
+   }
+  },
+  {
+   "p_mw": 120000,
+   "frames": 200,
+   "vin_mv": {
+    "min": 26747,
+    "max": 27056,
+    "mean": 26891
+   },
+   "vout_mv": {
+    "min": 9879,
+    "max": 10303,
+    "mean": 10058
+   },
+   "iout_ma": {
+    "min": 9951,
+    "max": 10881,
+    "mean": 10412
+   },
+   "pout_mw": {
+    "min": 96152,
+    "max": 104583,
+    "mean": 99667
+   },
+   "pvi_mw": {
+    "min": 99111,
+    "max": 110531,
+    "mean": 104725
+   },
+   "psrc_mw": {
+    "min": 116028,
+    "max": 125593,
+    "mean": 119995
+   },
+   "duty_pm": {
+    "min": 384,
+    "max": 388,
+    "mean": 386
+   },
+   "stages": {
+    "min": 3,
+    "max": 3,
+    "mean": 3
+   },
+   "temp_mv": {
+    "min": 1608,
+    "max": 1805,
+    "mean": 1714
+   }
+  },
+  {
+   "p_mw": 130000,
+   "frames": 200,
+   "vin_mv": {
+    "min": 26703,
+    "max": 27024,
+    "mean": 26847
+   },
+   "vout_mv": {
+    "min": 10305,
+    "max": 10663,
+    "mean": 10492
+   },
+   "iout_ma": {
+    "min": 10605,
+    "max": 11581,
+    "mean": 11140
+   },
+   "pout_mw": {
+    "min": 104623,
+    "max": 112019,
+    "mean": 108462
+   },
+   "pvi_mw": {
+    "min": 110769,
+    "max": 122399,
+    "mean": 116890
+   },
+   "psrc_mw": {
+    "min": 125639,
+    "max": 134315,
+    "mean": 130084
+   },
+   "duty_pm": {
+    "min": 400,
+    "max": 405,
+    "mean": 403
+   },
+   "stages": {
+    "min": 3,
+    "max": 3,
+    "mean": 3
+   },
+   "temp_mv": {
+    "min": 1590,
+    "max": 1790,
+    "mean": 1681
+   }
+  },
+  {
+   "p_mw": 140000,
+   "frames": 201,
+   "vin_mv": {
+    "min": 26627,
+    "max": 27024,
+    "mean": 26775
+   },
+   "vout_mv": {
+    "min": 10589,
+    "max": 10935,
+    "mean": 10771
+   },
+   "iout_ma": {
+    "min": 11279,
+    "max": 11993,
+    "mean": 11649
+   },
+   "pout_mw": {
+    "min": 110469,
+    "max": 117807,
+    "mean": 114304
+   },
+   "pvi_mw": {
+    "min": 119817,
+    "max": 131053,
+    "mean": 125471
+   },
+   "psrc_mw": {
+    "min": 132456,
+    "max": 141255,
+    "mean": 137055
+   },
+   "duty_pm": {
+    "min": 411,
+    "max": 417,
+    "mean": 415
+   },
+   "stages": {
+    "min": 3,
+    "max": 3,
+    "mean": 3
+   },
+   "temp_mv": {
+    "min": 1593,
+    "max": 1799,
+    "mean": 1683
+   }
+  }
+ ],
+ "other_lines": [],
+ "file": "bringup_out/20261212-133059_load_run.json"
+}
