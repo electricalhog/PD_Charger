@@ -247,7 +247,10 @@ def read_words_seq(cfg: dict, addrs: list[int], timeout: float = 120) -> list[tu
     """One 32-bit read per entry of addrs, in ONE session, returned in order as (address, word).
     Unlike read_regions, repeats stay separate reads (PC sampling reads DWT_PCSR many times)."""
     if _backend(cfg) == "openocd":
-        text = _ocd(cfg, "; ".join(f"mdw {a:#010x}" for a in addrs), timeout, "word reads")
+        # mdw from -c prints nothing on the Pi's OpenOCD (bu profile read 0 words, 2026-12-20):
+        # read_memory, echoed in the line format _WORD_RX parses.
+        text = _ocd(cfg, "; ".join(f'echo [format "0x%08x: %08x" {a:#x} [read_memory {a:#x} 32 1]]'
+                                   for a in addrs), timeout, "word reads")
     else:
         args = [*_connect(cfg, "HOTPLUG")]
         for a in addrs:
