@@ -48,8 +48,10 @@ extern "C" {
  *                           (final.ioc labelled PA0 "VS_MON" until 2026-12-18.)
  *   IL_MON  PA1  COMP1_INP  Inductor current, peak current mode only (ADC1_IN2
  *                           not converted).  U7 output, 5 mΩ shunt R5.
- *                           INA293A1 (20 V/V) since 2026-12-09; INA281A2
- *                           (50 V/V) originally, AD8410A 2026-11-22
+ *                           AD8410A (20 V/V) since 2026-12-17, REF1/REF2
+ *                           tied and driven from PB1 (IL_REF_DRIVE);
+ *                           INA293A1 2026-12-09, AD8410A with a floating
+ *                           REF 2026-11-22, INA281A2 (50 V/V) originally
  *                           (IL_MON_GAIN_VV, IL_MON_ZERO_MV).
  *   VS_MON  PA4  ADC2_IN17  V_in.  100 kΩ / 5.82 kΩ divider (input.kicad_sch).
  *                           On ADC2: PA4 has no ADC1 channel (§8.5).
@@ -88,6 +90,10 @@ extern "C" {
  *   INPUT_EN    PC7   ADM1270 enable, active high (input.kicad_sch).
  *   OUTPUT_EN   PC8   output switch Q5/Q6, active high.
  *   OUTPUT_DIS  PC9   VBUS discharge, active high: on in FAULT and IDLE.
+ *
+ * IL_MON amplifier REF (il_sense.c, IL_REF_DRIVE; not a final.ioc label)
+ *   PB1   OPAMP3_VOUT  follower of DAC3 CH2 at IL_REF_MV, to the AD8410A's
+ *                      tied REF1/REF2.  Analog; untouched with IL_REF_DRIVE 0.
  *
  * Bench (pd_bench_config.h, dbg_trig.h)
  *   VCONN_CC1_EN  PA7   VCONN switch on CC1 (PB6), active high.

@@ -1940,8 +1940,9 @@ void regulator_init(void)
  * back.  Bench 2026-11-22: 2083 against IL_MON_ZERO_DAC_COUNTS 2031, i.e.
  * COMP1 saw 0.42 A more than flowed and peak current mode ran its average
  * that much under the command.  Each code: 4 us to settle, 8 reads, majority.
- * Only CH1's half of DAC3_CR is touched (CH2 was the MCP6C02's REF until
- * 2026-12-18 and is unused now).
+ * Only CH1's half of DAC3_CR is touched: with IL_REF_DRIVE, CH2 is the
+ * AD8410A's REF (il_sense.c), and switching it off would move the 0 A level
+ * being searched for.
  */
 #define DAC3_CR_CH2_HALF 0xFFFF0000u
 static uint32_t il_zero_measure(void)
