@@ -5,20 +5,33 @@
  *
  * Every limit that decides what a connected sink (dummy load, EPR tester,
  * laptop) may draw lives here, so a review of this file is a review of
- * what the port can do.  The defaults are deliberately conservative:
+ * what the port can do.  With no bench options:
  *
- *   - 5 V and 9 V fixed PDOs at PD_SRC_MAX_CURRENT_MA (500 mA); 15 V too
- *     with CMake -DPD_BENCH_15V=ON, and 20 V with -DPD_BENCH_20V=ON (see the
- *     stepped-transition checks).
- *   - EPR Mode Capable advertised (only when the linked USB-PD core library
- *     implements EPR, i.e. USBPDCORE_EPR is defined), but no EPR PDO above
- *     20 V: a sink can enter EPR mode and exchange EPR_Source_Capabilities,
- *     EPR_Request and EPR_KeepAlive while VBUS stays at SPR voltages.
- *   - VCONN off (no VCONN switch on the bench rig yet), so EPR entry ends
- *     in EPR_Mode (Enter Failed) unless PD_VCONN_ENABLE is set.
+ *   - 5 V and 9 V fixed PDOs at PD_SRC_MAX_CURRENT_MA (3 A).
+ *   - EPR Mode Capable advertised (the linked USB-PD core, V5.4.1, defines
+ *     USBPDCORE_EPR), but no EPR PDO: a sink can enter EPR mode and exchange
+ *     EPR_Source_Capabilities, EPR_Request and EPR_KeepAlive while VBUS
+ *     stays at SPR voltages.
+ *   - VCONN off, so EPR entry ends in EPR_Mode (Enter Failed): the library
+ *     needs VCONN to read the cable's e-marker.
+ *
+ * CMake bench options add, each checked below:
+ *   PD_BENCH_15V, PD_BENCH_20V   15 V and 20 V fixed (3 A)
+ *   PD_BENCH_24V                 a non-spec 24 V fixed PDO (buck-boost band)
+ *   PD_BENCH_PPS                 one SPR PPS APDO (3 A)
+ *   PD_VCONN                     the rig's two VCONN switches (section 3)
+ *   PD_BENCH_EPR_28V             28 V / 5 A fixed EPR
+ *   PD_BENCH_EPR_36V, _48V       36 V and 48 V / 3 A fixed EPR
+ *   PD_BENCH_EPR_AVS             one EPR AVS APDO, 15-28 V, 140 W, 5 A
+ * The EprPps preset (CMakePresets.json) turns on all of them but 24 V.
  *
  * Raising any limit is a bench decision; the _Static_asserts below hold
  * the ones the firmware can check.
+ *
+ * Bench load since 2026-12-07: the QT Py buck load (bench/buck-load-qtpy)
+ * with a 1 ohm / 100 W ballast; since 2026-12-12 through the USB-C cable and
+ * the SRC1M1 receptacle.  The 25 ohm / 25 W resistor that several values
+ * below were first chosen for is off; where that still shows, it says so.
  */
 
 #ifndef PD_BENCH_CONFIG_H
@@ -33,16 +46,14 @@
 /**
  * PD_SRC_MAX_CURRENT_MA — Current offered in every PDO.
  * Units  : mA (PDO resolution 10 mA)
- * Value  : 3000 mA (2026-10-15; 500 mA until then).  The bench now has
- *          25 ohm fixed on VBUS (1.9 A at 48 V), so every PDO must cover
- *          that.  The power stage is still DCM-only (SYNC_RECT_ENABLED 0)
- *          with the raised peak limits; whether it holds 5 % at these
- *          currents is what the 2026-10-15 runs measure.  A sink may draw
- *          up to the RDO operating current it requests, capped by this.
- * Raise  : only after a dummy-load run at the highest offered voltage
- *          holds V_out within 5 % at this current.
+ * Value  : 3000 mA since 2026-10-15 (500 mA before): the SPR maximum
+ *          without a 5 A e-marked cable.  A sink may draw up to the RDO
+ *          operating current it requests, capped by this.  In a fixed
+ *          contract the regulator's current limit is this PDO current
+ *          (pd_vbus.c fixed_ilim, PD_FIXED_ILIM_MAX_MA).
+ * Raise  : not above 3 A (the 5 A cable rule, _Static_assert below).
  */
-#define PD_SRC_MAX_CURRENT_MA       3000u   /* 25 ohm on VBUS since 2026-10-15: 0.8 A at 20 V */
+#define PD_SRC_MAX_CURRENT_MA       3000u
 
 /** PD_SRC_PDO_9V_ENABLE / _15V_ / _20V_ — offer that fixed SPR PDO (1/0). */
 #define PD_SRC_PDO_9V_ENABLE        1u
@@ -98,8 +109,8 @@
  * PD_PPS_CL_MIN_MA — iPpsCLMin: a PPS request for less is accepted with
  * this limit (the spec's "Should reject" is not taken: the bench sink asks
  * for what its test needs).  pd_pps_cl_min_ma (pd_policy.c) is the runtime
- * copy; a bench run may lower it over SWD to fold the 25.3 ohm resistor,
- * which draws 1 A only at 25.3 V, above the PPS range.
+ * copy; a bench run may lower it over SWD (bu mem write pd_pps_cl_min_ma)
+ * to test Current Limit with a lighter load.
  */
 #define PD_PPS_CL_MIN_MA            1000u
 
@@ -134,7 +145,8 @@
  * PD_EPR_ENABLE — Advertise EPR Mode Capable (PDO 1 bit 23) and enable the
  * EPR source state machine (DPM_Settings.PE_PD3_Support.Is_EPR_Supported_SRC).
  * Has no effect unless the USB-PD core library defines USBPDCORE_EPR
- * (STM32 USB-PD core >= v5.0.0; this tree has V5.3, PD3_FULL, which does).
+ * (STM32 USB-PD core >= v5.0.0; this tree has V5.4.1, PD3_FULL, which does:
+ * Middlewares/ST/STM32_USBPD_Library/Core/Release_Notes.md).
  */
 #define PD_EPR_ENABLE               1u
 
@@ -143,10 +155,11 @@
  * Value  : 0, or 1 with CMake -DPD_BENCH_EPR_28V=ON (bench only).  With 0,
  *          EPR_Source_Capabilities carries only the SPR PDOs and VBUS never
  *          exceeds the highest SPR PDO.
- * Before it becomes a default, all of these must hold (status 2026-10-11):
- *   - the regulator holds 28 V into a dummy load at PD_EPR_28V_CURRENT_MA
- *     without tripping SW_OVP (boost starts rang to 36-38 V in runs 32/33).
- *     This is what the bench option is for (plans/epr-bringup.md, task 1).
+ * Before it becomes a default, all of these must hold:
+ *   - the regulator holds 28 V at PD_EPR_28V_CURRENT_MA without tripping
+ *     SW_OVP (boost starts rang to 36-38 V in runs 32/33, 2026-10).  Done
+ *     on the bench: 137 W from the 28 V / 5 A contract for 4 x 8 min with no
+ *     fault (bench/results/2026-12-09/soak-fan), 140 W staircase 2026-12-12.
  *   - every part on VBUS is rated for >= 34 V (28 V x 1.2).  The power board
  *     was designed with parts of at least 60 V (part numbers not verified).
  *   - the cable is a 5 A EPR cable with an e-marker, and VCONN works
@@ -169,8 +182,9 @@
 /* Fixed contracts: the regulator's current limit is the contracted PDO's
  * current (pd_vbus.c fixed_ilim, 2026-12-08, user: "5 A, raise the latch"),
  * at most this.  The SW_OCP latch (CCM_OCP_MA_DEFAULT) sits at ID_MON's full
- * scale, about 5.3 A, so 5 A leaves about 0.3 A for transients.  The board
- * was noted as a 100 W design (regulator_config.h, CCM_OCP_MA_DEFAULT). */
+ * scale less its swing, 5500 - 150 = 5350 mA (ADC_ID_FULL_SCALE_MA,
+ * CCM_OCP_FS_SWING_MA), so 5 A leaves about 0.35 A for transients.  5 A is
+ * the board's 100 W rating (regulator_config.h, the CCM limit notes). */
 #define PD_FIXED_ILIM_MAX_MA        5000u
 
 /**
@@ -182,9 +196,10 @@
  *     60 V by design (unverified), R27 dissipates 123 mW at 48 V.
  *   - the QT Py load's VIN tap (9.78:1) passes 3.3 V at 32 V and IC8
  *     (L6983) is a 38 V part: risk accepted for the bench (2026-10-11).
- *   - boost delivers at most L I_pk^2 V_out / (2 (V_out - V_in)) f at the
- *     DCM_MAX_PEAK_MA_BOOST limit (10 A since 2026-10-15): 94 W at 48 V from
- *     24 V, before losses.
+ *   - boost in DCM delivers at most L I_pk^2 V_out / (2 (V_out - V_in)) f
+ *     at the DCM_MAX_PEAK_MA_BOOST limit (10 A since 2026-10-15): 94 W at
+ *     48 V from 24 V, before losses.  Boost CCM (CCM_BOOST_ENABLE_DEFAULT,
+ *     since 2026-11) is not bound by that; neither voltage has run in it.
  *   - 36 V was BLOCKED on 2026-10-12: VD_MON under-read above about 20 V (D3's
  *     3.4 V clamp leaked; with the ADC at 36.0 V the scope read 42.3 V at TP2).
  *     D3 is off and VD_MON is recalibrated; 36 V was burst on 2026-10-15.
@@ -192,7 +207,8 @@
  *     ADC pair recorded; the sense is the same as OVP's).
  *   - 36 and 48 V run with the time cap below and are not left unattended
  *     until the 36 V oscillation (about 3.9 kHz with the rectifier on) is
- *     resolved and the power dissipation is measured (2026-10-16).
+ *     resolved and the power dissipation is measured (2026-10-16; no 36 or
+ *     48 V run is recorded since, plans/240w-roadmap.md).
  */
 #if defined(PD_BENCH_EPR_36V) && (PD_BENCH_EPR_36V)
 #define PD_EPR_PDO_36V_ENABLE       1u
@@ -204,8 +220,10 @@
 #else
 #define PD_EPR_PDO_48V_ENABLE       0u
 #endif
+/* 3 A: chosen for the 25 ohm resistor (1.92 A at 48 V), not revisited for
+ * the QT Py load because neither voltage has run on it. */
 #define PD_EPR_36V_CURRENT_MA       3000u
-#define PD_EPR_48V_CURRENT_MA       3000u   /* 25 ohm draws 1.92 A */
+#define PD_EPR_48V_CURRENT_MA       3000u
 
 /**
  * PD_EPR_AVS_ENABLE — Offer one EPR AVS APDO after the fixed EPR PDOs
@@ -235,12 +253,12 @@
 
 /**
  * PD_BENCH_HIGH_V_MV / PD_BENCH_HIGH_V_MAX_MS — Time cap for contracts above
- * PD_BENCH_HIGH_V_MV (2026-10-15).  The bench has 25 ohm / 25 W fixed on
- * VBUS: 31 W at 28 V is fine continuously, 52 W at 36 V and 92 W at 48 V
- * only in bursts.  A contract above the threshold that lasts longer than
- * PD_BENCH_HIGH_V_MAX_MS ends in a Hard Reset (back to vSafe5V; the bench
- * sink does not re-enter EPR on its own).  The host script keeps the
- * 10-minute average; this is the backstop.  0 ms turns it off.
+ * PD_BENCH_HIGH_V_MV (2026-10-15).  A contract above the threshold that
+ * lasts longer than PD_BENCH_HIGH_V_MAX_MS ends in a Hard Reset (back to
+ * vSafe5V; the bench sink does not re-enter EPR on its own).  0 ms turns it
+ * off.  It was set for the 25 ohm / 25 W resistor (52 W at 36 V and 92 W at
+ * 48 V only in bursts), off since 2026-12-07; it stays on with 36 V as the
+ * unattended-run backstop above.  The QT Py load limits its own power.
  */
 #define PD_BENCH_HIGH_V_MV          28000u
 #if PD_EPR_PDO_36V_ENABLE
@@ -265,21 +283,12 @@
  *   VCONN on CC1 enable  PA7  Arduino D11 = CN5-4,  Morpho CN10-15
  *   VCONN on CC2 enable  PB5  Arduino D4  = CN9-5,  Morpho CN10-29
  * Each enable sits on the Morpho pin next to the CC pin it switches.
- * Neither is used in final.ioc (PB0/PB1, the old placeholders, are not:
- * PB0 is IS_MON).
+ * Both are final.ioc outputs (labels VCONN_CC1_EN, VCONN_CC2_EN; main.h),
+ * driven low by MX_GPIO_Init in every build.  GPIO high -> NPN on -> PNP
+ * on -> +5V on that CC line.  pd_vbus.c never drives both high.
  * =========================================================================*/
 #ifndef PD_VCONN_ENABLE
 #define PD_VCONN_ENABLE             0u
-#endif
-
-#if PD_VCONN_ENABLE
-/* Active-high enables of the 5 V VCONN switches (GPIO high -> NPN on ->
- * PNP on -> +5V on that CC line).  pd_vbus.c drives both low before
- * configuring them as outputs. */
-#define PD_VCONN_CC1_PORT           GPIOA
-#define PD_VCONN_CC1_PIN            GPIO_PIN_7
-#define PD_VCONN_CC2_PORT           GPIOB
-#define PD_VCONN_CC2_PIN            GPIO_PIN_5
 #endif
 
 /* =========================================================================

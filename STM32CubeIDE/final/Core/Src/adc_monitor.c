@@ -2,13 +2,13 @@
  * @file    adc_monitor.c
  * @brief   ADC measurement subsystem implementation (NLSpec §14).
  *
- * Timer-synchronized (2026-10-22, plans/ccm-buck-50w.md section 9): once
- * per switching period HRTIM ADC trigger 1 (Timer C CMP4, placed by
- * regulator.c in the quiet part of the period) starts both ADCs together:
- *   ADC1 regular [VD_MON (V_out), IS_MON (I_in)]
- *   ADC2 regular [VS_MON (V_in),  ID_MON (I_out)]
- * one conversion per rank, into circular DMA rings.  Averaging is in
- * software, over successive periods at the same phase.
+ * ADC1 regular [VD_MON, VD_MON, IS_MON]: once per switching period on HRTIM
+ *   ADC trigger 1 (Timer C CMP4, placed by regulator.c in the quiet part of
+ *   the period, plans/ccm-buck-50w.md section 9), into a circular DMA ring.
+ *   The first VD_MON is discarded; the PID uses the median of 9 periods.
+ * ADC2 regular [VS_MON, VS_MON, ID_MON]: free-running, 256x oversampled, so
+ *   each result is a period mean; circular DMA ring.
+ * ADC3 IS_MON: free-running, 256x oversampled, read from DR (no DMA).
  *
  * Scaling formulas (§14.2, Appendix D), voltages with the per-channel
  * bench-calibrated full scales in regulator_config.h:
@@ -18,7 +18,6 @@
  */
 
 #include "adc_monitor.h"
-#include "il_sense.h"
 #include "main.h"          /* hadc1, hadc2, DMA handles */
 #include "stm32g4xx_hal.h"
 
@@ -103,35 +102,16 @@ FLASH_FUNC void adc_monitor_init(void)
     {
         /* TODO(hardware): same as above */
     }
-#if IL_SENSE_DIFF
-    /* Differential channels use their own calibration factor (CALFACT_D,
-     * RM0440 21.4.8). */
-    (void)HAL_ADCEx_Calibration_Start(&hadc1, ADC_DIFFERENTIAL_ENDED);
-#endif
 
-    /* Both ADCs, one scan per HRTIM ADC trigger 1 (adc_monitor.h).  Written
-     * here with ADSTART = 0 and the ADCs disabled (final.ioc has ADC1 as one
-     * 8x-oversampled VD_MON conversion and ADC2 as one software-started
-     * VS_MON conversion).
-     * History: until 2026-10-22 VD_MON was 8 conversions of 6.5 cycles over
-     * 3.58 us from master compare 1 (a 200 kHz phase, so at 400 kHz the
-     * window crossed edges); VS_MON 16 x 0.87 us from a software start
-     * (spread over 2.8 periods, edges included); the currents injected
-     * groups, which delay any regular trigger arriving during them
-     * (RM0440 21.4.10) and so would move a timed voltage sample.  IL_MON is
-     * no longer converted (its amplifier is bandwidth-limited, Dan
-     * 2026-10-22).  The 1 nF caps on the dividers are to come off: 24.5
-     * cycles (576 ns) settle the 100k/5.82k (5.5 kohm) source. */
+    /* Both ADCs' regular sequences, written here with ADSTART = 0 and the
+     * ADCs disabled: final.ioc still has ADC1 as one 8x-oversampled VD_MON
+     * conversion and ADC2 as one software-started VS_MON conversion, the
+     * pre-2026-10-22 scheme.  24.5 cycles (576 ns) settle the 100k/5.82k
+     * (5.5 kohm) dividers; IL_MON is not converted (its amplifier is
+     * bandwidth-limited, 2026-10-22). */
     ADC_TypeDef *const adcs[2] = { ADC1, ADC2 };
     const uint32_t v_ch[2] = { LL_ADC_CHANNEL_1, LL_ADC_CHANNEL_17 };
-#if IL_SENSE_DIFF
-    /* ADC1's current rank converts IL differentially (il_sense.h); IS_MON is
-     * ADC3's.  DIFSEL is written with ADEN = 0, as here (RM0440 21.4.7). */
-    const uint32_t i_ch[2] = { LL_ADC_CHANNEL_11, LL_ADC_CHANNEL_7 };
-    LL_ADC_SetChannelSingleDiff(ADC1, LL_ADC_CHANNEL_11, LL_ADC_DIFFERENTIAL_ENDED);
-#else
     const uint32_t i_ch[2] = { LL_ADC_CHANNEL_15, LL_ADC_CHANNEL_7 };
-#endif
     for (uint32_t k = 0u; k < 2u; k++)
     {
         ADC_TypeDef *a = adcs[k];
@@ -141,21 +121,14 @@ FLASH_FUNC void adc_monitor_init(void)
         LL_ADC_REG_SetTriggerEdge(a, LL_ADC_REG_TRIG_EXT_RISING);
         LL_ADC_REG_SetDMATransfer(a, LL_ADC_REG_DMA_TRANSFER_UNLIMITED);
         LL_ADC_REG_SetOverrun(a, LL_ADC_REG_OVR_DATA_OVERWRITTEN);
-#if ADC_SYNC_DOUBLE_V
         LL_ADC_REG_SetSequencerLength(a, LL_ADC_REG_SEQ_SCAN_ENABLE_3RANKS);
         LL_ADC_REG_SetSequencerRanks(a, LL_ADC_REG_RANK_1, v_ch[k]);   /* discarded */
         LL_ADC_REG_SetSequencerRanks(a, LL_ADC_REG_RANK_2, v_ch[k]);
         LL_ADC_REG_SetSequencerRanks(a, LL_ADC_REG_RANK_3, i_ch[k]);
-#else
-        LL_ADC_REG_SetSequencerLength(a, LL_ADC_REG_SEQ_SCAN_ENABLE_2RANKS);
-        LL_ADC_REG_SetSequencerRanks(a, LL_ADC_REG_RANK_1, v_ch[k]);
-        LL_ADC_REG_SetSequencerRanks(a, LL_ADC_REG_RANK_2, i_ch[k]);
-#endif
         LL_ADC_SetChannelSamplingTime(a, v_ch[k], ADC_SYNC_V_SAMPLING);
         LL_ADC_SetChannelSamplingTime(a, i_ch[k], ADC_SYNC_I_SAMPLING);
         a->JSQR = 0u;
     }
-#if ADC2_FREE_RUN_MEAN
     /* ADC2 free-running with 256x oversampling (2026-11-03): ID_MON is a
      * pulsed current outside buck CCM (Q3's), and its amplifier rings after
      * every edge, so one sample per period at a fixed phase read 0 A in
@@ -169,8 +142,6 @@ FLASH_FUNC void adc_monitor_init(void)
     LL_ADC_REG_SetContinuousMode(ADC2, LL_ADC_REG_CONV_CONTINUOUS);
     LL_ADC_SetOverSamplingScope(ADC2, LL_ADC_OVS_GRP_REGULAR_CONTINUED);
     LL_ADC_ConfigOverSamplingRatioShift(ADC2, LL_ADC_OVS_RATIO_256, LL_ADC_OVS_SHIFT_RIGHT_8);
-#endif
-#if IS_MON_ADC3_MEAN
     /* ADC3 on IS_MON (ADC3_IN12, the same pin as ADC1_IN15), not in
      * final.ioc: clock, regulator, calibration and start written here.
      * Same clock and conversion as ADC2 (PCLK/4, 6.5 + 12.5 cycles), so each
@@ -198,7 +169,6 @@ FLASH_FUNC void adc_monitor_init(void)
     LL_ADC_Enable(ADC3);
     while (LL_ADC_IsActiveFlag_ADRDY(ADC3) == 0u) { }
     LL_ADC_REG_StartConversion(ADC3);
-#endif
 }
 
 uint32_t adc_monitor_latest_scan(void)
@@ -211,7 +181,7 @@ uint32_t adc_monitor_latest_scan(void)
     return (next / ADC1_SCAN_LENGTH + ADC1_DMA_SCANS - 1u) % ADC1_DMA_SCANS;
 }
 
-uint32_t adc_monitor_latest_scan2(void)
+static uint32_t adc_monitor_latest_scan2(void)
 {
     uint32_t next = ADC2_DMA_BUFFER_LENGTH - hadc2.DMA_Handle->Instance->CNDTR;
     if (next >= ADC2_DMA_BUFFER_LENGTH) { next = 0u; }
@@ -253,15 +223,13 @@ static void adc_monitor_update_lim(void)
     const uint32_t s2 = adc_monitor_latest_scan2();
     adc_measurements.i_out_lim_ma = scale_current_id_ma((uint16_t)ring_mean(adc2_dma_buffer, ADC2_DMA_SCANS, s2,
                                                                             ADC_SYNC_RANK_I, ADC_ID_LIMIT_SCANS));
-#if IS_MON_ADC3_MEAN
     adc_measurements.i_in_ma  = scale_current_il_ma((uint16_t)LL_ADC_REG_ReadConversionData12(ADC3));
-#endif
 }
 
-void adc_monitor_update_slow(void)
+/** V_in (trimmed mean), I_out (mean) of the last ADC_SYNC_AVG_SCANS ADC2
+ *  results, the limit's I_out, and ADC3's I_in. */
+static void adc_monitor_update_slow(void)
 {
-    /* V_in (trimmed), I_out and I_in from the last ADC_SYNC_AVG_SCANS scans. */
-    const uint32_t s1 = adc_monitor_latest_scan();
     const uint32_t s2 = adc_monitor_latest_scan2();
     adc_measurements.v_in_mv = scale_voltage_mv((uint16_t)ring_trimmed_mean(adc2_dma_buffer, ADC2_DMA_SCANS, s2, ADC_SYNC_RANK_V,
                                                                             ADC_SYNC_AVG_SCANS), VS_MON_FULL_SCALE_MV);
@@ -269,29 +237,16 @@ void adc_monitor_update_slow(void)
                                                                         ADC_SYNC_AVG_SCANS));
     adc_measurements.i_out_lim_ma = scale_current_id_ma((uint16_t)ring_mean(adc2_dma_buffer, ADC2_DMA_SCANS, s2,
                                                                             ADC_SYNC_RANK_I, ADC_ID_LIMIT_SCANS));
-#if IS_MON_ADC3_MEAN
-    (void)s1;
     adc_measurements.i_in_ma  = scale_current_il_ma((uint16_t)LL_ADC_REG_ReadConversionData12(ADC3));
-#else
-    adc_measurements.i_in_ma  = scale_current_il_ma((uint16_t)ring_mean(adc1_dma_buffer, ADC1_DMA_SCANS, s1, ADC_SYNC_RANK_I,
-                                                                        ADC_SYNC_AVG_SCANS));
-#endif
     adc_measurements.i_inductor_ma = 0u;   /* IL_MON is not converted (adc_monitor_init) */
-#if IL_SENSE_DIFF
-    {
-        const uint32_t raw = ring_mean(adc1_dma_buffer, ADC1_DMA_SCANS, s1, ADC_SYNC_RANK_I, ADC_SYNC_AVG_SCANS);
-        adc_measurements.i_l_diff_raw = (uint16_t)raw;
-        adc_measurements.i_l_diff_ma  = il_sense_diff_to_ma(raw);
-    }
-#endif
 }
 
 /* Compare-exchange: a <= b afterwards. */
 #define CX(a, b) do { const uint32_t lo_ = ((a) < (b)) ? (a) : (b); (b) = ((a) < (b)) ? (b) : (a); (a) = lo_; } while (0)
 
 /** Median of the newest 9 VD_MON samples: 19 compare-exchanges (Paeth's
- *  median-of-9 network), branch-free.  The same value as the insertion sort
- *  below, at a fraction of the cycles (2026-12-12: 15 % of the PID ISR). */
+ *  median-of-9 network), branch-free.  It replaced an insertion sort over n
+ *  samples that took 15 % of the PID ISR (2026-12-12). */
 static uint16_t vd_median9(uint32_t scan)
 {
     uint32_t p[9];
@@ -311,30 +266,10 @@ static uint16_t vd_median9(uint32_t scan)
 }
 #undef CX
 
-uint16_t adc_monitor_vd_median_raw(uint32_t n)
-{
-    if (n == 9u)
-    {
-        return vd_median9(adc_monitor_latest_scan());
-    }
-    uint16_t v[15];
-    if (n > 15u) { n = 15u; }
-    if (n == 0u) { n = 1u; }
-    uint32_t scan = adc_monitor_latest_scan();
-    for (uint32_t k = 0u; k < n; k++)
-    {
-        uint16_t x = adc_monitor_vd_at(scan);
-        uint32_t j = k;
-        while (j > 0u && v[j - 1u] > x) { v[j] = v[j - 1u]; j--; }   /* insertion */
-        v[j] = x;
-        scan = (scan + ADC1_DMA_SCANS - 1u) % ADC1_DMA_SCANS;
-    }
-    return v[n / 2u];
-}
-
 _Static_assert((ADC1_DMA_SCANS & (ADC1_DMA_SCANS - 1u)) == 0u, "ADC1_DMA_SCANS must be a power of two");
+_Static_assert(VOUT_MEDIAN_SAMPLES == 9u, "adc_monitor_update's median is the fixed 9-input network (vd_median9)");
 
-uint16_t adc_monitor_update(uint32_t n)
+uint16_t adc_monitor_update(void)
 {
     /* Median since the synchronized scans (2026-10-22): single VD_MON
      * samples carry outliers of up to +-4.8 V, about one in three at 5 V
@@ -352,7 +287,7 @@ uint16_t adc_monitor_update(uint32_t n)
     if (slow_div == 0u) { adc_monitor_update_slow(); }
     else                { adc_monitor_update_lim(); }
     slow_div = (slow_div + 1u) % ADC_SLOW_DIVIDER;
-    return adc_monitor_vd_median_raw(n);
+    return vd_median9(adc_monitor_latest_scan());   /* re-read: the DMA may have moved on */
 }
 
 FLASH_FUNC void adc_monitor_awd_init(void)
@@ -399,8 +334,7 @@ FLASH_FUNC void adc_monitor_start_adc1_dma(void)
      *
      * HAL_ADC_Start_DMA enables the DMA half/full-transfer and ADC overrun
      * interrupts; at this conversion rate they would fire back to back and
-     * starve FreeRTOS (DMA1_Channel5 is above SysTick), so turn them off.
-     * Consumers call adc_monitor_scale_adc1_buffer() when they need values. */
+     * starve FreeRTOS (DMA1_Channel5 is above SysTick), so turn them off. */
     HAL_ADC_Start_DMA(&hadc1,
                       (uint32_t *)(void *)adc1_dma_buffer,
                       ADC1_DMA_BUFFER_LENGTH);
@@ -410,29 +344,10 @@ FLASH_FUNC void adc_monitor_start_adc1_dma(void)
 
 FLASH_FUNC void adc_monitor_scale_adc1_buffer(void)
 {
-    /* V_out: the newest regular result (telemetry; the regulator uses the
-     * trimmed mean from adc_monitor_update).  V_in and the currents: the
-     * synchronized rings (adc_monitor_update_slow).                      */
+    /* V_out: the newest sample (the PID uses adc_monitor_update's median).
+     * V_in and the currents: adc_monitor_update_slow.                    */
     uint32_t scan = adc_monitor_latest_scan();
     adc_measurements.v_out_mv = scale_voltage_mv(adc_monitor_vd_at(scan), VD_MON_FULL_SCALE_MV);
     adc_monitor_update_slow();
 }
 
-/* =========================================================================
- * HAL ADC callback — called from DMA ISR when ADC1 scan completes
- * =========================================================================*/
-
-/**
- * HAL_ADC_ConvCpltCallback — DMA transfer-complete callback for ADC1.
- *
- * Normally not called: adc_monitor_start_adc1_dma() disables the DMA
- * interrupts (ADC1 free-runs into a circular buffer).  Kept so that, if the
- * interrupt is ever re-enabled, it only scales and never restarts DMA.
- */
-void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
-{
-    if (hadc->Instance == ADC1)
-    {
-        adc_monitor_scale_adc1_buffer();
-    }
-}

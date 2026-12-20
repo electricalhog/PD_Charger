@@ -2,10 +2,10 @@
  * @file    dbg_trig.h
  * @brief   Scope trigger output for bench runs (2026-12-10).
  *
- * PC10 (NUCLEO-G474RE Morpho CN7-1; GND at CN7-8 or CN7-19) goes high when an
- * enabled event happens and back low DBG_TRIG_HOLD_MS later (pd_vbus_poll, so
- * 2-12 ms), or at once if the event is a level that clears.  The rising edge is
- * the trigger.  PC10 is not used in final.ioc; it is set up here, not by CubeMX.
+ * DBG_TRIG (PC10, NUCLEO-G474RE Morpho CN7-1; GND at CN7-8 or CN7-19) goes high
+ * when an enabled event happens and back low DBG_TRIG_HOLD_MS later
+ * (pd_vbus_poll, so 2-12 ms).  The rising edge is the trigger.  The pin is a
+ * push-pull output, low at reset, from final.ioc (MX_GPIO_Init).
  *
  * dbg_trig_mask (RAM, `bu mem write dbg_trig_mask <bits> --type u32`) picks the
  * events; dbg_trig_count counts edges sent, dbg_trig_last the bit that fired.
@@ -33,7 +33,6 @@ extern volatile uint32_t dbg_trig_mask;
 extern volatile uint32_t dbg_trig_count;
 extern volatile uint32_t dbg_trig_last;
 
-void dbg_trig_init(void);
 /** Raise PC10 if `bit` is enabled.  ISR-safe (one BSRR write). */
 void dbg_trig_fire(uint32_t bit);
 /** Pin back low after the hold; the V_out and mode checks (10 ms poll). */

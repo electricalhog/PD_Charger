@@ -283,19 +283,20 @@ void LPUART1_IRQHandler(void)
 
 /* USER CODE BEGIN 1 */
 
-/* TODO(debug): NVIC priority map for regulator ISRs (must NOT call FreeRTOS API):
- *   TIM6_DAC_IRQn   (IRQ 54): priority 0 — slope compensation, 2 MHz
- *   HRTIM1_TIMA_IRQn(IRQ 67): priority 1 — DAC reload + backstop, 200 kHz
- *   HRTIM1_FLT_IRQn (IRQ 66): priority 1 — hardware fault
+/* NVIC priority map for regulator ISRs (must NOT call FreeRTOS API), set in
+ * regulator.c / slope_comp.c from regulator_config.h section 9:
+ *   TIM6_DAC_IRQn   (IRQ 54): priority 0 — slope compensation (shelved, not enabled)
+ *   HRTIM1_FLT_IRQn (IRQ 73): priority 1 — hardware fault
  *   TIM7_DAC_IRQn   (IRQ 55): priority 2 — PID loop, 20 kHz
  *   TIM4_IRQn       (IRQ 30): priority 1 — SWITCH_PULSE reconnect (bench)
+ *   ADC1_2_IRQn     (IRQ 18): priority 1 — VD_MON analog watchdog (skip / OV cut)
  * All of these are below FreeRTOS configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY=5
  * (numerically; lower number = higher urgency on Cortex-M4 with BASEPRI).
- * During bring-up verify with: NVIC->IP[IRQn] >> 4 in debugger memory view. */
+ * Read back over SWD: NVIC->IP[IRQn] >> 4. */
 
 /* Bench instrumentation (2026-11-03, EPR KeepAlive drops): DWT cycles spent
  * in each interrupt above UCPD1's priority, cumulative.  [0] TIM6 [1] TIM7 PID
- * [2] TIM4 [3] HRTIM Timer A [4] ADC1_2 [5] HRTIM fault.  ucpd_ring_log()
+ * [2] TIM4 [3] unused (HRTIM Timer A until 2026-09-28) [4] ADC1_2 [5] HRTIM fault.  ucpd_ring_log()
  * snapshots it, so a ring entry pair shows how long UCPD was preempted. */
 volatile uint32_t isr_hp_cyc[6];
 /* The longest single run of each, in cycles (2026-11-30: the 11-03 GoodCRC
@@ -361,28 +362,8 @@ void TIM4_IRQHandler(void)
 }
 
 /**
- * @brief HRTIM1 Timer A interrupt handler.
- *        Fires on every switching period reset (200 kHz, priority 1).
- *        Reloads DAC3 CH1 with the current PID peak value (§7.6).
- */
-void HRTIM1_TIMA_IRQHandler(void)
-{
-  ISR_HP_BEGIN();
-  /* Check for repetition (period) interrupt */
-  if (__HAL_HRTIM_TIMER_GET_ITSTATUS(&hhrtim1, HRTIM_TIMERINDEX_TIMER_A,
-                                      HRTIM_TIM_IT_REP))
-  {
-    __HAL_HRTIM_TIMER_CLEAR_IT(&hhrtim1, HRTIM_TIMERINDEX_TIMER_A,
-                                HRTIM_TIM_IT_REP);
-    regulator_hrtim_tima_period_isr();
-  }
-  ISR_HP_END(3);
-}
-
-/**
- * @brief HRTIM1 fault interrupt handler.
- *        Fires when FLT1 (VS_GOOD, PA12) or FLT2 (IS_GOOD, PA15) asserts
- *        (active-low).  Priority 1.  ISR body is in regulator.c (§10.1).
+ * @brief ADC1/ADC2 interrupt handler: ADC1's analog watchdog on VD_MON
+ *        (pulse skipping, CCM over-voltage cut).  Priority 1.
  */
 void ADC1_2_IRQHandler(void)
 {
@@ -395,6 +376,11 @@ void ADC1_2_IRQHandler(void)
   ISR_HP_END(4);
 }
 
+/**
+ * @brief HRTIM1 fault interrupt handler.
+ *        Fires when FLT1 (VS_GOOD, PA12) or FLT2 (IS_GOOD, PA15) asserts
+ *        (active-low).  Priority 1.  ISR body is in regulator.c (§10.1).
+ */
 void HRTIM1_FLT_IRQHandler(void)
 {
   ISR_HP_BEGIN();

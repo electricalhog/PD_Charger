@@ -1,6 +1,26 @@
 /**
  * @file    buck_ccm.c
- * @brief   Buck forced-CCM modulator (buck_ccm.h, plans/ccm-buck-50w.md).
+ * @brief   Forced-CCM modulators and peak-current-mode helpers (buck_ccm.h).
+ *
+ * Pure functions on the values passed in (no registers, no globals), so the
+ * host test tests/buck_ccm runs them unchanged.  regulator.c owns the timers.
+ * Runs from CCM SRAM (STM32G474XX_FLASH.ld, .ccmram).
+ *
+ *   1. Buck forced CCM (plans/ccm-buck-50w.md): edge timing, the voltage law
+ *      buck_ccm_update, its current limit (buck_ccm_limit*), the open-loop
+ *      window at an entry (buck_ccm_blind_*), and the DCM hand-back seed.
+ *   2. Boost and band forced CCM: the same law with boost's transfer
+ *      function.  It lives here because it shares the state (BuckCcmState),
+ *      the gains, the timing config, the current limit and the blind window
+ *      with the buck law; only the timing and duty-to-voltage parts differ.
+ *   3. Buck CCM peak current mode (plans/peak-current-mode.md): the COMP1
+ *      sawtooth from an average-current command (pcmc_ccm_prep/apply), and
+ *      the on-time measurement that keeps the blind period's pulse and the
+ *      CMP2 backstop next to what COMP1 is doing (capture -> track ->
+ *      backstop; mode 3 adds pcmc_de_*).
+ *
+ * Time units: *_ns nanoseconds; *_ticks HRTIM ticks, BUCK_CCM_TICKS_PER_US
+ * (5440, 183.8 ps) per microsecond.
  */
 
 #include "buck_ccm.h"
@@ -302,7 +322,9 @@ float buck_ccm_unclip_a(float m_a, float ripple_a)
     return sqrtf(2.0f * ripple_a * m_a) - 0.5f * ripple_a;
 }
 
-/* --- Boost forced CCM (buck_ccm.h) --------------------------------------- */
+/* =========================================================================
+ * 2. Boost and band forced CCM (buck_ccm.h)
+ * =========================================================================*/
 
 uint32_t boost_ccm_min_on_ns(const BuckCcmTimingCfg *c)
 {
@@ -435,7 +457,22 @@ float buck_ccm_exit_seed_ma(float i_avg_ma, float i_newest_ma, bool handover, fl
     return i0;
 }
 
-/* ---- Buck CCM peak current mode (buck_ccm.h) ---- */
+/* =========================================================================
+ * 3. Buck CCM peak current mode (buck_ccm.h)
+ *
+ * How the on-time is followed, every switching period (regulator.c step 6c):
+ *   - COMP1 ends Q1 in every period but the refresh period, where IL_MON is
+ *     still settling from Q4's refresh edge.  There Timer B CMP1 ends Q1 at
+ *     the *tracked* on-time instead.
+ *   - Timer B captures TA1's reset (Q1 off) by DMA.  pcmc_ccm_capture turns
+ *     a capture into Q1's on-time and says whether COMP1 or the CMP2
+ *     backstop ended it.
+ *   - pcmc_ccm_track moves the tracked on-time a quarter of the way to each
+ *     COMP1-ended measurement (a full copy oscillates; header).
+ *   - pcmc_ccm_backstop puts CMP2 a margin past the track: far enough for
+ *     COMP1 to end the pulse, near enough that Q2's turn-on (a dead time
+ *     after CMP2) stays close to Q1's real turn-off.
+ * =========================================================================*/
 
 #define PCMC_RESET_HEADROOM_A 0.2f   /* pcmc_ccm_command: the ramp's start under DAC3's full scale */
 
@@ -496,42 +533,65 @@ void pcmc_ccm_command(float i_cmd_a, float v_in_v, float v_out_v, float l_h, uin
     pcmc_ccm_apply(&p, i_cmd_a, out);
 }
 
-#define PCMC_CAPTURE_GUARD_TICKS 64u   /* register-read skew and capture latency */
+/* Capture window, in Timer A ticks (183.8 ps) */
+#define PCMC_CAPTURE_GUARD_TICKS 64u   /* 11.8 ns: register-read skew and capture latency */
 /* A TA1-reset capture lands 67 ticks (12.3 ns) after the compare that reset
  * the output: bench 2026-11-22, 400 kHz, every pulse at the CMP2 backstop
  * 8029 captured at 8096.  Without it a backstop-ended pulse fell outside the
  * guard, the tracker never saw one, and the backstop could not move out. */
 #define PCMC_CAPTURE_LATENCY_TICKS 67u
+/* A pulse ending within this of the backstop counts as ended by it. */
+#define PCMC_AT_BACKSTOP_TICKS     (PCMC_CAPTURE_GUARD_TICKS / 4u)
+/* The tracked on-time moves 1/PCMC_TRACK_DIV of the way to a measurement. */
+#define PCMC_TRACK_DIV             4u
+/* The backstop's margin past the track: at least track / PCMC_BACKSTOP_DIV. */
+#define PCMC_BACKSTOP_DIV          8u
 
 bool pcmc_ccm_capture(uint32_t cpt_b, uint32_t per, uint32_t n, uint32_t a4, uint32_t bs, uint32_t *t_on_ticks,
                       bool *at_backstop)
 {
-    if (per == 0u || cpt_b < per || cpt_b >= n * per) { return false; }   /* the refresh period, or not a count */
-    uint32_t cpt = cpt_b % per;
-    if (cpt <= a4 + PCMC_CAPTURE_LATENCY_TICKS) { return false; }
-    cpt -= PCMC_CAPTURE_LATENCY_TICKS;                         /* the turn-off's compare time */
-    if (cpt > bs + PCMC_CAPTURE_GUARD_TICKS) { return false; }
-    *t_on_ticks  = cpt - a4;
-    *at_backstop = (cpt + PCMC_CAPTURE_GUARD_TICKS / 4u >= bs);
+    /* cpt_b counts from Timer B's period start, which spans n switching
+     * periods of `per` ticks; the refresh is in the first.  Keep only a
+     * capture in periods 2..n: in period 1 CMP1 ended Q1, not COMP1, and a
+     * value past n periods is not a capture. */
+    const uint32_t sw_period = per, q1_on = a4, backstop = bs;
+    if (sw_period == 0u || cpt_b < sw_period || cpt_b >= n * sw_period) { return false; }
+
+    /* Q1's turn-off as a phase in its own switching period, moved back by
+     * the capture latency to the compare that reset TA1. */
+    uint32_t q1_off = cpt_b % sw_period;
+    if (q1_off <= q1_on + PCMC_CAPTURE_LATENCY_TICKS) { return false; }   /* not after this turn-on */
+    q1_off -= PCMC_CAPTURE_LATENCY_TICKS;
+    if (q1_off > backstop + PCMC_CAPTURE_GUARD_TICKS) { return false; }   /* past the backstop: not this pulse */
+
+    *t_on_ticks  = q1_off - q1_on;
+    *at_backstop = (q1_off + PCMC_AT_BACKSTOP_TICKS >= backstop);         /* CMP2 ended it, not COMP1 */
     return true;
 }
 
 uint32_t pcmc_ccm_track(uint32_t track_ticks, uint32_t meas_ticks)
 {
-    if (meas_ticks >= track_ticks) { return track_ticks + (meas_ticks - track_ticks + 2u) / 4u; }
-    return track_ticks - (track_ticks - meas_ticks + 2u) / 4u;
+    /* track += (meas - track) / 4, rounded to nearest, without going signed */
+    if (meas_ticks >= track_ticks)
+    {
+        return track_ticks + (meas_ticks - track_ticks + PCMC_TRACK_DIV / 2u) / PCMC_TRACK_DIV;
+    }
+    return track_ticks - (track_ticks - meas_ticks + PCMC_TRACK_DIV / 2u) / PCMC_TRACK_DIV;
 }
 
 uint32_t pcmc_ccm_backstop(uint32_t track_ticks, uint32_t margin_ticks)
 {
-    const uint32_t m = track_ticks / 8u;
-    return track_ticks + ((m > margin_ticks) ? m : margin_ticks);
+    const uint32_t proportional = track_ticks / PCMC_BACKSTOP_DIV;   /* 12.5 % of the on-time */
+    return track_ticks + ((proportional > margin_ticks) ? proportional : margin_ticks);
 }
 
 uint32_t pcmc_de_tail_refresh_ns(uint32_t period_ns, uint32_t q1_on_ns, uint32_t zero_ns, uint32_t refresh_ns,
                                  uint32_t dt_ns, uint32_t holdoff_ns, uint32_t guard_ns, uint32_t hyst_ns,
                                  bool was_tail)
 {
+    /* Window for the refresh's start (header): after L1's current is back at
+     * 0, and early enough that the refresh and IL_MON's hold-off end before
+     * the next Q1 turn-on, inside Timer B's last period.  The middle of it. */
     const uint32_t earliest = zero_ns + guard_ns + dt_ns;                 /* Q3 off after the current is 0 */
     const uint32_t tail_end = refresh_ns + dt_ns + holdoff_ns;            /* start -> next Q1 turn-on, least */
     if (period_ns + q1_on_ns < tail_end) { return 0u; }
@@ -555,6 +615,9 @@ bool pcmc_de_capture(uint32_t cpt_b, uint32_t per, uint32_t n, bool first_clean,
 
 void pcmc_de_measure(PcmcDeMeas *m, uint32_t meas_ticks, bool at_backstop, uint32_t step_ticks)
 {
+    /* COMP1 ended it: a real on-time, track it and close the backstop back to
+     * its margin.  CMP2 ended it: the on-time is not known (only that it is
+     * longer), so open the backstop one step and keep the old on-time. */
     if (!at_backstop)
     {
         m->ton   = meas_ticks;
@@ -578,6 +641,8 @@ uint32_t pcmc_de_cap_ticks(float i_thr_a, uint32_t v_in_mv, uint32_t v_out_mv, f
 void pcmc_de_edges(const PcmcDeEdgeCfg *c, uint32_t t_on_ticks, uint32_t open_ticks, uint32_t cap_ticks,
                    uint32_t v_in_mv, uint32_t v_out_mv, int32_t i_avg_ma, bool was_ccm, PcmcDeEdges *e)
 {
+    /* CMP2 backstop: the measured on-time plus the margin plus how far it has
+     * been opened, within the command's cap and [min_on, max_on]. */
     if (t_on_ticks > c->max_on) { t_on_ticks = c->max_on; }
     if (t_on_ticks < c->min_on) { t_on_ticks = c->min_on; }
     uint32_t bs_on = pcmc_ccm_backstop(t_on_ticks, c->margin);
@@ -609,6 +674,9 @@ void pcmc_de_edges(const PcmcDeEdgeCfg *c, uint32_t t_on_ticks, uint32_t open_ti
         const int64_t  rhs     = (int64_t)half_ma * (was_ccm ? (100 - (int64_t)c->hyst_pct) : (100 + (int64_t)c->hyst_pct));
         if (lhs >= rhs) { return; }   /* CCM: the edges at the backstop stand */
     }
+    /* DCM: Q2 conducts for sr_frac_pct of the modelled discharge, less
+     * sr_margin, so it is off before the current reverses; no window shorter
+     * than sr_window after its turn-on (Q2 then stays off, the diode carries). */
     e->dcm = true;
     uint32_t off = q1_off + (dis * c->sr_frac_pct) / 100u;
     off = (off > q1_off + c->sr_margin) ? off - c->sr_margin : q1_off;

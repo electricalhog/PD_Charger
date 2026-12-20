@@ -81,12 +81,14 @@ void Error_Handler(void);
 #define RCC_OSC_OUT_GPIO_Port GPIOF
 #define ID_MON_Pin GPIO_PIN_1
 #define ID_MON_GPIO_Port GPIOC
-#define VS_MON_Pin GPIO_PIN_0
-#define VS_MON_GPIO_Port GPIOA
+#define VD_MON_Pin GPIO_PIN_0
+#define VD_MON_GPIO_Port GPIOA
 #define IL_MON_Pin GPIO_PIN_1
 #define IL_MON_GPIO_Port GPIOA
-#define VS_MONA4_Pin GPIO_PIN_4
-#define VS_MONA4_GPIO_Port GPIOA
+#define VS_MON_Pin GPIO_PIN_4
+#define VS_MON_GPIO_Port GPIOA
+#define VCONN_CC1_EN_Pin GPIO_PIN_7
+#define VCONN_CC1_EN_GPIO_Port GPIOA
 #define IS_MON_Pin GPIO_PIN_0
 #define IS_MON_GPIO_Port GPIOB
 #define INPUT_EN_Pin GPIO_PIN_7
@@ -111,8 +113,12 @@ void Error_Handler(void);
 #define T_SWCLK_GPIO_Port GPIOA
 #define IS_GOOD_Pin GPIO_PIN_15
 #define IS_GOOD_GPIO_Port GPIOA
+#define DBG_TRIG_Pin GPIO_PIN_10
+#define DBG_TRIG_GPIO_Port GPIOC
 #define T_SWO_Pin GPIO_PIN_3
 #define T_SWO_GPIO_Port GPIOB
+#define VCONN_CC2_EN_Pin GPIO_PIN_5
+#define VCONN_CC2_EN_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

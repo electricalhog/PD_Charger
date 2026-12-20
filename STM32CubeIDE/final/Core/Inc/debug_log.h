@@ -73,7 +73,7 @@ extern "C" {
  * All fields are in "engineering" units (mV, mA) so they can be read
  * directly in the debugger without scaling.  Total size: 24 bytes.
  *
- * TODO(debug): Quick triage guide for debug_log inspection:
+ * Quick triage guide for debug_log inspection:
  *   - If v_out_mv is always 0    → check ADC1 DMA init, INPUT_EN assert.
  *   - If v_in_mv  is always 0    → check ADC2 trigger / INPUT_EN (§5.1).
  *   - If dac_counts stays at max → PID saturated; verify setpoint & gains.
